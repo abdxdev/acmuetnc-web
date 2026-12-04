@@ -1,0 +1,217 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  ArrowLeft,
+  Calendar,
+  Check,
+  ChevronDown,
+  MapPin,
+  Trophy,
+  Users,
+} from "lucide-react";
+import {
+  GAMATHON_TOURNAMENTS,
+  getEventRegistrationHref,
+  getGamathonBySlug,
+} from "@/data/events";
+import { formatPkr } from "@/lib/utils";
+import { EventRegistrationForm } from "@/components/event-registration-form";
+import { CopyLinkButton } from "@/components/copy-link-button";
+import { GamathonCountdown } from "@/components/gamathon/gamathon-countdown";
+
+export function generateStaticParams() {
+  return GAMATHON_TOURNAMENTS.map((item) => ({ slug: item.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/gamathon/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const game = getGamathonBySlug(slug);
+  if (!game) {
+    return { title: "Tournament Not Found | ACM UET-NC" };
+  }
+  return {
+    title: `${game.name} Registration | Gamathon 4.0 — ACM UET-NC`,
+    description: `${game.subtitle}. Official Gamathon 4.0 tournament registration form.`,
+  };
+}
+
+export default async function GamathonBracketPage({
+  params,
+}: PageProps<"/gamathon/[slug]">) {
+  const { slug } = await params;
+  const game = getGamathonBySlug(slug);
+  if (!game) notFound();
+
+  const currentHref = getEventRegistrationHref(game);
+  const isTbd = Boolean(game.feeIsTbd);
+  const isFree = !isTbd && game.feePkr === 0;
+
+  return (
+    <main className="flex-1 pt-8 pb-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+        {/* Top Utility Row */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <Link
+            href="/gamathon"
+            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white/80 transition-colors hover:text-[#FFD6B8]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Gamathon 4.0 Arena</span>
+          </Link>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <GamathonCountdown variant="compact" />
+            <CopyLinkButton
+              path={currentHref}
+              label="Copy Form Link"
+              variant="arena"
+            />
+          </div>
+        </div>
+
+        {/* Sleek Single-Row Scrollable Bracket Switcher */}
+        <nav
+          aria-label="Gamathon tournament registration links"
+          className="mt-5 flex items-center gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {GAMATHON_TOURNAMENTS.map((item) => {
+            const active = item.slug === game.slug;
+            return (
+              <Link
+                key={item.id}
+                href={getEventRegistrationHref(item)}
+                aria-current={active ? "page" : undefined}
+                className={`inline-flex h-9 shrink-0 items-center rounded-full border px-4 text-xs font-bold uppercase tracking-wide transition-all ${
+                  active
+                    ? "border-[#FF2E88] bg-[#FF2E88] text-white shadow-[0_4px_16px_rgba(255,46,136,0.4)]"
+                    : "border-white/18 bg-[#160f42]/80 text-white/75 hover:border-[#FF8B9A] hover:text-white"
+                }`}
+              >
+                {item.shortName}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Cinematic Cover Art Hero Banner */}
+        <div className="mt-5 overflow-hidden rounded-[22px] border border-white/20 bg-[#140d3b]/95 shadow-2xl">
+          <div className="grid grid-cols-1 lg:grid-cols-[420px_minmax(0,1fr)]">
+            {/* Game Cover Visual Plate */}
+            <div className="relative min-h-[220px] sm:min-h-[260px] lg:min-h-full bg-[#0d0829] overflow-hidden">
+              <Image
+                src={game.image}
+                alt={game.name}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 420px"
+                className="object-cover"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-[#140d3b] via-[#140d3b]/20 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-[#140d3b]/25 lg:to-[#140d3b]"
+              />
+              <span
+                className="absolute left-4 top-4 rounded-full border border-white/25 bg-[#140d3b]/85 px-3.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md tabular-data"
+                style={{ borderColor: `${game.accentHex}88` }}
+              >
+                {isTbd
+                  ? "Entry: TBD"
+                  : isFree
+                    ? "Entry: Free"
+                    : `Entry: ${formatPkr(game.feePkr)}`}
+              </span>
+            </div>
+
+            {/* Clean Bracket Spec Header */}
+            <div className="p-6 sm:p-8 flex flex-col justify-between gap-5">
+              <div>
+                <h1 className="gamathon-climate gamathon-sunset-text text-3xl sm:text-5xl uppercase leading-tight">
+                  {game.name}
+                </h1>
+                <p className="mt-2 text-sm sm:text-base text-white/80 leading-relaxed max-w-2xl">
+                  {game.subtitle}
+                </p>
+
+                {/* Compact Spec Strip */}
+                <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 border-y border-white/12 py-4">
+                  <div>
+                    <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/55">
+                      <Trophy className="h-3.5 w-3.5 text-[#FFD6B8]" aria-hidden="true" />
+                      Prize
+                    </span>
+                    <p className="mt-1 text-xs font-bold text-white leading-snug">
+                      {game.prizePoolOrPerks.split(" + ")[0]}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/55">
+                      <Users className="h-3.5 w-3.5 text-[#FF2E88]" aria-hidden="true" />
+                      Format
+                    </span>
+                    <p className="mt-1 text-xs font-bold text-white leading-snug">
+                      {game.formatLabel.split(" · ")[0]}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/55">
+                      <Calendar className="h-3.5 w-3.5 text-[#FF8B9A]" aria-hidden="true" />
+                      Schedule
+                    </span>
+                    <p className="mt-1 text-xs font-bold text-white leading-snug">
+                      {game.dateLabel.replace("Gamathon 4.0 · ", "")}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/55">
+                      <MapPin className="h-3.5 w-3.5 text-[#FFC2A9]" aria-hidden="true" />
+                      Venue
+                    </span>
+                    <p className="mt-1 text-xs font-bold text-white leading-snug truncate">
+                      {game.venue.split(" · ")[0]}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Clean Collapsible Rules Toggle */}
+              <details className="group rounded-xl border border-white/14 bg-[#1b1252]/65 px-4 py-3">
+                <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-bold uppercase tracking-wider text-[#FFD6B8] [&::-webkit-details-marker]:hidden">
+                  <span>Bracket Rules &amp; Check-In ({game.rules.length})</span>
+                  <ChevronDown
+                    className="h-4 w-4 text-white/70 transition-transform duration-200 group-open:rotate-180"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <ul className="mt-3 space-y-2 border-t border-white/10 pt-3 text-xs text-white/80 leading-relaxed">
+                  {game.rules.map((rule) => (
+                    <li key={rule} className="flex items-start gap-2">
+                      <Check
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF2E88]"
+                        aria-hidden="true"
+                      />
+                      <span>{rule}</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </div>
+          </div>
+        </div>
+
+        {/* Remade Registration Studio Surface */}
+        <div className="mt-6 rounded-[22px] border border-white/18 bg-[#120b38]/92 p-6 sm:p-8 lg:p-10 shadow-2xl">
+          <EventRegistrationForm
+            key={game.id}
+            event={game}
+            showPassPreview
+            variant="arena"
+          />
+        </div>
+      </div>
+    </main>
+  );
+}

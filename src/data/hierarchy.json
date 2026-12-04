@@ -1,0 +1,1285 @@
+{
+  "meta": {
+    "organization": "ACM UET New Campus",
+    "tagline": "Society empowering youth through tech skills and professionalism.",
+    "instagram": "https://www.instagram.com/acmuetnewcampus/",
+    "term": "2026-27",
+    "rootId": "president",
+    "totalPositions": 24,
+    "source": "Structure from Heirarchy.jpg. Titles, names and photos from the 2026-27 'Signing in' posts on @acmuetnewcampus; where a post exists, its title replaces the chart's.",
+    "peopleCoverage": "All positions are filled from their 2026-27 'Signing in' posts on @acmuetnewcampus (name as printed on the poster, portrait cropped from it). Names and titles come from the poster images, not the captions. Head of Development is not on the original chart; it comes from its post and reports to the Director of Technical Operations.",
+    "iconSet": "lucide (https://lucide.dev/icons). Names chosen to match the glyphs in the chart.",
+    "fieldGuide": {
+      "id": "Stable slug. Use it as the React key and for every relationship reference.",
+      "title": "Full position title as shown on the chart.",
+      "shortTitle": "Compact label for small nodes and mobile.",
+      "alternateTitles": "The role's title on the original chart (Heirarchy.jpg), where its Instagram poster renamed it.",
+      "name": "Office-holder's name as printed on their Instagram post. Empty when no post is available yet.",
+      "picture": "Portrait (4:5, 640x800) served from public/team/. Cropped from the office-holder's Instagram poster, or a photo supplied by the chapter (see source.photo).",
+      "source": "Where the person's data came from: the Instagram post URL, the full poster image, and where the portrait came from. null when empty.",
+      "description": "One or two sentences on what the role is for.",
+      "duties": "Key responsibilities, suitable for a bullet list in a detail panel.",
+      "rank": "1 = President, 2 = Executive Council, 3 = Director, 4 = Head. Lower number = more senior.",
+      "tier": "Human-readable label for rank.",
+      "wing": "executive | non-tech | tech. Keys into the top-level `wings` array (use for colour theming).",
+      "department": "Department the role belongs to (null for President and Executive Council).",
+      "icon": "Lucide icon name.",
+      "nextInHierarchy": "id of the position directly above (who this role reports to). null for the President. Works as parentId for d3.stratify().",
+      "directReports": "ids of positions directly below, in chart order (left-to-right, top-to-bottom).",
+      "supersedes": "ids of every position below this one in its chain of command (all levels, not just direct reports). Useful for highlighting a whole branch.",
+      "chainOfCommand": "ids from the President down to this role's direct superior. Useful for breadcrumbs and highlighting the path to the top.",
+      "peers": "ids of positions that share the same direct superior.",
+      "precedence": "Position in the overall order of precedence (1 = most senior). Ordered by rank, then by chart order within a rank.",
+      "precededBy": "id of the previous position in order of precedence (for Prev buttons).",
+      "precedes": "id of the next position in order of precedence (for Next buttons).",
+      "bio": "Short personal bio for the office-holder. Left empty.",
+      "contact": "Contact links for the office-holder. instagram is the account tagged in their post, when there is one."
+    }
+  },
+  "tiers": [
+    {
+      "rank": 1,
+      "key": "president",
+      "label": "President"
+    },
+    {
+      "rank": 2,
+      "key": "executive-council",
+      "label": "Executive Council"
+    },
+    {
+      "rank": 3,
+      "key": "director",
+      "label": "Director"
+    },
+    {
+      "rank": 4,
+      "key": "head",
+      "label": "Head"
+    }
+  ],
+  "wings": [
+    {
+      "id": "executive",
+      "label": "Executive",
+      "description": "Chapter leadership and administration: the President, General Secretary and Treasurer.",
+      "colors": {
+        "primary": "#041B4D",
+        "accent": "#ECC298",
+        "icon": "#0B307E",
+        "surface": "#FFFFFF"
+      }
+    },
+    {
+      "id": "non-tech",
+      "label": "Non-Tech Wing",
+      "description": "Events, creative media and marketing: everything that makes chapter activities happen, look good and get seen.",
+      "colors": {
+        "primary": "#583299",
+        "accent": "#65488A",
+        "icon": "#4D1C8F",
+        "surface": "#F9F7FF"
+      }
+    },
+    {
+      "id": "tech",
+      "label": "Tech Wing",
+      "description": "Robotics and technical operations: workshops, competitions and hands-on projects.",
+      "colors": {
+        "primary": "#082F7C",
+        "accent": "#B4C6C8",
+        "icon": "#226A78",
+        "surface": "#F8FCFF"
+      }
+    }
+  ],
+  "positions": [
+    {
+      "id": "president",
+      "title": "President",
+      "shortTitle": "President",
+      "name": "Abdullah Feroz",
+      "picture": "/team/president.jpg",
+      "description": "Leads the chapter and speaks for it. Sets the vision for the term, chairs the Executive Council and is accountable for everything ACM UET New Campus does.",
+      "duties": [
+        "Set the chapter's vision, annual goals and event calendar",
+        "Chair Executive Council meetings and make final decisions",
+        "Represent the chapter to the university administration, faculty advisor, ACM and external partners",
+        "Oversee both the Tech and Non-Tech wings and resolve cross-team conflicts",
+        "Approve major budgets, sponsorship deals and official communications"
+      ],
+      "rank": 1,
+      "tier": "President",
+      "wing": "executive",
+      "department": null,
+      "icon": "crown",
+      "nextInHierarchy": null,
+      "directReports": [
+        "vp-non-tech",
+        "general-secretary",
+        "treasurer",
+        "vp-tech"
+      ],
+      "supersedes": [
+        "vp-non-tech",
+        "director-event-operations",
+        "head-event-management-logistics",
+        "head-decor",
+        "head-internal-operations",
+        "director-creative-media",
+        "head-photography",
+        "head-brand-visual-design",
+        "director-marketing",
+        "head-social-media",
+        "head-pr-sponsorship",
+        "general-secretary",
+        "treasurer",
+        "vp-tech",
+        "director-robotics",
+        "head-logic-automation",
+        "head-systems-hardware",
+        "director-technical-operations",
+        "head-cybersecurity",
+        "head-competitive-programming-dsa",
+        "head-ai-data-science",
+        "head-workshops",
+        "head-development"
+      ],
+      "chainOfCommand": [],
+      "peers": [],
+      "precedence": 1,
+      "precededBy": null,
+      "precedes": "vp-non-tech",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": ""
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/Db5uwwOiFGi/",
+        "poster": "/team/posters/president.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    },
+    {
+      "id": "vp-non-tech",
+      "title": "Vice President Non-Tech",
+      "shortTitle": "VP Non-Tech",
+      "name": "Ahmad Wahab",
+      "picture": "/team/vp-non-tech.jpg",
+      "description": "Leads the non-technical wing (events, creative media and marketing) so that every chapter activity is well organised, well presented and well promoted.",
+      "duties": [
+        "Supervise the Directors of Event Operations, Creative Media and Marketing",
+        "Keep non-tech teams aligned with the chapter calendar and priorities",
+        "Coordinate with the VP Tech so technical events get logistics, design and promotion support",
+        "Review event plans, campaigns and creative output before release",
+        "Stand in for the President on non-technical matters"
+      ],
+      "rank": 2,
+      "tier": "Executive Council",
+      "wing": "non-tech",
+      "department": null,
+      "icon": "users",
+      "nextInHierarchy": "president",
+      "directReports": [
+        "director-event-operations",
+        "director-creative-media",
+        "director-marketing"
+      ],
+      "supersedes": [
+        "director-event-operations",
+        "head-event-management-logistics",
+        "head-decor",
+        "head-internal-operations",
+        "director-creative-media",
+        "head-photography",
+        "head-brand-visual-design",
+        "director-marketing",
+        "head-social-media",
+        "head-pr-sponsorship"
+      ],
+      "chainOfCommand": [
+        "president"
+      ],
+      "peers": [
+        "general-secretary",
+        "treasurer",
+        "vp-tech"
+      ],
+      "precedence": 2,
+      "precededBy": "president",
+      "precedes": "general-secretary",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": "https://www.instagram.com/aw.ahmadwahab/"
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/Db5udqiCHNO/",
+        "poster": "/team/posters/vp-non-tech.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    },
+    {
+      "id": "general-secretary",
+      "title": "General Secretary",
+      "shortTitle": "Gen. Secretary",
+      "name": "Muhammad Junaid",
+      "picture": "/team/general-secretary.jpg",
+      "description": "Keeps the chapter running day to day by handling records, official communication, membership and internal coordination.",
+      "duties": [
+        "Schedule meetings, set agendas and record minutes",
+        "Maintain official records, documentation and the member database",
+        "Handle official correspondence and permissions with the university",
+        "Track action items and deadlines across all teams",
+        "Coordinate recruitment and onboarding of new members"
+      ],
+      "rank": 2,
+      "tier": "Executive Council",
+      "wing": "executive",
+      "department": null,
+      "icon": "users",
+      "nextInHierarchy": "president",
+      "directReports": [],
+      "supersedes": [],
+      "chainOfCommand": [
+        "president"
+      ],
+      "peers": [
+        "vp-non-tech",
+        "treasurer",
+        "vp-tech"
+      ],
+      "precedence": 3,
+      "precededBy": "vp-non-tech",
+      "precedes": "treasurer",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": "https://www.instagram.com/mjk.junaidkhalid/"
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/Db6zGEyAtWY/",
+        "poster": "/team/posters/general-secretary.jpg",
+        "photo": "supplied by the chapter"
+      }
+    },
+    {
+      "id": "treasurer",
+      "title": "Treasurer",
+      "shortTitle": "Treasurer",
+      "name": "Ayesha Nadeem",
+      "picture": "/team/treasurer.jpg",
+      "description": "Manages the chapter's money: budgeting, spending, reimbursements and financial transparency.",
+      "duties": [
+        "Prepare and manage the annual budget and per-event budgets",
+        "Record all income and expenses and keep receipts",
+        "Process reimbursements and vendor payments",
+        "Track sponsorship funds with the PR & Sponsorship team",
+        "Present financial reports to the Executive Council"
+      ],
+      "rank": 2,
+      "tier": "Executive Council",
+      "wing": "executive",
+      "department": null,
+      "icon": "circle-dollar-sign",
+      "nextInHierarchy": "president",
+      "directReports": [],
+      "supersedes": [],
+      "chainOfCommand": [
+        "president"
+      ],
+      "peers": [
+        "vp-non-tech",
+        "general-secretary",
+        "vp-tech"
+      ],
+      "precedence": 4,
+      "precededBy": "general-secretary",
+      "precedes": "vp-tech",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": ""
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/Db5uDcdiMVk/",
+        "poster": "/team/posters/treasurer.jpg",
+        "photo": "supplied by the chapter"
+      }
+    },
+    {
+      "id": "vp-tech",
+      "title": "Vice President Tech",
+      "shortTitle": "VP Tech",
+      "name": "Irtiza Ali",
+      "picture": "/team/vp-tech.jpg",
+      "description": "Leads the technical wing (robotics and technical operations) and drives the chapter's workshops, competitions and projects.",
+      "duties": [
+        "Supervise the Directors of Robotics and Technical Operations",
+        "Plan the technical calendar: workshops, bootcamps, hackathons and competitions",
+        "Maintain the technical quality and relevance of all tech activities",
+        "Build links with industry professionals, alumni and guest speakers",
+        "Stand in for the President on technical matters"
+      ],
+      "rank": 2,
+      "tier": "Executive Council",
+      "wing": "tech",
+      "department": null,
+      "icon": "laptop",
+      "nextInHierarchy": "president",
+      "directReports": [
+        "director-robotics",
+        "director-technical-operations"
+      ],
+      "supersedes": [
+        "director-robotics",
+        "head-logic-automation",
+        "head-systems-hardware",
+        "director-technical-operations",
+        "head-cybersecurity",
+        "head-competitive-programming-dsa",
+        "head-ai-data-science",
+        "head-workshops",
+        "head-development"
+      ],
+      "chainOfCommand": [
+        "president"
+      ],
+      "peers": [
+        "vp-non-tech",
+        "general-secretary",
+        "treasurer"
+      ],
+      "precedence": 5,
+      "precededBy": "treasurer",
+      "precedes": "director-event-operations",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": "https://www.instagram.com/iamirtizaali/"
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/Db5uUEMCQK1/",
+        "poster": "/team/posters/vp-tech.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    },
+    {
+      "id": "director-event-operations",
+      "title": "Director of Event Operations",
+      "shortTitle": "Event Operations",
+      "alternateTitles": [
+        "Director of Event Management"
+      ],
+      "name": "Husnain",
+      "picture": "/team/director-event-operations.jpg",
+      "description": "Owns the planning and on-ground delivery of every chapter event, covering logistics, venue, décor and team coordination.",
+      "duties": [
+        "Plan event timelines, venues and run-of-show",
+        "Lead the Heads of Event Management & Logistics, Décor and Internal Operations",
+        "Coordinate with Marketing and Creative Media for promotion and coverage",
+        "Manage volunteers and event-day operations",
+        "Run post-event reviews and carry the lessons into the next event"
+      ],
+      "rank": 3,
+      "tier": "Director",
+      "wing": "non-tech",
+      "department": "Event Operations",
+      "icon": "calendar-days",
+      "nextInHierarchy": "vp-non-tech",
+      "directReports": [
+        "head-event-management-logistics",
+        "head-decor",
+        "head-internal-operations"
+      ],
+      "supersedes": [
+        "head-event-management-logistics",
+        "head-decor",
+        "head-internal-operations"
+      ],
+      "chainOfCommand": [
+        "president",
+        "vp-non-tech"
+      ],
+      "peers": [
+        "director-creative-media",
+        "director-marketing"
+      ],
+      "precedence": 6,
+      "precededBy": "vp-tech",
+      "precedes": "director-creative-media",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": "https://www.instagram.com/mr_unexpensive/"
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/DdbN67YKQ9I/",
+        "poster": "/team/posters/director-event-operations.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    },
+    {
+      "id": "director-creative-media",
+      "title": "Director of Creative Media",
+      "shortTitle": "Creative Media",
+      "name": "Yahya Mateen",
+      "picture": "/team/director-creative-media.jpg",
+      "description": "Leads the chapter's visual identity and content production across photography, design and brand.",
+      "duties": [
+        "Set the creative direction and keep the brand consistent",
+        "Lead the Heads of Photography and Brand & Visual Design",
+        "Approve designs, posters and media before they are published",
+        "Plan photo and video coverage for every event",
+        "Maintain the chapter's media archive"
+      ],
+      "rank": 3,
+      "tier": "Director",
+      "wing": "non-tech",
+      "department": "Creative Media",
+      "icon": "camera",
+      "nextInHierarchy": "vp-non-tech",
+      "directReports": [
+        "head-photography",
+        "head-brand-visual-design"
+      ],
+      "supersedes": [
+        "head-photography",
+        "head-brand-visual-design"
+      ],
+      "chainOfCommand": [
+        "president",
+        "vp-non-tech"
+      ],
+      "peers": [
+        "director-event-operations",
+        "director-marketing"
+      ],
+      "precedence": 7,
+      "precededBy": "director-event-operations",
+      "precedes": "director-marketing",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": "https://www.instagram.com/_yahya_._._/"
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/DdbNhwti-dl/",
+        "poster": "/team/posters/director-creative-media.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    },
+    {
+      "id": "director-marketing",
+      "title": "Director of Marketing",
+      "shortTitle": "Marketing",
+      "name": "Muhammad Hamza",
+      "picture": "/team/director-marketing.jpg",
+      "description": "Grows the chapter's reach and partnerships through social media, public relations and sponsorship.",
+      "duties": [
+        "Build the marketing strategy for events and recruitment drives",
+        "Lead the Heads of Social Media and PR & Sponsorship",
+        "Track engagement, reach and outreach results",
+        "Build relationships with sponsors, other societies and media",
+        "Brief Creative Media on the assets each campaign needs"
+      ],
+      "rank": 3,
+      "tier": "Director",
+      "wing": "non-tech",
+      "department": "Marketing",
+      "icon": "megaphone",
+      "nextInHierarchy": "vp-non-tech",
+      "directReports": [
+        "head-social-media",
+        "head-pr-sponsorship"
+      ],
+      "supersedes": [
+        "head-social-media",
+        "head-pr-sponsorship"
+      ],
+      "chainOfCommand": [
+        "president",
+        "vp-non-tech"
+      ],
+      "peers": [
+        "director-event-operations",
+        "director-creative-media"
+      ],
+      "precedence": 8,
+      "precededBy": "director-creative-media",
+      "precedes": "director-robotics",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": "https://www.instagram.com/hamza_shk25/"
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/DdbOtfCiRTu/",
+        "poster": "/team/posters/director-marketing.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    },
+    {
+      "id": "director-robotics",
+      "title": "Director of Robotics",
+      "shortTitle": "Robotics",
+      "name": "Hassan Awais",
+      "picture": "/team/director-robotics.jpg",
+      "description": "Leads the robotics domain: automation, embedded systems, hardware builds and robotics competitions.",
+      "duties": [
+        "Plan robotics workshops, projects and competition entries",
+        "Lead the Heads of Logic & Automation and Systems & Hardware",
+        "Manage robotics equipment, kits and lab access",
+        "Mentor members through hands-on builds",
+        "Coordinate with Technical Operations on joint projects"
+      ],
+      "rank": 3,
+      "tier": "Director",
+      "wing": "tech",
+      "department": "Robotics",
+      "icon": "bot",
+      "nextInHierarchy": "vp-tech",
+      "directReports": [
+        "head-logic-automation",
+        "head-systems-hardware"
+      ],
+      "supersedes": [
+        "head-logic-automation",
+        "head-systems-hardware"
+      ],
+      "chainOfCommand": [
+        "president",
+        "vp-tech"
+      ],
+      "peers": [
+        "director-technical-operations"
+      ],
+      "precedence": 9,
+      "precededBy": "director-marketing",
+      "precedes": "director-technical-operations",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": "https://www.instagram.com/h.cs2006/"
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/DdbOP7EiSF5/",
+        "poster": "/team/posters/director-robotics.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    },
+    {
+      "id": "director-technical-operations",
+      "title": "Director of Technical Operations",
+      "shortTitle": "Technical Operations",
+      "name": "Mehboob Alam",
+      "picture": "/team/director-technical-operations.jpg",
+      "description": "Leads the software domains (cybersecurity, competitive programming, AI and data science) and the chapter's workshop and project pipeline.",
+      "duties": [
+        "Lead the Heads of Cybersecurity, CP & DSA, AI & Data Science, Workshops and Development",
+        "Plan technical sessions, contests and bootcamps",
+        "Keep technical content accurate and up to date",
+        "Manage technical infrastructure such as contest platforms and code repositories",
+        "Report domain progress to the VP Tech"
+      ],
+      "rank": 3,
+      "tier": "Director",
+      "wing": "tech",
+      "department": "Technical Operations",
+      "icon": "settings",
+      "nextInHierarchy": "vp-tech",
+      "directReports": [
+        "head-cybersecurity",
+        "head-competitive-programming-dsa",
+        "head-ai-data-science",
+        "head-workshops",
+        "head-development"
+      ],
+      "supersedes": [
+        "head-cybersecurity",
+        "head-competitive-programming-dsa",
+        "head-ai-data-science",
+        "head-workshops",
+        "head-development"
+      ],
+      "chainOfCommand": [
+        "president",
+        "vp-tech"
+      ],
+      "peers": [
+        "director-robotics"
+      ],
+      "precedence": 10,
+      "precededBy": "director-robotics",
+      "precedes": "head-event-management-logistics",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": ""
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/DdbSTmxigzy/",
+        "poster": "/team/posters/director-technical-operations.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    },
+    {
+      "id": "head-event-management-logistics",
+      "title": "Head of Event Management & Logistics",
+      "shortTitle": "Event Management & Logistics",
+      "name": "Ayesha Abid",
+      "picture": "/team/head-event-management-logistics.jpg",
+      "description": "Handles the practical side of events: venues, bookings, equipment, schedules and the people who make them run.",
+      "duties": [
+        "Book venues, equipment and other resources",
+        "Arrange refreshments, supplies and transport",
+        "Build and manage event-day volunteer rosters",
+        "Handle registrations and attendee flow",
+        "Keep logistics checklists and vendor contacts up to date"
+      ],
+      "rank": 4,
+      "tier": "Head",
+      "wing": "non-tech",
+      "department": "Event Operations",
+      "icon": "users",
+      "nextInHierarchy": "director-event-operations",
+      "directReports": [],
+      "supersedes": [],
+      "chainOfCommand": [
+        "president",
+        "vp-non-tech",
+        "director-event-operations"
+      ],
+      "peers": [
+        "head-decor",
+        "head-internal-operations"
+      ],
+      "precedence": 11,
+      "precededBy": "director-technical-operations",
+      "precedes": "head-decor",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": ""
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/DdbLUZhqkcs/",
+        "poster": "/team/posters/head-event-management-logistics.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    },
+    {
+      "id": "head-decor",
+      "title": "Head of Décor",
+      "shortTitle": "Décor",
+      "name": "Ayesha Zulqurnain",
+      "picture": "/team/head-decor.jpg",
+      "description": "Designs and sets up the physical look of events: stages, backdrops, stalls and themed spaces.",
+      "duties": [
+        "Create décor concepts that fit each event's theme and the chapter brand",
+        "Source materials within budget, working with the Treasurer",
+        "Set up and take down décor on event day",
+        "Maintain an inventory of reusable décor"
+      ],
+      "rank": 4,
+      "tier": "Head",
+      "wing": "non-tech",
+      "department": "Event Operations",
+      "icon": "flower-2",
+      "nextInHierarchy": "director-event-operations",
+      "directReports": [],
+      "supersedes": [],
+      "chainOfCommand": [
+        "president",
+        "vp-non-tech",
+        "director-event-operations"
+      ],
+      "peers": [
+        "head-event-management-logistics",
+        "head-internal-operations"
+      ],
+      "precedence": 12,
+      "precededBy": "head-event-management-logistics",
+      "precedes": "head-internal-operations",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": "https://www.instagram.com/ayesha._.ax/"
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/DdbGXzkK6xx/",
+        "poster": "/team/posters/head-decor.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    },
+    {
+      "id": "head-internal-operations",
+      "title": "Head of Internal Operations",
+      "shortTitle": "Internal Operations",
+      "alternateTitles": [
+        "Head of Internal Affairs"
+      ],
+      "name": "Ammar Bin Yasir",
+      "picture": "/team/head-internal-operations.jpg",
+      "description": "Keeps the chapter running smoothly behind the scenes: coordinating the core team and supporting event logistics.",
+      "duties": [
+        "Keep the core team coordinated and on schedule",
+        "Keep communication flowing between teams and members",
+        "Support event logistics and on-the-day operations",
+        "Track tasks, participation and follow-ups across teams",
+        "Support the General Secretary with recruitment and onboarding"
+      ],
+      "rank": 4,
+      "tier": "Head",
+      "wing": "non-tech",
+      "department": "Event Operations",
+      "icon": "handshake",
+      "nextInHierarchy": "director-event-operations",
+      "directReports": [],
+      "supersedes": [],
+      "chainOfCommand": [
+        "president",
+        "vp-non-tech",
+        "director-event-operations"
+      ],
+      "peers": [
+        "head-event-management-logistics",
+        "head-decor"
+      ],
+      "precedence": 13,
+      "precededBy": "head-decor",
+      "precedes": "head-photography",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": "https://www.instagram.com/ammar.binyasir_/"
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/DdbJd14CL30/",
+        "poster": "/team/posters/head-internal-operations.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    },
+    {
+      "id": "head-photography",
+      "title": "Head of Photography",
+      "shortTitle": "Photography",
+      "name": "Abshar Hussain",
+      "picture": "/team/head-photography.jpg",
+      "description": "Captures the chapter's story in photos and video at every event.",
+      "duties": [
+        "Cover events with photo and video",
+        "Edit and deliver media quickly after each event",
+        "Look after camera equipment",
+        "Organise and maintain the media archive",
+        "Train members in photography and videography"
+      ],
+      "rank": 4,
+      "tier": "Head",
+      "wing": "non-tech",
+      "department": "Creative Media",
+      "icon": "camera",
+      "nextInHierarchy": "director-creative-media",
+      "directReports": [],
+      "supersedes": [],
+      "chainOfCommand": [
+        "president",
+        "vp-non-tech",
+        "director-creative-media"
+      ],
+      "peers": [
+        "head-brand-visual-design"
+      ],
+      "precedence": 14,
+      "precededBy": "head-internal-operations",
+      "precedes": "head-brand-visual-design",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": ""
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/DdbJwUPip6I/",
+        "poster": "/team/posters/head-photography.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    },
+    {
+      "id": "head-brand-visual-design",
+      "title": "Head of Brand & Visual Design",
+      "shortTitle": "Brand & Visual Design",
+      "name": "Ashna Sami Butt",
+      "picture": "/team/head-brand-visual-design.jpg",
+      "description": "Creates the chapter's visual content (posters, social graphics, certificates, videos and merch) and protects the brand identity.",
+      "duties": [
+        "Design posters, social posts, banners and certificates",
+        "Maintain brand guidelines: logo, colours and typography",
+        "Produce video edits and motion graphics",
+        "Deliver campaign assets on Marketing's timelines"
+      ],
+      "rank": 4,
+      "tier": "Head",
+      "wing": "non-tech",
+      "department": "Creative Media",
+      "icon": "clapperboard",
+      "nextInHierarchy": "director-creative-media",
+      "directReports": [],
+      "supersedes": [],
+      "chainOfCommand": [
+        "president",
+        "vp-non-tech",
+        "director-creative-media"
+      ],
+      "peers": [
+        "head-photography"
+      ],
+      "precedence": 15,
+      "precededBy": "head-photography",
+      "precedes": "head-social-media",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": "https://www.instagram.com/ashnasamibutt/"
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/DdbF5plisvq/",
+        "poster": "/team/posters/head-brand-visual-design.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    },
+    {
+      "id": "head-social-media",
+      "title": "Head of Social Media",
+      "shortTitle": "Social Media",
+      "name": "Roshan Ali Jaffri",
+      "picture": "/team/head-social-media.jpg",
+      "description": "Runs the chapter's online presence on Instagram and its other platforms.",
+      "duties": [
+        "Plan and schedule the content calendar",
+        "Write captions and publish posts, stories and reels",
+        "Engage with followers and respond to messages",
+        "Track analytics and follower growth"
+      ],
+      "rank": 4,
+      "tier": "Head",
+      "wing": "non-tech",
+      "department": "Marketing",
+      "icon": "messages-square",
+      "nextInHierarchy": "director-marketing",
+      "directReports": [],
+      "supersedes": [],
+      "chainOfCommand": [
+        "president",
+        "vp-non-tech",
+        "director-marketing"
+      ],
+      "peers": [
+        "head-pr-sponsorship"
+      ],
+      "precedence": 16,
+      "precededBy": "head-brand-visual-design",
+      "precedes": "head-pr-sponsorship",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": "https://www.instagram.com/its.roshan.official/"
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/DdbLMBoqMl6/",
+        "poster": "/team/posters/head-social-media.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    },
+    {
+      "id": "head-pr-sponsorship",
+      "title": "Head of PR & Sponsorship",
+      "shortTitle": "PR & Sponsorship",
+      "name": "Abdullah Amir",
+      "picture": "/team/head-pr-sponsorship.jpg",
+      "description": "Builds the chapter's external relationships and secures sponsors and partners for events.",
+      "duties": [
+        "Identify and pitch potential sponsors",
+        "Prepare sponsorship proposals and decks",
+        "Make sure sponsors receive what they were promised",
+        "Liaise with other societies, universities and media",
+        "Coordinate with the Treasurer on sponsorship funds"
+      ],
+      "rank": 4,
+      "tier": "Head",
+      "wing": "non-tech",
+      "department": "Marketing",
+      "icon": "handshake",
+      "nextInHierarchy": "director-marketing",
+      "directReports": [],
+      "supersedes": [],
+      "chainOfCommand": [
+        "president",
+        "vp-non-tech",
+        "director-marketing"
+      ],
+      "peers": [
+        "head-social-media"
+      ],
+      "precedence": 17,
+      "precededBy": "head-social-media",
+      "precedes": "head-logic-automation",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": "https://www.instagram.com/still_abdullah/"
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/DdbFXNhCybc/",
+        "poster": "/team/posters/head-pr-sponsorship.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    },
+    {
+      "id": "head-logic-automation",
+      "title": "Head of Logic & Automation",
+      "shortTitle": "Logic & Automation",
+      "name": "Mustasim Hundal",
+      "picture": "/team/head-logic-automation.jpg",
+      "description": "Leads the software side of robotics: control logic, microcontroller programming and automation systems.",
+      "duties": [
+        "Run sessions on microcontroller programming, sensors and control logic",
+        "Lead automation and robot software development",
+        "Prepare teams for robotics competitions",
+        "Document code and designs for future members"
+      ],
+      "rank": 4,
+      "tier": "Head",
+      "wing": "tech",
+      "department": "Robotics",
+      "icon": "brain-circuit",
+      "nextInHierarchy": "director-robotics",
+      "directReports": [],
+      "supersedes": [],
+      "chainOfCommand": [
+        "president",
+        "vp-tech",
+        "director-robotics"
+      ],
+      "peers": [
+        "head-systems-hardware"
+      ],
+      "precedence": 18,
+      "precededBy": "head-pr-sponsorship",
+      "precedes": "head-systems-hardware",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": "https://www.instagram.com/mmh._.777/"
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/DdbKFRCitnx/",
+        "poster": "/team/posters/head-logic-automation.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    },
+    {
+      "id": "head-systems-hardware",
+      "title": "Head of Systems & Hardware",
+      "shortTitle": "Systems & Hardware",
+      "name": "Syed Muhammad Ali",
+      "picture": "/team/head-systems-hardware.jpg",
+      "description": "Leads the electronics and mechanical side of robotics: circuits, components, builds and the hardware inventory.",
+      "duties": [
+        "Design and assemble circuits and mechanical builds",
+        "Maintain the hardware inventory and lab safety",
+        "Teach soldering and electronics fundamentals",
+        "Troubleshoot and repair hardware"
+      ],
+      "rank": 4,
+      "tier": "Head",
+      "wing": "tech",
+      "department": "Robotics",
+      "icon": "server",
+      "nextInHierarchy": "director-robotics",
+      "directReports": [],
+      "supersedes": [],
+      "chainOfCommand": [
+        "president",
+        "vp-tech",
+        "director-robotics"
+      ],
+      "peers": [
+        "head-logic-automation"
+      ],
+      "precedence": 19,
+      "precededBy": "head-logic-automation",
+      "precedes": "head-cybersecurity",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": ""
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/DdbJ5GniuCN/",
+        "poster": "/team/posters/head-systems-hardware.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    },
+    {
+      "id": "head-cybersecurity",
+      "title": "Head of Cybersecurity",
+      "shortTitle": "Cybersecurity",
+      "name": "Affan Tahir",
+      "picture": "/team/head-cybersecurity.jpg",
+      "description": "Leads the security domain: security awareness, ethical hacking skills and CTF competitions.",
+      "duties": [
+        "Organise workshops on security fundamentals and ethical hacking",
+        "Train teams for Capture The Flag (CTF) competitions",
+        "Run digital-safety awareness sessions",
+        "Advise on securing the chapter's accounts and systems"
+      ],
+      "rank": 4,
+      "tier": "Head",
+      "wing": "tech",
+      "department": "Technical Operations",
+      "icon": "shield-check",
+      "nextInHierarchy": "director-technical-operations",
+      "directReports": [],
+      "supersedes": [],
+      "chainOfCommand": [
+        "president",
+        "vp-tech",
+        "director-technical-operations"
+      ],
+      "peers": [
+        "head-competitive-programming-dsa",
+        "head-ai-data-science",
+        "head-workshops",
+        "head-development"
+      ],
+      "precedence": 20,
+      "precededBy": "head-systems-hardware",
+      "precedes": "head-competitive-programming-dsa",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": "https://www.instagram.com/affanislost/"
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/DdbEfwCiyYR/",
+        "poster": "/team/posters/head-cybersecurity.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    },
+    {
+      "id": "head-competitive-programming-dsa",
+      "title": "Head of CP & DSA",
+      "shortTitle": "CP & DSA",
+      "alternateTitles": [
+        "Head of Competitive Programming & DSA"
+      ],
+      "name": "Abdul Rahman",
+      "picture": "/team/head-competitive-programming-dsa.jpg",
+      "description": "Builds members' problem-solving skills through competitive programming and data structures & algorithms.",
+      "duties": [
+        "Run DSA classes and practice sessions",
+        "Organise internal coding contests",
+        "Prepare teams for ICPC and other programming contests",
+        "Maintain problem sets and learning resources"
+      ],
+      "rank": 4,
+      "tier": "Head",
+      "wing": "tech",
+      "department": "Technical Operations",
+      "icon": "square-terminal",
+      "nextInHierarchy": "director-technical-operations",
+      "directReports": [],
+      "supersedes": [],
+      "chainOfCommand": [
+        "president",
+        "vp-tech",
+        "director-technical-operations"
+      ],
+      "peers": [
+        "head-cybersecurity",
+        "head-ai-data-science",
+        "head-workshops",
+        "head-development"
+      ],
+      "precedence": 21,
+      "precededBy": "head-cybersecurity",
+      "precedes": "head-ai-data-science",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": "https://www.instagram.com/abd.ul.rahman_/"
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/DdbFDkMCvLo/",
+        "poster": "/team/posters/head-competitive-programming-dsa.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    },
+    {
+      "id": "head-ai-data-science",
+      "title": "Head of AI & Data Science",
+      "shortTitle": "AI & Data Science",
+      "name": "Akhyar",
+      "picture": "/team/head-ai-data-science.jpg",
+      "description": "Leads the artificial intelligence, machine learning and data science domain.",
+      "duties": [
+        "Run sessions on machine learning, data analysis and AI tools",
+        "Guide member projects and data-science competitions",
+        "Keep members current on developments in AI",
+        "Organise AI-focused hackathons and challenges"
+      ],
+      "rank": 4,
+      "tier": "Head",
+      "wing": "tech",
+      "department": "Technical Operations",
+      "icon": "brain",
+      "nextInHierarchy": "director-technical-operations",
+      "directReports": [],
+      "supersedes": [],
+      "chainOfCommand": [
+        "president",
+        "vp-tech",
+        "director-technical-operations"
+      ],
+      "peers": [
+        "head-cybersecurity",
+        "head-competitive-programming-dsa",
+        "head-workshops",
+        "head-development"
+      ],
+      "precedence": 22,
+      "precededBy": "head-competitive-programming-dsa",
+      "precedes": "head-workshops",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": ""
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/DdbKibzisqq/",
+        "poster": "/team/posters/head-ai-data-science.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    },
+    {
+      "id": "head-workshops",
+      "title": "Head of Workshops",
+      "shortTitle": "Workshops",
+      "alternateTitles": [
+        "Head of Workshops & Projects"
+      ],
+      "name": "Ayan Sajid",
+      "picture": "/team/head-workshops.jpg",
+      "description": "Runs the chapter's workshop programme: hands-on tech sessions and skill-building masterclasses.",
+      "duties": [
+        "Plan the workshop schedule across tech domains",
+        "Arrange trainers and speakers and prepare material",
+        "Design hands-on exercises members can follow along",
+        "Collect feedback to improve future workshops"
+      ],
+      "rank": 4,
+      "tier": "Head",
+      "wing": "tech",
+      "department": "Technical Operations",
+      "icon": "users",
+      "nextInHierarchy": "director-technical-operations",
+      "directReports": [],
+      "supersedes": [],
+      "chainOfCommand": [
+        "president",
+        "vp-tech",
+        "director-technical-operations"
+      ],
+      "peers": [
+        "head-cybersecurity",
+        "head-competitive-programming-dsa",
+        "head-ai-data-science",
+        "head-development"
+      ],
+      "precedence": 23,
+      "precededBy": "head-ai-data-science",
+      "precedes": "head-development",
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": "https://www.instagram.com/muhammadayan.sajid/"
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/DdbKRdICF4-/",
+        "poster": "/team/posters/head-workshops.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    },
+    {
+      "id": "head-development",
+      "title": "Head of Development",
+      "shortTitle": "Development",
+      "name": "Usman Shahid",
+      "picture": "/team/head-development.jpg",
+      "description": "Leads the chapter's development team, turning ideas into shipped software projects.",
+      "duties": [
+        "Lead the dev team and assign project work",
+        "Plan, build and ship the chapter's software projects",
+        "Review code and set good engineering practices",
+        "Showcase completed projects to the chapter"
+      ],
+      "rank": 4,
+      "tier": "Head",
+      "wing": "tech",
+      "department": "Technical Operations",
+      "icon": "code-xml",
+      "nextInHierarchy": "director-technical-operations",
+      "directReports": [],
+      "supersedes": [],
+      "chainOfCommand": [
+        "president",
+        "vp-tech",
+        "director-technical-operations"
+      ],
+      "peers": [
+        "head-cybersecurity",
+        "head-competitive-programming-dsa",
+        "head-ai-data-science",
+        "head-workshops"
+      ],
+      "precedence": 24,
+      "precededBy": "head-workshops",
+      "precedes": null,
+      "bio": "",
+      "contact": {
+        "email": "",
+        "linkedin": "",
+        "instagram": "https://www.instagram.com/mrusman0092/"
+      },
+      "source": {
+        "instagramPost": "https://www.instagram.com/p/DdbExy_CzKl/",
+        "poster": "/team/posters/head-development.jpg",
+        "photo": "cropped from the Instagram poster"
+      }
+    }
+  ]
+}

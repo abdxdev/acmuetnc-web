@@ -1,26 +1,383 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ochi-bg: #111111;
+  --ochi-surface: #181818;
+  --ochi-subtle: #212121;
+  --ochi-ink: #f1f1f1;
+  --ochi-muted: #a3a3a3;
+  --ochi-subtle-ink: #787878;
+  /* ACM UET-NC Logo Theme Palette */
+  --ochi-green: #13205c;
+  --ochi-lime: #ff6b1a;
+
+  /* Shared semantic tokens mapped to Dark ACM Ochi */
+  --bg: var(--ochi-bg);
+  --bg-elevated: var(--ochi-surface);
+  --bg-subtle: var(--ochi-subtle);
+  --ink: var(--ochi-ink);
+  --ink-muted: var(--ochi-muted);
+  --ink-subtle: var(--ochi-subtle-ink);
+  --line: rgba(241, 241, 241, 0.22);
+  --line-strong: rgba(241, 241, 241, 0.36);
+  --prism-orange: #ff6b1a;
+  --prism-violet: #9a46ff;
+  --prism-cobalt: #1850cd;
+  --free-emerald: #10b981;
+  --free-ink: #34d399;
+  --free-bg: rgba(16, 185, 129, 0.14);
+  --free-border: rgba(16, 185, 129, 0.42);
+  --error-ink: #fca5a5;
+  --error-bg: rgba(239, 68, 68, 0.14);
+  --error-border: rgba(239, 68, 68, 0.45);
+  --jazzcash-red: #c60c30;
+  --jazzcash-gold: #fdb913;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ochi-bg: var(--ochi-bg);
+  --color-ochi-surface: var(--ochi-surface);
+  --color-ochi-subtle: var(--ochi-subtle);
+  --color-ochi-ink: var(--ochi-ink);
+  --color-ochi-muted: var(--ochi-muted);
+  --color-ochi-green: var(--ochi-green);
+  --color-ochi-lime: var(--ochi-lime);
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-prism-orange: var(--prism-orange);
+  --color-prism-violet: var(--prism-violet);
+  --color-prism-cobalt: var(--prism-cobalt);
+  --font-founders: var(--font-founders), "Arial Narrow", sans-serif;
+  --font-neue: var(--font-neue), system-ui, sans-serif;
+  --font-display: var(--font-founders), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-neue), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  scroll-behavior: smooth;
+  background-color: var(--ochi-bg);
+  color: var(--ochi-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--ochi-bg);
+  color: var(--ochi-ink);
+  font-family: var(--font-neue), system-ui, sans-serif;
+  overflow-x: clip;
+  caret-color: #ff6b1a;
+}
+
+::selection {
+  background-color: #ff6b1a;
+  color: #111111;
+}
+
+a {
+  text-underline-offset: 4px;
+}
+
+:focus-visible {
+  outline: 2px solid #ff6b1a;
+  outline-offset: 3px;
+}
+
+body::-webkit-scrollbar {
+  width: 0px;
+}
+
+/* Mobile-first Ochi spacing & typographic scale */
+.ochi-px {
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .ochi-px {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ochi-px {
+    padding-left: 3.125rem;
+    padding-right: 3.125rem;
+  }
+}
+
+.ochi-py {
+  padding-top: 3.5rem;
+  padding-bottom: 3.5rem;
+}
+
+@media (min-width: 768px) {
+  .ochi-py {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ochi-py {
+    padding-top: 6.25rem;
+    padding-bottom: 6.25rem;
+  }
+}
+
+.ochi-heading {
+  font-family: var(--font-founders), "Arial Narrow", sans-serif;
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-size: 58px;
+  line-height: 48px;
+}
+
+@media (min-width: 640px) {
+  .ochi-heading {
+    font-size: 84px;
+    line-height: 68px;
+  }
+}
+
+@media (min-width: 768px) {
+  .ochi-heading {
+    font-size: 110px;
+    line-height: 86px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ochi-heading {
+    font-size: 134px;
+    line-height: 102px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .ochi-heading {
+    font-size: 150px;
+    line-height: 112px;
+  }
+}
+
+.ochi-subheading {
+  font-family: var(--font-neue), system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  font-size: 30px;
+  line-height: 34px;
+}
+
+@media (min-width: 640px) {
+  .ochi-subheading {
+    font-size: 38px;
+    line-height: 42px;
+  }
+}
+
+@media (min-width: 768px) {
+  .ochi-subheading {
+    font-size: 46px;
+    line-height: 50px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ochi-subheading {
+    font-size: 54px;
+    line-height: 58px;
+  }
+}
+
+.ochi-paragraph {
+  font-family: var(--font-neue), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+@media (min-width: 1024px) {
+  .ochi-paragraph {
+    font-size: 18px;
+    line-height: 26px;
+  }
+}
+
+.ochi-small {
+  font-family: var(--font-neue), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+@media (min-width: 1024px) {
+  .ochi-small {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+
+/* Ochi hover underline animations */
+.ochi-hover {
+  position: relative;
+  text-decoration: none;
+}
+
+.ochi-hover::before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 1px;
+  border-radius: 4px;
+  background-color: currentColor;
+  bottom: -2px;
+  left: 0;
+  transform-origin: right;
+  transform: scaleX(0);
+  transition: transform 0.5s ease-in-out;
+}
+
+.ochi-hover:hover::before {
+  transform-origin: left;
+  transform: scaleX(1);
+}
+
+.link-flash {
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  position: relative;
+  display: inline-block;
+}
+
+.link-flash::before,
+.link-flash::after {
+  position: absolute;
+  content: "";
+  left: 0;
+  bottom: -2px;
+  display: block;
+  width: 100%;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform 0.9s var(--ease-out-expo);
+}
+
+.link-flash::before {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.link-flash::after {
+  transform-origin: right;
+  transition-delay: 0.2s;
+}
+
+.link-flash:hover::before {
+  transform: scaleX(1);
+  transition-delay: 0.2s;
+}
+
+.link-flash:hover::after {
+  transform: scaleX(0);
+  transition-delay: 0s;
+}
+
+.tabular-data {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Isolated Gamathon 4.0 Game Night Arena Scope (/gamathon and /gamathon/[slug]) */
+.gamathon-arena-scope {
+  --bg: #24196b;
+  --bg-elevated: #18104a;
+  --bg-subtle: #312388;
+  --ink: #ffffff;
+  --ink-muted: #d4cdf4;
+  --ink-subtle: #aba2df;
+  --line: rgba(255, 255, 255, 0.18);
+  --line-strong: rgba(255, 46, 136, 0.55);
+  --prism-orange: #ff2e88;
+  --prism-violet: #7938b9;
+  --prism-cobalt: #4633b0;
+  --free-emerald: #10b981;
+  --free-ink: #34d399;
+  --free-bg: rgba(16, 185, 129, 0.16);
+  --free-border: rgba(52, 211, 153, 0.5);
+  --error-ink: #fca5a5;
+  --error-bg: rgba(239, 68, 68, 0.16);
+  --error-border: rgba(239, 68, 68, 0.5);
+  --jazzcash-red: #c60c30;
+  --jazzcash-gold: #fdb913;
+  font-family: var(--font-gamathon-sans), system-ui, sans-serif;
+  background-color: #24196b;
+  color: #ffffff;
+  caret-color: #ff2e88;
+}
+
+.gamathon-arena-scope ::selection {
+  background-color: #ff2e88;
+  color: #ffffff;
+}
+
+.gamathon-arena-scope :focus-visible {
+  outline: 2px solid #ffd6b8;
+  outline-offset: 3px;
+}
+
+.gamathon-grid-bg {
+  background-color: #261b6f;
+  background-image:
+    radial-gradient(circle at 75% 42%, rgba(255, 46, 136, 0.28), transparent 48%),
+    radial-gradient(circle at 18% 15%, rgba(121, 56, 185, 0.45), transparent 52%),
+    linear-gradient(158deg, #4633b0 0%, #2d207f 48%, #1d1554 100%);
+}
+
+.gamathon-climate {
+  font-family: var(--font-climate-crisis), Impact, sans-serif;
+}
+
+.gamathon-script {
+  font-family: var(--font-gamathon-script), cursive;
+}
+
+.gamathon-sunset-text {
+  background: linear-gradient(
+    180deg,
+    #ffc2a9 0%,
+    #ff8b9a 32%,
+    #7938b9 55%,
+    #ff2e88 78%,
+    #ff5599 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 0 rgba(21, 13, 66, 0.85));
+}
+
+.gamathon-pill-border {
+  background: linear-gradient(90deg, #ffc2a9 0%, #ff2e88 55%, #7938b9 100%);
+  padding: 2px;
+  border-radius: 12px;
+}
+
+.acm-prism-strip {
+  background: linear-gradient(
+    90deg,
+    var(--prism-orange) 0%,
+    var(--prism-violet) 52%,
+    var(--prism-cobalt) 100%
+  );
 }

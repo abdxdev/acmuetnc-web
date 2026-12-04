@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T18:46:00Z",
+  "title": "Design System: ACM Student Chapter — UET New Campus",
+  "extensions": {
+    "colorMeta": {
+      "obsidian-ground": {
+        "role": "neutral",
+        "displayName": "Obsidian Darkroom",
+        "canonical": "#090a0f",
+        "tonalRamp": ["#050609", "#090a0f", "#11131c", "#171a26", "#272c3f", "#565e78", "#a6adc0", "#f4f5f8"]
+      },
+      "alabaster-ground": {
+        "role": "neutral",
+        "displayName": "Drafting-Paper Alabaster",
+        "canonical": "#f6f5f1",
+        "tonalRamp": ["#0e1118", "#2d3240", "#4b5263", "#697082", "#9ca2b0", "#d5d3cb", "#eceae3", "#f6f5f1"]
+      },
+      "prism-orange": {
+        "role": "primary",
+        "displayName": "Prism Signal Orange",
+        "canonical": "#f95700",
+        "tonalRamp": ["#4a1700", "#7c2800", "#b83d00", "#e04d00", "#f95700", "#ff7c38", "#ffaa7d", "#ffe3d4"]
+      },
+      "prism-violet": {
+        "role": "secondary",
+        "displayName": "Spectral Violet",
+        "canonical": "#8b3dff",
+        "tonalRamp": ["#260b52", "#42158c", "#6222cc", "#762ae8", "#8b3dff", "#a96eff", "#cba6ff", "#efe5ff"]
+      },
+      "prism-cobalt": {
+        "role": "tertiary",
+        "displayName": "Chapter Cobalt",
+        "canonical": "#1452d6",
+        "tonalRamp": ["#061945", "#0b2c75", "#1045b8", "#1452d6", "#3772f0", "#6c98f8", "#a9c4fc", "#e3ecff"]
+      },
+      "free-ink-dark": {
+        "role": "semantic",
+        "displayName": "Inter-Uni Free Emerald",
+        "canonical": "#34d399",
+        "tonalRamp": ["#022c22", "#064e3b", "#065f46", "#047857", "#10b981", "#34d399", "#6ee7b7", "#d1fae5"]
+      },
+      "jazzcash-red": {
+        "role": "semantic",
+        "displayName": "JazzCash Signal Red",
+        "canonical": "#c60c30",
+        "tonalRamp": ["#450410", "#75071c", "#9c0a26", "#c60c30", "#e0284b", "#f2637e", "#f9a4b4", "#fde2e7"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Archivo Display", "purpose": "Monumental WebGL wordmarks and section headlines." },
+      "headline": { "displayName": "Archivo Headline", "purpose": "Hero H1 and active tournament titles." },
+      "title": { "displayName": "Archivo Title", "purpose": "Officer names, event card titles, and credential headers." },
+      "body": { "displayName": "Manrope Body", "purpose": "All UI copy, forms, rules, navigation, and labels." },
+      "data": { "displayName": "JetBrains Mono Data", "purpose": "Strictly tabular PKR fees, serial pass IDs, counts, and numeric inputs." }
+    },
+    "shadows": [
+      {
+        "name": "pass-elevation",
+        "value": "0 24px 48px -20px rgba(0, 0, 0, 0.65)",
+        "purpose": "Reserved token for modal/printed credential elevation; resting surfaces rely on 1px hairlines."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-theme",
+        "value": "260ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Smooth polarity transitions between Obsidian Darkroom and Drafting-Paper Alabaster."
+      },
+      {
+        "name": "scroll-damping",
+        "value": "lerp 0.12 (snap > 0.30 delta)",
+        "purpose": "WebGL refractive prism scroll choreography with instant anchor-jump snapping."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Register Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary pill action for Gamathon and event registration CTAs.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Register for Gamathon '26</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 22px; border: none; border-radius: 9999px; background: var(--prism-orange, #f95700); color: #ffffff; font-family: var(--font-sans, sans-serif); font-size: 14px; font-weight: 700; cursor: pointer; transition: transform 160ms ease; } .ds-btn-primary:hover { transform: scale(1.02); } .ds-btn-primary:active { transform: scale(0.98); } .ds-btn-primary:focus-visible { outline: 2px solid var(--prism-orange, #f95700); outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Outline Pill",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Secondary navigation and hierarchy jump pill.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Meet 2026–27 Hierarchy</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 9999px; border: 1px solid var(--line-strong, rgba(244,245,248,0.24)); background: var(--bg-elevated, #11131c); color: var(--ink, #f4f5f8); font-family: var(--font-sans, sans-serif); font-size: 14px; font-weight: 700; cursor: pointer; transition: border-color 160ms ease; } .ds-btn-secondary:hover { border-color: var(--ink, #f4f5f8); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--prism-orange, #f95700); outline-offset: 3px; }"
+    },
+    {
+      "name": "Inter-University Free Badge",
+      "kind": "chip",
+      "refersTo": "chip-free",
+      "description": "High-contrast dual-theme pill signaling PKR 0 Inter-University PUBG Mobile entry.",
+      "html": "<span class=\"ds-chip-free\">PUBG Mobile Inter-Uni · <span class=\"ds-mono\">PKR 0</span></span>",
+      "css": ".ds-chip-free { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 9999px; border: 1px solid var(--free-border, rgba(16,185,129,0.4)); background: var(--free-bg, rgba(16,185,129,0.14)); color: var(--free-ink, #34d399); font-family: var(--font-sans, sans-serif); font-size: 12px; font-weight: 600; } .ds-chip-free .ds-mono { font-family: var(--font-mono, monospace); font-weight: 700; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Chamfered Credential Pass",
+      "kind": "card",
+      "refersTo": "credential-pass",
+      "description": "Signature die-cut lanyard pass card with punch-slot, spectral foil bar, and closed 45-degree corner seam.",
+      "html": "<div class=\"ds-pass\"><div class=\"ds-pass-slot\"></div><div class=\"ds-pass-ribbon\"></div><div class=\"ds-pass-title\">Tekken 8 Iron Fist Bracket</div><div class=\"ds-pass-sub\">Live pass preview · Gamathon '26</div><div class=\"ds-pass-foot\"><span>UET-NC · KSK</span><span class=\"ds-pass-code\">GM26-420DAA</span></div></div>",
+      "css": ".ds-pass { position: relative; width: 290px; padding: 20px; border: 1px solid var(--line-strong, rgba(244,245,248,0.24)); background: var(--bg, #090a0f); color: var(--ink, #f4f5f8); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); font-family: var(--font-sans, sans-serif); } .ds-pass::after { content: \"\"; position: absolute; top: 0; right: 0; width: 19px; height: 19px; background: linear-gradient(45deg, transparent calc(50% - 0.75px), var(--line-strong, rgba(244,245,248,0.24)) 50%, transparent calc(50% + 0.75px)); } .ds-pass-slot { width: 44px; height: 7px; margin: 0 auto 14px; border-radius: 9999px; border: 1px solid var(--line-strong, rgba(244,245,248,0.24)); background: var(--bg-elevated, #11131c); } .ds-pass-ribbon { height: 6px; border-radius: 9999px; margin-bottom: 14px; background: linear-gradient(90deg, #f95700 0%, #8b3dff 52%, #1452d6 100%); } .ds-pass-title { font-family: var(--font-display, sans-serif); font-size: 18px; font-weight: 900; letter-spacing: -0.02em; } .ds-pass-sub { margin-top: 4px; font-size: 12px; color: var(--ink-muted, #a6adc0); } .ds-pass-foot { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line-strong, rgba(244,245,248,0.24)); display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-subtle, #788099); } .ds-pass-code { font-family: var(--font-mono, monospace); color: var(--prism-orange, #f95700); font-weight: 600; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Registration Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "12px-radius crisp hairline text field with prism-orange caret and focus border.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"e.g. UET New Campus, FAST, LUMS\" />",
+      "css": ".ds-input { width: 100%; max-width: 320px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line, rgba(244,245,248,0.12)); background: var(--bg, #090a0f); color: var(--ink, #f4f5f8); caret-color: var(--prism-orange, #f95700); font-family: var(--font-sans, sans-serif); font-size: 14px; } .ds-input::placeholder { color: var(--ink-subtle, #788099); } .ds-input:focus { outline: none; border-color: var(--prism-orange, #f95700); }"
+    },
+    {
+      "name": "Top Navigation Bar",
+      "kind": "nav",
+      "description": "Fixed frosted header topped with the 2px ACM spectral ribbon.",
+      "html": "<header class=\"ds-nav\"><div class=\"ds-nav-strip\"></div><div class=\"ds-nav-inner\"><span class=\"ds-nav-brand\">ACM UET-NC</span><nav class=\"ds-nav-links\"><a href=\"#gamathon\">Gamathon '26</a><a href=\"#events\">Events &amp; Forms</a><a href=\"#hierarchy\">Hierarchy 26-27</a><a href=\"#gallery\">Gallery</a></nav><span class=\"ds-nav-cta\">Register Now</span></div></header>",
+      "css": ".ds-nav { width: 100%; border-bottom: 1px solid var(--line, rgba(244,245,248,0.12)); background: rgba(9,10,15,0.88); backdrop-filter: blur(12px); color: var(--ink, #f4f5f8); font-family: var(--font-sans, sans-serif); } .ds-nav-strip { height: 2px; background: linear-gradient(90deg, #f95700 0%, #8b3dff 52%, #1452d6 100%); } .ds-nav-inner { display: flex; align-items: center; justify-content: space-between; height: 60px; padding: 0 20px; } .ds-nav-brand { font-family: var(--font-display, sans-serif); font-weight: 800; font-size: 14px; } .ds-nav-links { display: flex; gap: 20px; font-size: 13px; font-weight: 600; } .ds-nav-links a { color: var(--ink-muted, #a6adc0); text-decoration: none; } .ds-nav-links a:hover { color: var(--ink, #f4f5f8); } .ds-nav-cta { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 9999px; background: var(--prism-orange, #f95700); color: #ffffff; font-size: 12px; font-weight: 700; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Refracted Campus Credential",
+    "overview": "The ACM Student Chapter — UET New Campus interface fuses two grounded artifacts from collegiate computing life: a live WebGL optical crown-glass prism echoing the chapter's orange-violet-cobalt chevron mark, and the physical PVC lanyard credential pass students wear at tournaments, hackathons, and lab workshops. Instead of generic dark-neon SaaS cards, the page opens with unobstructed refractive WebGL typography and transitions into crisp, die-cut credential passes, bracket registration desks, and an interactive 24-officer command hierarchy.\n\nThe system ships with full dual-theme fidelity—Obsidian Darkroom by default for arena and evening study contexts, paired with Drafting-Paper Alabaster Light Mode that dynamically re-renders both the DOM surfaces and the WebGL prism shader. Every visual detail stays disciplined: 1px hairline borders declare structure once, typography carries hierarchy without eyebrows or gradient text, and monospace numerals are rationed strictly to machine data.",
+    "keyCharacteristics": [
+      "Real-time Three.js WebGL crown-glass refraction over monumental self-hosted Archivo display type across five scroll-choreographed stages.",
+      "Physical lanyard credential geometry (45° top-right die-cut chamfer with closed hairline seam and top lanyard punch-slot) unifying live event pass previews, issued tickets, and 2026–27 officer profiles.",
+      "Instant visual separation between zero-fee Inter-University admission (PKR 0) and JazzCash QR + receipt screenshot verification.",
+      "First-class browser surface theming (::selection, caret color, custom scrollbars, :focus-visible outline rings, and tabular numerals)."
+    ],
+    "rules": [
+      {
+        "name": "The Rationed Spectrum Rule",
+        "body": "The three-stop ACM spectral ribbon (#F95700 -> #8B3DFF -> #1452D6) appears only on structural brand bars (header top rule, credential pass foil strips, footer sign-off) and inside WebGL optical refraction—never as gradient text or decorative card backgrounds.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dual-Theme Semantic Contrast Rule",
+        "body": "Status colors (free admission emerald, validation red) must resolve through theme-switched CSS custom properties (--free-ink, --error-ink) so contrast remains ≥4.5:1 on both #090a0f and #f6f5f1.",
+        "section": "colors"
+      },
+      {
+        "name": "The Zero-Kicker Rule",
+        "body": "Headings and card titles always lead first. Never place uppercase eyebrows, pill kickers, or metadata rows above an h1–h4 or officer name; place status pills, wings, and dates beneath the heading instead.",
+        "section": "typography"
+      },
+      {
+        "name": "The Honest Monospace Rule",
+        "body": "JetBrains Mono is used strictly for machine-readable or tabular data (PKR fees, pass serial IDs, counts, term years, numeric inputs). Never use monospace as visual costume for prose, headings, venues, or labels.",
+        "section": "typography"
+      },
+      {
+        "name": "The Single-Boundary Rule",
+        "body": "Cards and containers declare elevation with a single 1px hairline border and tonal surface shift; frosted backdrop blur is reserved exclusively for the fixed navigation bar and full-screen lightbox scrim, never floating content cards.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do lead every section, card, and credential with its heading or officer name first, placing metadata, dates, and wing badges underneath.",
+      "Do keep JetBrains Mono strictly on serial codes, PKR fees, seat/tier counts, academic terms, and numeric ID inputs with tabular-nums.",
+      "Do switch the official ACM logo PNG variant (white-text vs. black-text) and WebGL clear/type polarity together whenever data-theme toggles.",
+      "Do keep PUBG Mobile Inter-University (PKR 0) completely free of JazzCash payment controls while requiring both TID and screenshot proof for paid events."
+    ],
+    "donts": [
+      "Don't place uppercase eyebrows, pill kickers, or metadata rows above headings or officer names.",
+      "Don't apply gradient text, neon box-shadow halos, or decorative frosted-glass panels over typography.",
+      "Don't leak repository file paths (src/data/..., public/...) in student-facing UI copy.",
+      "Don't remove :focus-visible outlines on interactive links, tabs, or gallery cards."
+    ]
+  }
+}
