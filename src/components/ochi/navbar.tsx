@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Gamepad2, Menu, X } from "lucide-react";
 import {
   AnimatePresence,
@@ -14,6 +14,12 @@ import { AcmLogo } from "@/components/acm-logo";
 import { GamathonCountdown } from "@/components/gamathon/gamathon-countdown";
 import { TextHover } from "./animations";
 import { hierarchyData } from "@/data/hierarchy";
+import {
+  GAMATHON_ORIGIN,
+  MAIN_ORIGIN,
+  isGamathonHost,
+  isMainProductionHost,
+} from "@/lib/domains";
 
 const NAV_LINKS = [
   { id: 1, title: "Gamathon 4.0", href: "/gamathon", isGamathon: true },
@@ -48,11 +54,45 @@ const navVariants = {
   },
 };
 
-export function OchiNavbar() {
+export function OchiNavbar({
+  isGamathonSurface = false,
+}: {
+  isGamathonSurface?: boolean;
+} = {}) {
   const pathname = usePathname();
+  const [host, setHost] = useState("");
   const [hidden, setHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { scrollY } = useScroll();
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      setHost(window.location.host);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const onGamathonSubdomain = isGamathonHost(host);
+  const onMainProduction = isMainProductionHost(host);
+  const isGamathonRoute =
+    isGamathonSurface || onGamathonSubdomain || pathname.startsWith("/gamathon");
+
+  const mainOrigin =
+    onGamathonSubdomain && host.toLowerCase().startsWith("gamathon.localhost")
+      ? `http://localhost${host.includes(":") ? `:${host.split(":")[1]}` : ""}`
+      : MAIN_ORIGIN;
+
+  const resolveNavHref = (href: string, isGamathon?: boolean): string => {
+    if (isGamathon) {
+      if (onGamathonSubdomain) return "/";
+      if (onMainProduction) return `${GAMATHON_ORIGIN}/`;
+      return href;
+    }
+    if (onGamathonSubdomain) {
+      return `${mainOrigin}${href}`;
+    }
+    return href;
+  };
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     const previous = scrollY.getPrevious() ?? 0;
@@ -72,23 +112,30 @@ export function OchiNavbar() {
         className="hidden lg:flex w-full h-[74px] ochi-px fixed top-0 left-0 z-50 bg-[#111111]/55 backdrop-blur-[7px] items-center justify-between transition-colors duration-300"
       >
         <div className="shrink-0 lg:w-[22%] xl:w-[28%]">
-          <Link href="/" className="inline-flex items-center">
+          <Link
+            href={resolveNavHref("/")}
+            className="inline-flex items-center"
+          >
             <AcmLogo variant="mono-white" className="h-10 w-auto" />
           </Link>
         </div>
 
         <div className="flex-1 flex items-center gap-x-4 xl:gap-x-6">
           {NAV_LINKS.map((item) => {
-            const active =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href);
+            const active = item.isGamathon
+              ? isGamathonRoute
+              : !isGamathonRoute &&
+                (item.href === "/"
+                  ? pathname === "/"
+                  : pathname.startsWith(item.href));
+
+            const targetHref = resolveNavHref(item.href, item.isGamathon);
 
             if (item.isGamathon) {
               return (
                 <Link
                   key={item.id}
-                  href={item.href}
+                  href={targetHref}
                   title="Gamathon 4.0 — 22 December, 9:00 AM · Dept. of CS, UET New Campus"
                   className="group relative inline-flex shrink-0 rounded-full bg-gradient-to-r from-[#FFC2A9] via-[#FF2E88] to-[#7938B9] p-[1.5px] shadow-[0_4px_14px_rgba(255,46,136,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(255,46,136,0.45)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#FFC2A9]"
                 >
@@ -116,7 +163,7 @@ export function OchiNavbar() {
             return (
               <Link
                 key={item.id}
-                href={item.href}
+                href={targetHref}
                 aria-current={active ? "page" : undefined}
                 className={`w-fit ochi-small font-medium font-neue capitalize flex flex-col ochi-hover transition-colors whitespace-nowrap ${
                   active
@@ -133,13 +180,16 @@ export function OchiNavbar() {
 
       {/* Mobile Header */}
       <div className="flex lg:hidden w-full h-[68px] ochi-px fixed top-0 left-0 z-50 bg-[#111111]/70 backdrop-blur-[7px] items-center justify-between gap-3 transition-colors duration-300">
-        <Link href="/" className="inline-flex items-center shrink-0">
+        <Link
+          href={resolveNavHref("/")}
+          className="inline-flex items-center shrink-0"
+        >
           <AcmLogo variant="mono-white" className="h-9 w-auto" />
         </Link>
 
         <div className="flex items-center gap-2.5">
           <Link
-            href="/gamathon"
+            href={resolveNavHref("/gamathon", true)}
             className="inline-flex shrink-0 rounded-full bg-gradient-to-r from-[#FFC2A9] via-[#FF2E88] to-[#7938B9] p-[1.5px] shadow-[0_4px_12px_rgba(255,46,136,0.28)]"
           >
             <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#24196B] via-[#34238F] to-[#24196B] px-3 py-1.5 text-xs font-bold italic tracking-tight text-white whitespace-nowrap">
@@ -177,7 +227,10 @@ export function OchiNavbar() {
             className="fixed inset-0 z-50 w-full min-h-screen flex flex-col justify-between bg-[#111111] text-[#F1F1F1]"
           >
             <div className="w-full h-[68px] flex justify-between items-center border-b border-white/20 ochi-px">
-              <Link href="/" onClick={() => setMobileOpen(false)}>
+              <Link
+                href={resolveNavHref("/")}
+                onClick={() => setMobileOpen(false)}
+              >
                 <AcmLogo variant="mono-white" className="h-9 w-auto" />
               </Link>
               <button
@@ -195,16 +248,20 @@ export function OchiNavbar() {
               className="flex-1 flex flex-col justify-center gap-1.5 ochi-px py-6"
             >
               {MOBILE_LINKS.map((item) => {
-                const active =
-                  item.href === "/"
-                    ? pathname === "/"
-                    : pathname.startsWith(item.href);
+                const active = item.isGamathon
+                  ? isGamathonRoute
+                  : !isGamathonRoute &&
+                    (item.href === "/"
+                      ? pathname === "/"
+                      : pathname.startsWith(item.href));
+
+                const targetHref = resolveNavHref(item.href, item.isGamathon);
 
                 if (item.isGamathon) {
                   return (
                     <Link
                       key={item.href}
-                      href={item.href}
+                      href={targetHref}
                       onClick={() => setMobileOpen(false)}
                       className="my-2 inline-flex w-fit rounded-2xl bg-gradient-to-r from-[#FFC2A9] via-[#FF2E88] to-[#7938B9] p-[2px] shadow-[0_6px_20px_rgba(255,46,136,0.3)]"
                     >
@@ -224,7 +281,7 @@ export function OchiNavbar() {
                 return (
                   <Link
                     key={item.href}
-                    href={item.href}
+                    href={targetHref}
                     onClick={() => setMobileOpen(false)}
                     className={`font-founders uppercase font-bold tracking-[-0.02em] text-[46px] leading-[40px] sm:text-[64px] sm:leading-[56px] transition-colors ${
                       active

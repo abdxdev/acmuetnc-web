@@ -3,6 +3,7 @@
 import { Check, Link2 } from "lucide-react";
 import { useState } from "react";
 import { Rounded } from "@/components/ochi/rounded-button";
+import { resolveShareUrl } from "@/lib/domains";
 
 export function CopyLinkButton({
   path,
@@ -17,7 +18,11 @@ export function CopyLinkButton({
 
   const handleCopy = async () => {
     try {
-      const fullUrl = `${window.location.origin}${path}`;
+      const fullUrl = resolveShareUrl(
+        path,
+        window.location.origin,
+        window.location.host
+      );
       await navigator.clipboard.writeText(fullUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);

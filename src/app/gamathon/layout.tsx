@@ -58,7 +58,7 @@ export default function GamathonLayout({
         </g>
       </svg>
 
-      <OchiNavbar />
+      <OchiNavbar isGamathonSurface />
 
       <div className="relative z-10 flex-1 flex flex-col pt-[68px] lg:pt-[74px]">
         {children}
@@ -90,9 +90,12 @@ export default function GamathonLayout({
           </div>
 
           <div className="flex flex-wrap items-center gap-5 uppercase tracking-wider">
-            <Link href="/" className="hover:text-[#FF2E88] transition-colors">
+            <a
+              href="https://acmuetnc.tech/"
+              className="hover:text-[#FF2E88] transition-colors"
+            >
               &larr; ACM Chapter Home
-            </Link>
+            </a>
             <Link
               href="/events"
               className="hover:text-[#FF2E88] transition-colors"

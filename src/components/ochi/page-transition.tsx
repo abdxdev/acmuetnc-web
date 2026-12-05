@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { GAMATHON_TOURNAMENTS } from "@/data/events";
+import { isGamathonHost } from "@/lib/domains";
 
 type TransitionPhase = "idle" | "cover" | "reveal";
 
@@ -37,6 +38,17 @@ function formatSlug(slug: string): string {
 }
 
 function getRouteLabel(pathname: string): string {
+  const onGamathonSubdomain =
+    typeof window !== "undefined" && isGamathonHost(window.location.host);
+
+  if (onGamathonSubdomain) {
+    if (pathname === "/" || pathname === "/gamathon") {
+      return "Gamathon 4.0";
+    }
+    const slug = pathname.replace(/^\/gamathon\//, "/").slice(1).split("/")[0];
+    return TOURNAMENT_LABELS[slug] ?? formatSlug(slug);
+  }
+
   if (ROUTE_LABELS[pathname]) return ROUTE_LABELS[pathname];
 
   if (pathname.startsWith("/gamathon/")) {

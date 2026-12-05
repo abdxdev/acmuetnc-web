@@ -1,8 +1,8 @@
 import { Resend } from "resend";
 
-export const DEFAULT_FROM_EMAIL = "ACM UET-NC <no-reply@acmuetnc.com>";
+export const DEFAULT_FROM_EMAIL = "ACM UET-NC <no-reply@acmuetnc.tech>";
 export const DEFAULT_ADMIN_EMAIL = "abdulrahman.abd.dev@gmail.com";
-export const DEFAULT_PRESIDENT_EMAIL = "maferoz@gmail.com";
+export const DEFAULT_PRESIDENT_EMAIL = "acmuetnewcampus@gmail.com";
 
 export function getSenderEmail(): string {
   return process.env.RESEND_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL;

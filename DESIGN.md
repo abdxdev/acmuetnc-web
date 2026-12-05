@@ -45,7 +45,7 @@ typography:
 - **Theme Colors from the Official ACM Chevron Logo:** `#111111` ground, `#181818` surface, `#F1F1F1` ink, **Prism Plum (`#1B0E2A`)** logo ground, marquee & crest cards, and **ACM Signal Orange (`#FF6B1A`)** manifesto, CTA pills, and accent highlights.
 - **Pure SVG Logo (`<AcmLogo />`):** Self-contained vector SVG component (`src/components/acm-logo.tsx`) derived directly from the chapter master vector with unique `useId()` linear gradient stops (`#F95700 -> #C45758 -> #9A46FF -> #4B50C2 -> #1850CD`).
 - **Auto-Playing Showcase & Eyes:** Landing showcase reel (`OchiEyesStage`) auto-cycles across chapter event photography on load alongside cursor-tracking `Eyes`.
-- **Join Society (`/join`) & Email Dispatch (`contact@acmuetnc.com`):** Membership applications (`/api/join`) and inquiries (`/api/contact`) persist locally and dispatch SMTP emails to `contact@acmuetnc.com` via Nodemailer (`src/lib/mailer.ts` + `.env.example`).
+- **Join Society (`/join`) & Email Dispatch (`contact@acmuetnc.tech`):** Membership applications (`/api/join`) and inquiries (`/api/contact`) persist locally and dispatch SMTP emails to `contact@acmuetnc.tech` via Nodemailer (`src/lib/mailer.ts` + `.env.example`).
 
 ## Isolated Gamathon 4.0 Arena (`/gamathon` & `/gamathon/[slug]`)
 - Styled after the Game Night / `gamathon.psd` artwork under `src/app/gamathon/layout.tsx`: **`Climate Crisis`** display typography with peach-to-magenta sunset gradient text, **`Pacifico`** script sticker accents, cosmic indigo perspective grid (`#4633B0 -> #1D1554`), real transparent PSD hardware cutouts (`public/gamathon/`), crisp search header bar, light-gray lower social strip, and equal-footing tournament bracket registration cards.
