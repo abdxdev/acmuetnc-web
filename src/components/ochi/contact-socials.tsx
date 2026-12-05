@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import { CHAPTER_CONTACT_EMAIL } from "@/data/contact";
 import { hierarchyData } from "@/data/hierarchy";
 import { LinkHover, TextMask } from "./animations";
 import { Eyes } from "./eyes";
+import { useOchiParallax } from "./parallax";
 
 const CAMPUS_MAPS_URL =
   "https://www.google.com/maps/search/?api=1&query=UET+Lahore+New+Campus+Kala+Shah+Kaku";
@@ -24,12 +25,8 @@ export function OchiContactSocials({
   const container = useRef<HTMLElement>(null);
   const phrase = phrases;
 
-  const { scrollYProgress } = useScroll({
-    target: container,
-    offset: ["start end", "end start"],
-  });
-
-  const parallaxY = useTransform(scrollYProgress, [0, 1], [60, -140]);
+  // Matches ochi-website-clone Socials.tsx dramatic 700px upward Eyes parallax
+  const { y: parallaxY } = useOchiParallax(container, [220, -480]);
 
   return (
     <section

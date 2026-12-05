@@ -43,7 +43,7 @@ export function OchiFooter() {
   const rightPhrase = ["together."];
 
   return (
-    <footer className="w-full min-h-[75vh] ochi-px z-30 relative pt-14 md:pt-20 pb-8 bg-[#111111] text-[#F1F1F1] border-t border-white/15 flex flex-col justify-between rounded-t-[20px] -mt-5">
+    <footer className="w-full min-h-[75vh] ochi-px z-40 relative pt-14 md:pt-20 pb-8 bg-[#111111] text-[#F1F1F1] border-t border-white/15 flex flex-col justify-between rounded-t-[20px] -mt-5">
       <div className="w-full flex flex-col lg:flex-row justify-between gap-10">
         <div className="lg:w-1/2 flex flex-col justify-between gap-10">
           <h2 className="ochi-heading font-founders text-[#F1F1F1] uppercase">

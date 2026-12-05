@@ -11,6 +11,7 @@ import { CopyLinkButton } from "@/components/copy-link-button";
 import { GamathonCountdown } from "@/components/gamathon/gamathon-countdown";
 import { OchiNavbar } from "@/components/ochi/navbar";
 import { OchiMarquee } from "@/components/ochi/marquee";
+import { OchiParallax } from "@/components/ochi/parallax";
 import { OchiReady } from "@/components/ochi/ready";
 import { OchiFooter } from "@/components/ochi/footer";
 
@@ -32,19 +33,26 @@ export default function EventsDirectoryPage() {
       <OchiNavbar />
 
       <main className="flex-1 pt-28 md:pt-36">
-        <div className="ochi-px pb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="ochi-heading text-[#F1F1F1]">Events</h1>
-            <p className="mt-4 max-w-lg ochi-paragraph text-[#A3A3A3]">
-              Gamathon 4.0 is open for registration now. More chapter events
-              announce next semester.
-            </p>
+        <OchiParallax
+          from="0%"
+          to="18%"
+          offset={["start start", "end start"]}
+          className="ochi-px pb-10 overflow-hidden"
+        >
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h1 className="ochi-heading text-[#F1F1F1]">Events</h1>
+              <p className="mt-4 max-w-lg ochi-paragraph text-[#A3A3A3]">
+                Gamathon 4.0 is open for registration now. More chapter events
+                announce next semester.
+              </p>
+            </div>
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#FF2E88]/45 bg-[#24196B]/60 px-4 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#FFC2A9]">
+              <span className="h-2 w-2 rounded-full bg-[#34d399]" aria-hidden="true" />
+              1 Live Event
+            </span>
           </div>
-          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#FF2E88]/45 bg-[#24196B]/60 px-4 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#FFC2A9]">
-            <span className="h-2 w-2 rounded-full bg-[#34d399]" aria-hidden="true" />
-            1 Live Event
-          </span>
-        </div>
+        </OchiParallax>
 
         {/* Custom Full-Width Gamathon 4.0 Feature Card */}
         <section
@@ -175,7 +183,13 @@ export default function EventsDirectoryPage() {
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(255,46,136,0.35)_0%,rgba(121,56,185,0.18)_45%,transparent_72%)] blur-2xl"
                 />
-                <div className="relative w-full aspect-[4/3] max-w-[480px] flex items-center justify-center">
+                <OchiParallax
+                  from="-10%"
+                  to="10%"
+                  offset={["start end", "end start"]}
+                  className="relative w-full max-w-[480px]"
+                  innerClassName="relative w-full aspect-[4/3] flex items-center justify-center"
+                >
                   <Image
                     src="/gamathon/hero-hardware.png"
                     alt="Gamathon 4.0 gaming console and controller arena artwork"
@@ -184,7 +198,7 @@ export default function EventsDirectoryPage() {
                     sizes="(max-width: 1024px) 92vw, 460px"
                     className="object-contain drop-shadow-[0_24px_40px_rgba(10,5,35,0.8)] transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-[1.04]"
                   />
-                </div>
+                </OchiParallax>
               </div>
             </div>
           </article>

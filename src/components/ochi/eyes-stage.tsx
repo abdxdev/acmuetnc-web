@@ -3,17 +3,10 @@
 import gsap from "gsap";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { EVENT_GALLERIES } from "@/data/gallery";
 import { Eyes } from "./eyes";
-
-type SlideDirection = "left" | "right" | "up" | "down";
+import { useOchiParallax } from "./parallax";
 
 interface PoolPhoto {
   src: string;
@@ -23,50 +16,61 @@ interface PoolPhoto {
 interface TileState {
   src: string;
   eventName: string;
-  direction: SlideDirection;
   tick: number;
 }
-
-const SLIDE_DIRECTIONS: SlideDirection[] = ["left", "right", "up", "down"];
 
 // Dramatic expo ease-in-out curve for individual tile slides
 const DRAMATIC_TILE_EASE: [number, number, number, number] = [0.87, 0, 0.13, 1];
 
-// 12-tile mosaic (4x3 desktop, 3x4 mobile) for a broader zoomed-out view
-const TILE_COUNT = 12;
+// 3x3 mosaic for a zoomed-out video wall
+const TILE_COUNT = 9;
+
+// All tiles advance left-to-right at random times and finish within 2 seconds
+const WAVE_DURATION_MS = 1500;
+const TILE_SLIDE_DURATION_S = 0.85;
+const TILE_SLIDE_DURATION_MS = TILE_SLIDE_DURATION_S * 1000;
+const MAX_STAGGER_MS = WAVE_DURATION_MS - TILE_SLIDE_DURATION_MS; // 1150ms
+const FIRST_WAVE_DELAY_MS = 1400;
+const PAUSE_BETWEEN_WAVES_MS = 2200;
 
 const INITIAL_TILES: TileState[] = EVENT_GALLERIES.slice(0, TILE_COUNT).map(
-  (event, idx) => ({
+  (event) => ({
     src: event.coverImage,
     eventName: event.name,
-    direction: SLIDE_DIRECTIONS[idx % SLIDE_DIRECTIONS.length],
     tick: 0,
   })
 );
 
-function getSlideOffset(direction: SlideDirection, entering: boolean) {
-  const sign = entering ? 1 : -1;
-  switch (direction) {
-    case "left":
-      return { x: `${sign * 100}%`, y: "0%" };
-    case "right":
-      return { x: `${-sign * 100}%`, y: "0%" };
-    case "up":
-      return { x: "0%", y: `${sign * 100}%` };
-    case "down":
-      return { x: "0%", y: `${-sign * 100}%` };
+function generateRandomWaveDelays(count: number): number[] {
+  const step = MAX_STAGGER_MS / count;
+  const delays = Array.from({ length: count }, (_, i) =>
+    Math.min(MAX_STAGGER_MS, Math.round(i * step + Math.random() * step))
+  );
+
+  // Fisher-Yates shuffle so every tile gets a random time within the window
+  for (let i = delays.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [delays[i], delays[j]] = [delays[j], delays[i]];
   }
+
+  return delays;
 }
+
+
 
 export function OchiEyesStage() {
   const prefersReducedMotion = useReducedMotion();
   const [isPlaying, setIsPlaying] = useState(true);
   const [tiles, setTiles] = useState<TileState[]>(INITIAL_TILES);
+  const tilesRef = useRef<TileState[]>(INITIAL_TILES);
 
   const container = useRef<HTMLElement>(null);
   const zoomFrameRef = useRef<HTMLDivElement>(null);
   const zoomTlRef = useRef<gsap.core.Timeline | null>(null);
-  const lastSlotRef = useRef<number>(-1);
+
+  useEffect(() => {
+    tilesRef.current = tiles;
+  }, [tiles]);
 
   const photoPool = useMemo<PoolPhoto[]>(() => {
     return EVENT_GALLERIES.flatMap((event) =>
@@ -74,12 +78,11 @@ export function OchiEyesStage() {
     );
   }, []);
 
-  const { scrollYProgress } = useScroll({
-    target: container,
-    offset: ["start end", "end start"],
-  });
-
-  const parallaxY = useTransform(scrollYProgress, [0, 1], [18, -36]);
+  // Matches ochi-website-clone PlayVideo.tsx double parallax:
+  // 1) Deep recessed stage lag (data-scroll-speed="-.8" inside overflow-hidden)
+  // 2) Counter-scrolling Eyes overlay (400px upward travel across scroll)
+  const { y: stageParallaxY } = useOchiParallax(container, ["-15%", "15%"]);
+  const { y: eyesParallaxY } = useOchiParallax(container, [180, -220]);
 
   // Overall whole-frame zoom:
   // - Zoom OUT: constant (linear / "none") over 10s, subtle zoom range (1.16 -> 1.0)
@@ -119,58 +122,67 @@ export function OchiEyesStage() {
     }
   }, [isPlaying]);
 
-  // Randomly slide individual tiles with dramatic ease-in-out
+  // Auto-advance all tiles left-to-right at random staggered times so that
+  // every tile moves independently yet all finish within 2 seconds.
   useEffect(() => {
     if (!isPlaying || prefersReducedMotion || photoPool.length === 0) return;
 
-    let timeoutId: ReturnType<typeof setTimeout> | null = null;
     let cancelled = false;
+    let waveTimer: ReturnType<typeof setTimeout> | null = null;
+    const tileTimers: ReturnType<typeof setTimeout>[] = [];
 
-    const scheduleNext = () => {
-      const delay = 900 + Math.floor(Math.random() * 850);
-      timeoutId = setTimeout(() => {
-        if (cancelled) return;
-
-        setTiles((prev) => {
-          let slot = Math.floor(Math.random() * prev.length);
-          if (slot === lastSlotRef.current) {
-            slot =
-              (slot + 1 + Math.floor(Math.random() * (prev.length - 1))) %
-              prev.length;
-          }
-          lastSlotRef.current = slot;
-
-          const visibleSrcs = new Set(prev.map((t) => t.src));
-          let candidate = photoPool[Math.floor(Math.random() * photoPool.length)];
-          for (let tries = 0; tries < 14; tries++) {
-            if (!visibleSrcs.has(candidate.src)) break;
-            candidate = photoPool[Math.floor(Math.random() * photoPool.length)];
-          }
-
-          const direction =
-            SLIDE_DIRECTIONS[
-              Math.floor(Math.random() * SLIDE_DIRECTIONS.length)
-            ];
-
-          const next = [...prev];
-          next[slot] = {
-            src: candidate.src,
-            eventName: candidate.eventName,
-            direction,
-            tick: prev[slot].tick + 1,
-          };
-          return next;
-        });
-
-        scheduleNext();
-      }, delay);
+    const clearTileTimers = () => {
+      while (tileTimers.length > 0) {
+        const id = tileTimers.pop();
+        if (id) clearTimeout(id);
+      }
     };
 
-    scheduleNext();
+    const runWave = () => {
+      if (cancelled) return;
+      clearTileTimers();
+
+      const currentTiles = tilesRef.current;
+      const used = new Set<string>();
+      const nextBatch: PoolPhoto[] = currentTiles.map((tile) => {
+        let candidate = photoPool[Math.floor(Math.random() * photoPool.length)];
+        for (let tries = 0; tries < 20; tries++) {
+          if (!used.has(candidate.src) && candidate.src !== tile.src) break;
+          candidate = photoPool[Math.floor(Math.random() * photoPool.length)];
+        }
+        used.add(candidate.src);
+        return candidate;
+      });
+
+      const delays = generateRandomWaveDelays(currentTiles.length);
+
+      nextBatch.forEach((candidate, slotIdx) => {
+        const timerId = setTimeout(() => {
+          if (cancelled) return;
+          setTiles((prev) => {
+            if (!prev[slotIdx]) return prev;
+            const updated = [...prev];
+            updated[slotIdx] = {
+              src: candidate.src,
+              eventName: candidate.eventName,
+              tick: prev[slotIdx].tick + 1,
+            };
+            return updated;
+          });
+        }, delays[slotIdx]);
+
+        tileTimers.push(timerId);
+      });
+
+      waveTimer = setTimeout(runWave, WAVE_DURATION_MS + PAUSE_BETWEEN_WAVES_MS);
+    };
+
+    waveTimer = setTimeout(runWave, FIRST_WAVE_DELAY_MS);
 
     return () => {
       cancelled = true;
-      if (timeoutId) clearTimeout(timeoutId);
+      if (waveTimer) clearTimeout(waveTimer);
+      clearTileTimers();
     };
   }, [isPlaying, prefersReducedMotion, photoPool]);
 
@@ -178,7 +190,7 @@ export function OchiEyesStage() {
     <section
       ref={container}
       aria-label="Interactive ACM UET-NC multi-image auto-playing showcase carousel"
-      className="w-full py-10 bg-[#111111]"
+      className="relative z-10 w-full bg-[#E5E5E5] overflow-hidden"
     >
       <div
         role="button"
@@ -194,26 +206,27 @@ export function OchiEyesStage() {
             setIsPlaying((prev) => !prev);
           }
         }}
-        className="group relative w-full h-[64vh] sm:h-[74vh] lg:h-[86vh] rounded-none overflow-hidden cursor-pointer bg-[#0B0D14] border-y border-white/15"
+        className="group relative w-full h-[64vh] sm:h-[78vh] lg:h-[88vh] rounded-none overflow-hidden cursor-pointer bg-[#E5E5E5]"
       >
-        {/* Zoomed-Out Multi-Image Wall (Non-rounded, zero labels/captions) */}
-        <div
-          ref={zoomFrameRef}
-          className={`absolute inset-0 p-1.5 sm:p-2 will-change-transform origin-center transition-[filter,opacity] duration-700 ${
-            isPlaying
-              ? "opacity-95"
-              : "opacity-40 brightness-75 saturate-75"
-          }`}
+        {/* Recessed Parallax Stage Wrapper (matches Ochi PlayVideo data-scroll-speed="-.8") */}
+        <motion.div
+          style={{ y: stageParallaxY }}
+          className="absolute inset-x-0 -top-[22%] h-[144%] will-change-transform"
         >
-          <div className="grid h-full w-full grid-cols-3 sm:grid-cols-4 grid-rows-4 sm:grid-rows-3 gap-1.5 sm:gap-2">
-            {tiles.map((tile, idx) => {
-              const enterFrom = getSlideOffset(tile.direction, true);
-              const exitTo = getSlideOffset(tile.direction, false);
-
-              return (
+          {/* Zoomed-Out 3x3 16:9 Video-Ratio Wall on Light Gray Ground */}
+          <div
+            ref={zoomFrameRef}
+            className={`absolute inset-0 flex items-center justify-center p-3 sm:p-4 lg:p-6 will-change-transform origin-center transition-[filter,opacity] duration-700 ${
+              isPlaying
+                ? "opacity-100"
+                : "opacity-55 brightness-90 saturate-50"
+            }`}
+          >
+            <div className="grid w-full grid-cols-3 grid-rows-3 gap-2 sm:gap-3 lg:gap-4">
+              {tiles.map((tile, idx) => (
                 <div
                   key={idx}
-                  className="relative h-full w-full overflow-hidden rounded-none bg-[#161822]"
+                  className="relative aspect-video w-full overflow-hidden rounded-none bg-[#D4D4D8]"
                 >
                   <AnimatePresence initial={false} mode="popLayout">
                     <motion.div
@@ -221,16 +234,16 @@ export function OchiEyesStage() {
                       initial={
                         prefersReducedMotion
                           ? { opacity: 1 }
-                          : { x: enterFrom.x, y: enterFrom.y, scale: 1.06 }
+                          : { x: "-100%", scale: 1.06 }
                       }
-                      animate={{ x: "0%", y: "0%", scale: 1 }}
+                      animate={{ x: "0%", scale: 1 }}
                       exit={
                         prefersReducedMotion
                           ? { opacity: 0 }
-                          : { x: exitTo.x, y: exitTo.y, scale: 0.96 }
+                          : { x: "100%", scale: 0.96 }
                       }
                       transition={{
-                        duration: 0.95,
+                        duration: TILE_SLIDE_DURATION_S,
                         ease: DRAMATIC_TILE_EASE,
                       }}
                       className="absolute inset-0"
@@ -239,29 +252,29 @@ export function OchiEyesStage() {
                         src={tile.src}
                         alt={tile.eventName}
                         fill
-                        sizes="(max-width: 640px) 34vw, 25vw"
+                        sizes="(max-width: 1024px) 50vw, 33vw"
                         className="object-cover object-[50%_22%]"
                       />
                     </motion.div>
                   </AnimatePresence>
                 </div>
-              );
-            })}
+              ))}
+            </div>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Subtle Indigo Tint Overlay When Paused */}
+        {/* Subtle Light Gray Veil When Paused */}
         {!isPlaying && (
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-logo-ground/65 mix-blend-multiply pointer-events-none"
+            className="absolute inset-0 bg-[#E5E5E5]/30 pointer-events-none"
           />
         )}
 
-        {/* Centered Cursor-Tracking Eyes (PAUSE / PLAY) */}
+        {/* Centered Counter-Scrolling Cursor-Tracking Eyes (PAUSE / PLAY) */}
         <motion.div
-          style={{ y: parallaxY }}
-          className={`w-full absolute top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-10 transition-opacity duration-300 ${
+          style={{ y: eyesParallaxY }}
+          className={`w-full absolute top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-10 will-change-transform transition-opacity duration-300 ${
             isPlaying ? "opacity-85 group-hover:opacity-100" : "opacity-100"
           }`}
         >

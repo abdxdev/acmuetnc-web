@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { JetBrains_Mono } from "next/font/google";
+import { OchiPageTransition } from "@/components/ochi/page-transition";
+import { SmoothScroll } from "@/components/ochi/smooth-scroll";
 import "./globals.css";
 
 const foundersGrotesk = localFont({
@@ -38,6 +40,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${foundersGrotesk.variable} ${neueMontreal.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#111111] text-[#F1F1F1]">
+        <SmoothScroll />
+        <OchiPageTransition />
         {children}
       </body>
     </html>

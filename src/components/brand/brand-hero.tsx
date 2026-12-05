@@ -1,13 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Download } from "lucide-react";
 import { AcmLogo } from "@/components/acm-logo";
 import { A_WIDTH, ARTWORK, LogoArtwork } from "./logo-artwork";
 import { BRAND_ARCHIVE_DOWNLOAD } from "@/data/brand";
 import { LinkHover, TextMask } from "@/components/ochi/animations";
 import { Eyes } from "@/components/ochi/eyes";
+import { useOchiParallax } from "@/components/ochi/parallax";
 import { OchiButton, RoundButton } from "@/components/ochi/rounded-button";
 
 const INDEX_LINKS = [
@@ -21,10 +22,21 @@ const INDEX_LINKS = [
 
 export function BrandHero() {
   const prefersReducedMotion = useReducedMotion();
+  const heroRef = useRef<HTMLElement>(null);
+  const { y: heroY } = useOchiParallax(heroRef, ["0%", "30%"], [
+    "start start",
+    "end start",
+  ]);
 
   return (
-    <section className="w-full min-h-[92vh] md:min-h-screen bg-[#111111] text-[#F1F1F1] flex flex-col justify-between pt-20 md:pt-24">
-      <div className="flex-1 flex flex-col justify-between pt-8 md:pt-12">
+    <section
+      ref={heroRef}
+      className="relative z-0 w-full min-h-[92vh] md:min-h-screen bg-[#111111] text-[#F1F1F1] flex flex-col justify-between pt-20 md:pt-24 overflow-hidden"
+    >
+      <motion.div
+        style={{ y: heroY }}
+        className="flex-1 flex flex-col justify-between pt-8 md:pt-12 will-change-transform"
+      >
         {/* Monumental 3-line Headline + Right-Edge Vertical Stamp */}
         <div className="w-full flex justify-between items-start gap-6 pl-5 md:pl-8 lg:pl-12">
           <div>
@@ -131,7 +143,7 @@ export function BrandHero() {
             </motion.p>
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }
@@ -296,12 +308,8 @@ export function BrandReadyCta() {
   const container = useRef<HTMLElement>(null);
   const phrase = ["Ready", "to use", "the mark?"];
 
-  const { scrollYProgress } = useScroll({
-    target: container,
-    offset: ["start end", "end start"],
-  });
-
-  const parallaxY = useTransform(scrollYProgress, [0, 1], [60, -140]);
+  // Matches ochi-website-clone Ready.tsx dramatic 700px upward Eyes parallax
+  const { y: parallaxY } = useOchiParallax(container, [220, -480]);
 
   return (
     <section

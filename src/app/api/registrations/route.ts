@@ -7,7 +7,11 @@ import {
   getSupabaseAdmin,
   PAYMENT_PROOFS_BUCKET,
 } from "@/lib/supabase/admin";
-import { sendChapterEmail } from "@/lib/mailer";
+import {
+  getAdminInquiryEmail,
+  getRegistrationNotificationRecipients,
+  sendChapterEmail,
+} from "@/lib/mailer";
 
 const DATA_DIR = path.join(process.cwd(), ".data", "registrations");
 const PROOFS_DIR = path.join(DATA_DIR, "proofs");
@@ -239,31 +243,37 @@ export async function POST(request: Request) {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
 
-    const notifyChapterRegistration = (hasProof: boolean) =>
-      sendChapterEmail({
-        subject: `[ACM Registration ${passCode}] ${event.name} — ${fullName}`,
-        replyTo: email,
-        text: [
-          `Pass Code: ${passCode}`,
-          `Event: ${event.name}${selectedTrack ? ` (${selectedTrack.label})` : ""}`,
-          `Fee: ${effectiveFeePkr === 0 ? "Free / TBD" : `PKR ${effectiveFeePkr}`}`,
-          `Payment Status: ${paymentStatus}`,
-          `Participant: ${fullName}`,
-          `Email: ${email}`,
-          `Phone: ${phone}`,
-          `University: ${university}${rollNumber ? ` · Roll No: ${rollNumber}` : ""}`,
-          teamName ? `Team: ${teamName}` : null,
-          teammates.length ? `Teammates: ${teammates.join(", ")}` : null,
-          gameTag ? `Tag/Handle: ${gameTag}` : null,
-          requiresPayment ? `JazzCash TID: ${jazzCashTid || "N/A"}` : null,
-          requiresPayment && jazzCashSender
-            ? `JazzCash Sender: ${jazzCashSender}`
-            : null,
-          `Payment Proof Uploaded: ${hasProof ? "Yes" : "No"}`,
-        ]
-          .filter(Boolean)
-          .join("\n"),
-        html: `<div style="font-family:sans-serif;max-width:600px;padding:16px;">
+    const notifyChapterRegistration = async (hasProof: boolean) => {
+      const feeLabel =
+        effectiveFeePkr === 0 ? "Free / TBD" : `PKR ${effectiveFeePkr}`;
+      const statusLabel =
+        paymentStatus === "PROOF_SUBMITTED_PENDING_VERIFY"
+          ? "Payment proof received — pending verification"
+          : "Confirmed";
+      const supportEmail = getAdminInquiryEmail();
+
+      const adminSubject = `[ACM Registration ${passCode}] ${event.name} — ${fullName}`;
+      const adminText = [
+        `Pass Code: ${passCode}`,
+        `Event: ${event.name}${selectedTrack ? ` (${selectedTrack.label})` : ""}`,
+        `Fee: ${feeLabel}`,
+        `Payment Status: ${paymentStatus}`,
+        `Participant: ${fullName}`,
+        `Email: ${email}`,
+        `Phone: ${phone}`,
+        `University: ${university}${rollNumber ? ` · Roll No: ${rollNumber}` : ""}`,
+        teamName ? `Team: ${teamName}` : null,
+        teammates.length ? `Teammates: ${teammates.join(", ")}` : null,
+        gameTag ? `Tag/Handle: ${gameTag}` : null,
+        requiresPayment ? `Payment TID: ${jazzCashTid || "N/A"}` : null,
+        requiresPayment && jazzCashSender
+          ? `Payment Sender: ${jazzCashSender}`
+          : null,
+        `Payment Proof Uploaded: ${hasProof ? "Yes" : "No"}`,
+      ]
+        .filter(Boolean)
+        .join("\n");
+      const adminHtml = `<div style="font-family:sans-serif;max-width:600px;padding:16px;">
           <h2 style="margin:0 0 8px;">New Event Registration (${esc(passCode)})</h2>
           <p style="color:#555;margin:0 0 16px;"><strong>${esc(event.name)}</strong>${selectedTrack ? ` — ${esc(selectedTrack.label)}` : ""}</p>
           <table style="border-collapse:collapse;width:100%;font-size:14px;">
@@ -274,12 +284,88 @@ export async function POST(request: Request) {
             ${teamName ? `<tr><td style="padding:6px 0;color:#666;">Team</td><td>${esc(teamName)}</td></tr>` : ""}
             ${teammates.length ? `<tr><td style="padding:6px 0;color:#666;">Teammates</td><td>${esc(teammates.join(", "))}</td></tr>` : ""}
             ${gameTag ? `<tr><td style="padding:6px 0;color:#666;">Tag / Handle</td><td>${esc(gameTag)}</td></tr>` : ""}
-            <tr><td style="padding:6px 0;color:#666;">Fee</td><td><strong>${effectiveFeePkr === 0 ? "Free / TBD" : `PKR ${effectiveFeePkr}`}</strong> (${esc(paymentStatus)})</td></tr>
-            ${requiresPayment ? `<tr><td style="padding:6px 0;color:#666;">JazzCash TID</td><td><strong>${esc(jazzCashTid || "N/A")}</strong>${jazzCashSender ? ` (${esc(jazzCashSender)})` : ""}</td></tr>` : ""}
+            <tr><td style="padding:6px 0;color:#666;">Fee</td><td><strong>${esc(feeLabel)}</strong> (${esc(paymentStatus)})</td></tr>
+            ${requiresPayment ? `<tr><td style="padding:6px 0;color:#666;">Payment TID</td><td><strong>${esc(jazzCashTid || "N/A")}</strong>${jazzCashSender ? ` (${esc(jazzCashSender)})` : ""}</td></tr>` : ""}
             <tr><td style="padding:6px 0;color:#666;">Receipt Proof</td><td>${hasProof ? "Uploaded" : "Not required"}</td></tr>
           </table>
-        </div>`,
-      });
+        </div>`;
+
+      const chapterRecipients = getRegistrationNotificationRecipients();
+
+      const [registrantResult, ...chapterResults] = await Promise.all([
+        sendChapterEmail({
+          to: email,
+          replyTo: supportEmail,
+          subject: `[ACM UET-NC ${passCode}] ${
+            requiresPayment
+              ? "Registration Received (Pending Verification)"
+              : "Registration Confirmed"
+          } — ${event.name}`,
+          text: [
+            `Hi ${fullName},`,
+            "",
+            `Your registration for ${event.name}${selectedTrack ? ` (${selectedTrack.label})` : ""} has been recorded by ACM Student Chapter — UET New Campus.`,
+            "",
+            `Pass Code: ${passCode}`,
+            `Event: ${event.name}${selectedTrack ? ` (${selectedTrack.label})` : ""}`,
+            `Status: ${statusLabel}`,
+            `Fee: ${feeLabel}`,
+            `University: ${university}${rollNumber ? ` · Roll No: ${rollNumber}` : ""}`,
+            teamName ? `Team: ${teamName}` : null,
+            teammates.length ? `Teammates: ${teammates.join(", ")}` : null,
+            gameTag ? `Tag/Handle: ${gameTag}` : null,
+            requiresPayment ? `Payment TID: ${jazzCashTid || "N/A"}` : null,
+            "",
+            requiresPayment
+              ? "Our treasury desk will verify your payment proof shortly. Keep your Pass Code handy for check-in."
+              : "Keep your Pass Code handy for event check-in.",
+            `For registration inquiries, contact ${supportEmail}.`,
+          ]
+            .filter((line) => line !== null)
+            .join("\n"),
+          html: `<div style="font-family:sans-serif;max-width:600px;padding:16px;color:#111;">
+            <h2 style="margin:0 0 8px;">ACM UET-NC Registration Pass (${esc(passCode)})</h2>
+            <p style="color:#444;margin:0 0 16px;">Hi <strong>${esc(fullName)}</strong>, your registration for <strong>${esc(event.name)}</strong>${selectedTrack ? ` — ${esc(selectedTrack.label)}` : ""} has been received.</p>
+            <table style="border-collapse:collapse;width:100%;font-size:14px;">
+              <tr><td style="padding:6px 0;color:#666;">Pass Code</td><td><strong>${esc(passCode)}</strong></td></tr>
+              <tr><td style="padding:6px 0;color:#666;">Status</td><td><strong>${esc(statusLabel)}</strong></td></tr>
+              <tr><td style="padding:6px 0;color:#666;">Fee</td><td><strong>${esc(feeLabel)}</strong></td></tr>
+              <tr><td style="padding:6px 0;color:#666;">University</td><td>${esc(university)}${rollNumber ? ` · ${esc(rollNumber)}` : ""}</td></tr>
+              ${teamName ? `<tr><td style="padding:6px 0;color:#666;">Team</td><td>${esc(teamName)}</td></tr>` : ""}
+              ${teammates.length ? `<tr><td style="padding:6px 0;color:#666;">Teammates</td><td>${esc(teammates.join(", "))}</td></tr>` : ""}
+              ${gameTag ? `<tr><td style="padding:6px 0;color:#666;">Tag / Handle</td><td>${esc(gameTag)}</td></tr>` : ""}
+              ${requiresPayment ? `<tr><td style="padding:6px 0;color:#666;">Payment TID</td><td><strong>${esc(jazzCashTid || "N/A")}</strong></td></tr>` : ""}
+            </table>
+            <p style="margin:16px 0 0;font-size:13px;color:#555;">${
+              requiresPayment
+                ? "Our treasury desk will verify your payment proof shortly. Keep your Pass Code ready for check-in."
+                : "Keep your Pass Code ready for event check-in."
+            } For registration inquiries, reach out to <a href="mailto:${esc(supportEmail)}">${esc(supportEmail)}</a>.</p>
+          </div>`,
+        }),
+        ...chapterRecipients.map((recipient) =>
+          sendChapterEmail({
+            to: recipient,
+            subject: adminSubject,
+            replyTo: email,
+            text: adminText,
+            html: adminHtml,
+          })
+        ),
+      ]);
+
+      const allResults = [registrantResult, ...chapterResults];
+      return {
+        sent: allResults.every((r) => r.sent),
+        configured: allResults.some((r) => r.configured),
+        recipient: allResults
+          .map((r) => r.recipient)
+          .filter(Boolean)
+          .join(", "),
+        registrant: registrantResult,
+        chapter: chapterResults,
+      };
+    };
 
     const supabase = getSupabaseAdmin();
 

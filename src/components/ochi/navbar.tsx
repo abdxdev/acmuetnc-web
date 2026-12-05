@@ -50,7 +50,6 @@ const navVariants = {
 
 export function OchiNavbar() {
   const pathname = usePathname();
-  const isGamathonRoute = pathname.startsWith("/gamathon");
   const [hidden, setHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { scrollY } = useScroll();
@@ -70,15 +69,11 @@ export function OchiNavbar() {
         aria-label="Primary navigation"
         variants={navVariants}
         animate={hidden ? "hidden" : "visible"}
-        className={`hidden lg:flex w-full h-[74px] ochi-px fixed top-0 left-0 z-50 backdrop-blur-md border-b items-center justify-between transition-colors duration-300 ${
-          isGamathonRoute
-            ? "bg-[#2d1f86]/75 border-white/15"
-            : "bg-[#111111]/82 border-white/10"
-        }`}
+        className="hidden lg:flex w-full h-[74px] ochi-px fixed top-0 left-0 z-50 bg-[#111111]/55 backdrop-blur-[7px] items-center justify-between transition-colors duration-300"
       >
         <div className="shrink-0 lg:w-[22%] xl:w-[28%]">
           <Link href="/" className="inline-flex items-center">
-            <AcmLogo variant="color-light-text" className="h-10 w-auto" />
+            <AcmLogo variant="mono-white" className="h-10 w-auto" />
           </Link>
         </div>
 
@@ -122,8 +117,11 @@ export function OchiNavbar() {
               <Link
                 key={item.id}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 className={`w-fit ochi-small font-medium font-neue capitalize flex flex-col ochi-hover transition-colors whitespace-nowrap ${
-                  active ? "text-[#FF6B1A]" : "text-[#F1F1F1]"
+                  active
+                    ? "text-[#F1F1F1]"
+                    : "text-[#F1F1F1]/75 hover:text-[#F1F1F1]"
                 } ${item.isRightAligned ? "ml-auto" : ""}`}
               >
                 <TextHover title1={item.title} title2={item.title} />
@@ -134,15 +132,9 @@ export function OchiNavbar() {
       </motion.nav>
 
       {/* Mobile Header */}
-      <div
-        className={`flex lg:hidden w-full h-[68px] ochi-px fixed top-0 left-0 z-50 backdrop-blur-md border-b items-center justify-between gap-3 transition-colors duration-300 ${
-          isGamathonRoute
-            ? "bg-[#2d1f86]/88 border-white/15"
-            : "bg-[#111111]/90 border-white/10"
-        }`}
-      >
+      <div className="flex lg:hidden w-full h-[68px] ochi-px fixed top-0 left-0 z-50 bg-[#111111]/70 backdrop-blur-[7px] items-center justify-between gap-3 transition-colors duration-300">
         <Link href="/" className="inline-flex items-center shrink-0">
-          <AcmLogo variant="color-light-text" className="h-9 w-auto" />
+          <AcmLogo variant="mono-white" className="h-9 w-auto" />
         </Link>
 
         <div className="flex items-center gap-2.5">
@@ -182,13 +174,11 @@ export function OchiNavbar() {
             animate={{ y: 0 }}
             exit={{ y: "-100%" }}
             transition={{ duration: 0.75, ease: [0.3, 0.86, 0.36, 0.95] }}
-            className={`fixed inset-0 z-50 w-full min-h-screen flex flex-col justify-between text-[#F1F1F1] ${
-              isGamathonRoute ? "bg-[#1D1554]" : "bg-[#111111]"
-            }`}
+            className="fixed inset-0 z-50 w-full min-h-screen flex flex-col justify-between bg-[#111111] text-[#F1F1F1]"
           >
-            <div className="w-full h-[68px] flex justify-between items-center border-b border-white/15 ochi-px">
+            <div className="w-full h-[68px] flex justify-between items-center border-b border-white/20 ochi-px">
               <Link href="/" onClick={() => setMobileOpen(false)}>
-                <AcmLogo variant="color-light-text" className="h-9 w-auto" />
+                <AcmLogo variant="mono-white" className="h-9 w-auto" />
               </Link>
               <button
                 type="button"
@@ -238,8 +228,8 @@ export function OchiNavbar() {
                     onClick={() => setMobileOpen(false)}
                     className={`font-founders uppercase font-bold tracking-[-0.02em] text-[46px] leading-[40px] sm:text-[64px] sm:leading-[56px] transition-colors ${
                       active
-                        ? "text-[#FF6B1A]"
-                        : "text-[#F1F1F1] hover:text-[#FF6B1A]"
+                        ? "text-[#F1F1F1]"
+                        : "text-[#F1F1F1]/65 hover:text-[#F1F1F1]"
                     }`}
                   >
                     {item.title}
@@ -254,7 +244,7 @@ export function OchiNavbar() {
                 href={hierarchyData.meta.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#FF6B1A] hover:underline"
+                className="text-[#F1F1F1] hover:underline"
               >
                 @acmuetnewcampus
               </a>

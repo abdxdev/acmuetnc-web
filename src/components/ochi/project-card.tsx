@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { useOchiParallax } from "./parallax";
 import { OchiTag, Rounded } from "./rounded-button";
 
 export interface OchiProjectItem {
@@ -20,16 +21,23 @@ export interface OchiProjectItem {
 
 export function ProjectCard({ item }: { item: OchiProjectItem }) {
   const [hovered, setHovered] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const { y: imageParallaxY } = useOchiParallax(cardRef, ["-8%", "8%"]);
 
   const cardInner = (
     <>
-      <Image
-        src={item.image}
-        alt={item.alt}
-        fill
-        sizes="(max-width: 1024px) 100vw, 48vw"
-        className="object-cover object-[50%_22%] transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-[1.09]"
-      />
+      <motion.div
+        style={{ y: imageParallaxY }}
+        className="absolute inset-x-0 -top-[10%] h-[120%] will-change-transform"
+      >
+        <Image
+          src={item.image}
+          alt={item.alt}
+          fill
+          sizes="(max-width: 1024px) 100vw, 48vw"
+          className="object-cover object-[50%_22%] transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-[1.09]"
+        />
+      </motion.div>
       <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none" />
     </>
   );
@@ -38,7 +46,7 @@ export function ProjectCard({ item }: { item: OchiProjectItem }) {
     "block relative aspect-[4/3] w-full rounded-[12px] overflow-hidden bg-[#181818] border border-white/10 hover:scale-[0.95] transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] cursor-pointer text-left";
 
   return (
-    <div className="w-full">
+    <div ref={cardRef} className="w-full">
       <div className="flex items-center gap-2.5 pb-3">
         <span
           aria-hidden="true"

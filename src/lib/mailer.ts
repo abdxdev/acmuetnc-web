@@ -1,7 +1,42 @@
 import { Resend } from "resend";
 
-export const CHAPTER_CONTACT_EMAIL =
-  process.env.CONTACT_TO_EMAIL?.trim() || "contact@acmuetnc.com";
+export const DEFAULT_FROM_EMAIL = "ACM UET-NC <no-reply@acmuetnc.com>";
+export const DEFAULT_ADMIN_EMAIL = "abdulrahman.abd.dev@gmail.com";
+export const DEFAULT_PRESIDENT_EMAIL = "TEMP@EMAIL.COM";
+
+export function getSenderEmail(): string {
+  return process.env.RESEND_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL;
+}
+
+export function getAdminInquiryEmail(): string {
+  return process.env.CONTACT_TO_EMAIL?.trim() || DEFAULT_ADMIN_EMAIL;
+}
+
+export function getChapterPresidentEmail(): string {
+  return process.env.CHAPTER_PRESIDENT_EMAIL?.trim() || DEFAULT_PRESIDENT_EMAIL;
+}
+
+export function getRegistrationNotificationRecipients(): string[] {
+  return dedupeEmails([getChapterPresidentEmail(), getAdminInquiryEmail()]);
+}
+
+export const CHAPTER_CONTACT_EMAIL = getAdminInquiryEmail();
+
+function dedupeEmails(emails: string[]): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+
+  for (const raw of emails) {
+    const cleaned = raw.trim();
+    if (!cleaned) continue;
+    const key = cleaned.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(cleaned);
+  }
+
+  return result;
+}
 
 export interface EmailDeliveryResult {
   sent: boolean;
@@ -28,27 +63,37 @@ function getResendClient(): Resend | null {
 
 export async function sendChapterEmail({
   to,
+  from,
   subject,
   replyTo,
   text,
   html,
 }: {
   to?: string | string[];
+  from?: string;
   subject: string;
   replyTo?: string;
   text: string;
   html: string;
 }): Promise<EmailDeliveryResult> {
-  const recipientList = Array.isArray(to) ? to : [to || CHAPTER_CONTACT_EMAIL];
+  const rawRecipients = Array.isArray(to) ? to : [to || getAdminInquiryEmail()];
+  const recipientList = dedupeEmails(rawRecipients);
   const recipientLabel = recipientList.join(", ");
-  const from =
-    process.env.RESEND_FROM_EMAIL?.trim() ||
-    `ACM UET-NC Website <${CHAPTER_CONTACT_EMAIL}>`;
+  const sender = from?.trim() || getSenderEmail();
+
+  if (recipientList.length === 0) {
+    return {
+      sent: false,
+      configured: Boolean(getResendClient()),
+      recipient: "",
+      error: "No valid email recipients provided.",
+    };
+  }
 
   const resend = getResendClient();
   if (!resend) {
     console.warn(
-      `[mailer] RESEND_API_KEY not configured; skipped outbound email to ${recipientLabel} (subject: "${subject}").`
+      `[mailer] RESEND_API_KEY not configured; skipped outbound email from ${sender} to ${recipientLabel} (subject: "${subject}").`
     );
     return {
       sent: false,
@@ -59,7 +104,7 @@ export async function sendChapterEmail({
 
   try {
     const { data, error } = await resend.emails.send({
-      from,
+      from: sender,
       to: recipientList,
       replyTo: replyTo || undefined,
       subject,

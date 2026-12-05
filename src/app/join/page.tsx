@@ -7,6 +7,7 @@ import { OchiJoinForm } from "@/components/ochi/join-form";
 import { OchiContactFaq } from "@/components/ochi/contact-faq";
 import { OchiContactSocials } from "@/components/ochi/contact-socials";
 import { OchiFooter } from "@/components/ochi/footer";
+import { OchiParallax } from "@/components/ochi/parallax";
 import { CopyLinkButton } from "@/components/copy-link-button";
 
 export const metadata: Metadata = {
@@ -22,8 +23,9 @@ export default function JoinSocietyPage() {
 
       <main className="flex-1">
         {/* Ochi Join Hero (matches Contact page structure) */}
-        <section className="w-full pt-28 md:pt-36 pb-6 ochi-px">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[rgba(241,241,241,0.22)] pb-10">
+        <section className="relative z-0 w-full pt-28 md:pt-36 pb-6 ochi-px overflow-hidden">
+          <OchiParallax from="0%" to="16%" offset={["start start", "end start"]}>
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[rgba(241,241,241,0.22)] pb-10">
             <div>
               <h1 className="ochi-heading text-[#F1F1F1]">
                 <span className="flex items-center gap-3 flex-wrap">
@@ -59,6 +61,7 @@ export default function JoinSocietyPage() {
               </Link>
             </div>
           </div>
+          </OchiParallax>
         </section>
 
         {/* Join form (mirrors contact page form section) */}

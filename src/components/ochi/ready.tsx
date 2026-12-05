@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import { TextMask } from "./animations";
 import { Eyes } from "./eyes";
+import { useOchiParallax } from "./parallax";
 import { RoundButton } from "./rounded-button";
 
 type ReadyCta = {
@@ -27,12 +28,8 @@ export function OchiReady({
 } = {}) {
   const container = useRef<HTMLElement>(null);
 
-  const { scrollYProgress } = useScroll({
-    target: container,
-    offset: ["start end", "end start"],
-  });
-
-  const parallaxY = useTransform(scrollYProgress, [0, 1], [60, -140]);
+  // Matches ochi-website-clone Ready.tsx dramatic 700px upward Eyes parallax
+  const { y: parallaxY } = useOchiParallax(container, [220, -480]);
 
   return (
     <section

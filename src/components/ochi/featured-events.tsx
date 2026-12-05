@@ -21,27 +21,27 @@ const FEATURED_EVENT_CARDS: OchiProjectItem[] = [
   {
     id: 2,
     title: "HACKATHON",
-    label: "SPRING HACKATHON 2026",
-    href: "/events/spring-hackathon",
+    label: "CODEFEST HACKATHON",
+    href: "/gallery",
     image: "/gallery/Codek_07.webp",
     alt: "ACM UET-NC hackathon participants and winners",
     align: "right",
     tags: [
-      { title: "24-hour sprint", href: "/events/spring-hackathon" },
-      { title: "register link", href: "/events/spring-hackathon" },
+      { title: "hackathon", href: "/gallery" },
+      { title: "chapter moments", href: "/gallery" },
     ],
   },
   {
     id: 3,
     title: "HACKTOBERFEST",
     label: "OPEN-SOURCE HACK DAY",
-    href: "/events/octoberfest-open-source",
+    href: "/gallery",
     image: "/gallery/Hacktoberfest_03.webp",
     alt: "ACM UET-NC Hacktoberfest open-source hack day highlights",
     align: "left",
     tags: [
-      { title: "open source", href: "/events/octoberfest-open-source" },
-      { title: "git & pr lab", href: "/events/octoberfest-open-source" },
+      { title: "open source", href: "/gallery" },
+      { title: "community day", href: "/gallery" },
     ],
   },
   {
@@ -61,7 +61,7 @@ const FEATURED_EVENT_CARDS: OchiProjectItem[] = [
 
 export function OchiFeaturedEvents() {
   return (
-    <section className="w-full bg-[#111111] text-[#F1F1F1] rounded-t-[20px] ochi-py overflow-x-clip">
+    <section className="relative z-20 -mt-5 w-full bg-[#111111] text-[#F1F1F1] rounded-t-[20px] ochi-py overflow-x-clip">
       <h2 className="ochi-subheading ochi-px pb-10 border-b border-[rgba(241,241,241,0.22)] text-[#F1F1F1]">
         Featured events
       </h2>

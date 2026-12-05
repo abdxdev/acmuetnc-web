@@ -30,7 +30,7 @@ export function OchiCabinetAndCards() {
   );
 
   return (
-    <section className="w-full bg-[#111111] text-[#F1F1F1] ochi-py">
+    <section className="relative z-20 w-full bg-[#111111] text-[#F1F1F1] ochi-py">
       <h2 className="ochi-subheading ochi-px pb-10 text-[#F1F1F1]">
         Chapter leadership
       </h2>

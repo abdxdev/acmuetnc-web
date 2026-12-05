@@ -27,10 +27,10 @@ const FAQ_ITEMS = [
   },
   {
     id: 4,
-    question: "Can visiting students join Hackathons, Octoberfest, or Workshops?",
+    question: "Can visiting students join ACM events like Gamathon?",
     leftTitle: "Open Campus Access",
     description:
-      "Yes. Visiting engineering and computing students can register using the track selector on /events/spring-hackathon, /events/octoberfest-open-source, or /events/tech-workshops-series.",
+      "Yes. Gamathon 4.0 brackets are open for registration on /gamathon. For other chapter events, watch /events and our Instagram for announcements.",
   },
   {
     id: 5,

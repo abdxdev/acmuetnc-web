@@ -17,6 +17,7 @@ import {
   type EventGallery,
 } from "@/data/gallery";
 import { CopyLinkButton } from "./copy-link-button";
+import { OchiParallax } from "./ochi/parallax";
 import { ProjectCard } from "./ochi/project-card";
 import { OchiFilterPill } from "./ochi/rounded-button";
 
@@ -99,7 +100,13 @@ export function GallerySection() {
       <div className="ochi-px">
         {/* Ochi header: monumental heading with inline photo + utility pills */}
         <div className="border-b border-[rgba(241,241,241,0.22)] pb-10">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <OchiParallax
+            from="0%"
+            to="16%"
+            offset={["start start", "end start"]}
+            className="overflow-hidden"
+          >
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
               <h1 id="gallery-heading" className="ochi-heading text-[#F1F1F1]">
                 <span className="flex items-center gap-2 sm:gap-3.5 flex-wrap">
@@ -156,6 +163,7 @@ export function GallerySection() {
               </span>
             </div>
           </div>
+          </OchiParallax>
 
           <div
             role="tablist"

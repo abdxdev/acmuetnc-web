@@ -7,6 +7,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   ChevronRight,
   RotateCw,
   Search,
@@ -431,20 +432,21 @@ function HierarchyContent() {
           </div>
         </div>
 
-        {/* Right Abstract Ochi Roster Index Rail */}
+        {/* Roster rail — follows the cabinet accordion + desk card language */}
         <aside
           aria-label="Chapter hierarchy roster directory"
-          className="lg:h-[calc(100vh-72px)] lg:min-h-[680px] lg:overflow-y-auto border-t lg:border-t-0 lg:border-l border-[rgba(241,241,241,0.16)] bg-[#111111]"
+          data-lenis-prevent
+          className="lg:h-[calc(100vh-72px)] lg:min-h-[680px] lg:overflow-y-auto border-t lg:border-t-0 lg:border-l border-[rgba(241,241,241,0.16)] bg-[#111111] [scrollbar-width:thin] [scrollbar-color:rgba(241,241,241,0.22)_transparent]"
         >
           {/* Sticky Filter & Search Rail Header */}
           <div className="sticky top-0 z-20 border-b border-[rgba(241,241,241,0.16)] bg-[#111111]/95 px-5 py-4 backdrop-blur-md space-y-3.5">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className="h-2 w-2 rounded-full bg-[#FF6B1A]"
-                />
-                <h1 className="font-neue text-xs font-medium uppercase tracking-widest text-[#F1F1F1]">
+              <div className="flex items-center gap-2.5">
+                <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF6B1A] opacity-60" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#FF6B1A]" />
+                </span>
+                <h1 className="ochi-small font-neue font-medium uppercase tracking-wide text-[#F1F1F1]">
                   Chapter Roster · {hierarchyData.meta.totalPositions} Seats
                 </h1>
               </div>
@@ -504,8 +506,8 @@ function HierarchyContent() {
             </div>
           </div>
 
-          {/* Scrollable Tier-Grouped Abstract Ochi Rows */}
-          <div className="divide-y divide-[rgba(241,241,241,0.1)]">
+          {/* Tier-grouped hairline rows */}
+          <div>
             {groupedByTier.length === 0 ? (
               <div className="p-8 text-center">
                 <p className="font-founders uppercase text-2xl font-bold text-[#F1F1F1]">
@@ -528,9 +530,16 @@ function HierarchyContent() {
               </div>
             ) : (
               groupedByTier.map(({ tier, officers }) => (
-                <div key={tier.key}>
-                  <div className="flex items-center justify-between bg-[#151515] px-5 py-2.5 border-b border-[rgba(241,241,241,0.08)]">
-                    <span className="font-mono text-[11px] uppercase tracking-widest text-[#A3A3A3]">
+                <div
+                  key={tier.key}
+                  className="border-b border-[rgba(241,241,241,0.12)]"
+                >
+                  <div className="flex items-center justify-between px-5 pb-2.5 pt-6">
+                    <span className="flex items-center gap-2.5 font-neue text-[11px] font-medium uppercase tracking-widest text-[#A3A3A3]">
+                      <span
+                        aria-hidden="true"
+                        className="h-px w-5 bg-[#FF6B1A]"
+                      />
                       Tier {tier.rank} · {tier.label}
                     </span>
                     <span className="font-mono text-[11px] text-[#787878] tabular-data">
@@ -538,83 +547,138 @@ function HierarchyContent() {
                     </span>
                   </div>
 
-                  <div className="divide-y divide-[rgba(241,241,241,0.08)]">
+                  <div className="divide-y divide-[rgba(241,241,241,0.08)] border-t border-[rgba(241,241,241,0.08)]">
                     {officers.map((officer) => {
                       const isSelected = officer.id === selectedOfficer.id;
                       const wingColor = getWingColor(officer.wing);
+                      const wingLabel =
+                        officer.wing === "executive"
+                          ? "Executive"
+                          : officer.wing === "tech"
+                            ? "Tech wing"
+                            : "Non-tech wing";
 
                       return (
-                        <button
+                        <div
                           key={officer.id}
-                          type="button"
-                          onClick={() => selectOfficer(officer.id)}
-                          aria-pressed={isSelected}
-                          className={`group relative w-full text-left px-5 py-3.5 flex items-center gap-3.5 transition-colors duration-200 cursor-pointer ${
-                            isSelected
-                              ? "bg-logo-ground"
-                              : "bg-[#111111] hover:bg-[#181818]"
+                          className={`relative transition-colors duration-300 ${
+                            isSelected ? "bg-logo-ground" : "bg-[#111111]"
                           }`}
                         >
-                          {/* Active Left Indicator Accent Bar */}
+                          {/* Active left accent bar */}
                           {isSelected && (
                             <span
                               aria-hidden="true"
-                              className="absolute inset-y-0 left-0 w-1 bg-[#FF6B1A]"
+                              className="absolute inset-y-0 left-0 z-10 w-1 bg-[#FF6B1A]"
                             />
                           )}
 
-                          <span
-                            className={`font-mono text-xs tabular-data w-6 shrink-0 ${
-                              isSelected
-                                ? "font-bold text-[#FF6B1A]"
-                                : "text-[#787878] group-hover:text-[#A3A3A3]"
+                          <button
+                            type="button"
+                            onClick={() => selectOfficer(officer.id)}
+                            aria-pressed={isSelected}
+                            className={`group flex w-full cursor-pointer items-center gap-3.5 px-5 py-3.5 text-left transition-colors duration-300 ${
+                              isSelected ? "" : "hover:bg-[#171717]"
                             }`}
                           >
-                            {String(officer.precedence).padStart(2, "0")}
-                          </span>
+                            <span
+                              className={`w-6 shrink-0 font-mono text-xs tabular-data transition-colors ${
+                                isSelected
+                                  ? "font-bold text-[#FF6B1A]"
+                                  : "text-[#787878] group-hover:text-[#A3A3A3]"
+                              }`}
+                            >
+                              {String(officer.precedence).padStart(2, "0")}
+                            </span>
 
-                          <div className="relative h-[54px] w-[44px] shrink-0 overflow-hidden rounded-[8px] border border-white/15 bg-[#181818]">
-                            <Image
-                              src={officer.picture}
-                              alt={`${officer.name}, ${officer.title}`}
-                              fill
-                              sizes="56px"
-                              className="object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-[1.09]"
-                            />
-                          </div>
-
-                          <div className="min-w-0 flex-1">
-                            <p className="font-founders uppercase text-[21px] font-bold leading-[0.9] tracking-[-0.01em] text-[#F1F1F1] truncate">
-                              {officer.name}
-                            </p>
-                            <div className="mt-1 flex items-center gap-1.5 min-w-0">
-                              <span
-                                className="h-1.5 w-1.5 shrink-0 rounded-full"
-                                style={{ backgroundColor: wingColor }}
-                                aria-hidden="true"
+                            <div
+                              className={`relative h-[58px] w-[46px] shrink-0 overflow-hidden rounded-[10px] border bg-[#181818] transition-colors duration-300 ${
+                                isSelected
+                                  ? "border-[#FF6B1A]"
+                                  : "border-white/15 group-hover:border-white/40"
+                              }`}
+                            >
+                              <Image
+                                src={officer.picture}
+                                alt={`${officer.name}, ${officer.title}`}
+                                fill
+                                sizes="56px"
+                                className="object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-[1.09]"
                               />
-                              <p
-                                className={`truncate font-neue text-xs ${
-                                  isSelected
-                                    ? "text-[#F1F1F1]"
-                                    : "text-[#A3A3A3] group-hover:text-[#D4D4D4]"
-                                }`}
-                              >
-                                {officer.shortTitle}
-                              </p>
                             </div>
-                          </div>
 
-                          <span
-                            className={`text-[11px] font-mono uppercase transition-opacity shrink-0 ${
-                              isSelected
-                                ? "text-[#FF6B1A] opacity-100"
-                                : "text-[#787878] opacity-0 group-hover:opacity-100"
-                            }`}
-                          >
-                            {isSelected ? "Active" : "View"}
-                          </span>
-                        </button>
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate font-founders text-[22px] font-bold uppercase leading-[0.9] tracking-[-0.01em] text-[#F1F1F1]">
+                                {officer.name}
+                              </p>
+                              <div className="mt-1.5 flex min-w-0 items-center gap-1.5">
+                                <span
+                                  className="h-1.5 w-1.5 shrink-0 rounded-full"
+                                  style={{ backgroundColor: wingColor }}
+                                  aria-hidden="true"
+                                />
+                                <p
+                                  className={`truncate font-neue text-xs ${
+                                    isSelected
+                                      ? "font-medium text-[#FF6B1A]"
+                                      : "text-[#A3A3A3] group-hover:text-[#D4D4D4]"
+                                  }`}
+                                >
+                                  {officer.shortTitle}
+                                </p>
+                              </div>
+                            </div>
+
+                            <span
+                              aria-hidden="true"
+                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 ${
+                                isSelected
+                                  ? "border-[#FF6B1A] bg-[#FF6B1A] text-[#111111]"
+                                  : "border-white/25 text-[#A3A3A3] group-hover:border-[#FF6B1A] group-hover:bg-[#FF6B1A] group-hover:text-[#111111]"
+                              }`}
+                            >
+                              <ArrowUpRight size={15} strokeWidth={1.5} />
+                            </span>
+                          </button>
+
+                          {/* Cabinet-style expanding detail for the active seat */}
+                          <AnimatePresence initial={false}>
+                            {isSelected && (
+                              <motion.div
+                                key="detail"
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: "auto" }}
+                                exit={{ opacity: 0, height: 0 }}
+                                transition={{
+                                  ease: [0.4, 0, 0.2, 1],
+                                  duration: 0.55,
+                                }}
+                                className="overflow-hidden"
+                              >
+                                <div className="space-y-3.5 pb-5 pl-[58px] pr-5">
+                                  <p className="line-clamp-4 font-neue text-xs leading-relaxed text-[#D4D4D4]">
+                                    {officer.description}
+                                  </p>
+                                  <div className="flex flex-wrap gap-1.5">
+                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(241,241,241,0.28)] px-3 py-1 font-neue text-[11px] font-medium uppercase tracking-wider text-[#D4D4D4]">
+                                      <span
+                                        className="h-1.5 w-1.5 rounded-full"
+                                        style={{ backgroundColor: wingColor }}
+                                        aria-hidden="true"
+                                      />
+                                      {wingLabel}
+                                    </span>
+                                    {officer.department && (
+                                      <span className="inline-flex items-center rounded-full border border-[rgba(241,241,241,0.28)] px-3 py-1 font-neue text-[11px] font-medium uppercase tracking-wider text-[#D4D4D4]">
+                                        {officer.department}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
                       );
                     })}
                   </div>

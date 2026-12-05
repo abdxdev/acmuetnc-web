@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { motion } from "framer-motion";
 import { LinkHover } from "./animations";
+import { useOchiParallax } from "./parallax";
 import { RoundButton } from "./rounded-button";
 import { hierarchyData } from "@/data/hierarchy";
 
@@ -16,6 +18,8 @@ const EXPECT_LINKS = [
 
 export function OchiHomeAbout() {
   const [hovered, setHovered] = useState(false);
+  const photoWrapRef = useRef<HTMLDivElement>(null);
+  const { y: photoParallaxY } = useOchiParallax(photoWrapRef, ["-8%", "8%"]);
 
   return (
     <section className="w-full bg-[#FF6B1A] text-[#111111] ochi-py rounded-t-[20px] z-20 relative -mt-5">
@@ -28,7 +32,7 @@ export function OchiHomeAbout() {
           </Link>{" "}
           ship real code,{" "}
           <Link
-            href="/events/spring-hackathon"
+            href="/events"
             className="link-flash text-[#111111]"
           >
             build in Hackathons,
@@ -98,20 +102,27 @@ export function OchiHomeAbout() {
           </div>
         </div>
 
-        <div
-          className={`w-full lg:w-1/2 rounded-[15px] overflow-hidden transition-transform duration-1000 ease-[cubic-bezier(0.215,0.61,0.355,1)] ${
-            hovered ? "scale-[0.96]" : "scale-100"
-          }`}
-        >
-          <Image
-            src="/gallery/Inauguration_02.webp"
-            alt="ACM UET New Campus Department of Computer Science chapter gathering"
-            width={1200}
-            height={750}
-            className={`w-full aspect-[16/10] object-cover object-top transition-transform duration-[1500ms] ease-[cubic-bezier(0.215,0.61,0.355,1)] ${
-              hovered ? "scale-[1.09]" : "scale-100"
+        <div ref={photoWrapRef} className="w-full lg:w-1/2">
+          <div
+            className={`relative w-full aspect-[16/10] rounded-[15px] overflow-hidden transition-transform duration-1000 ease-[cubic-bezier(0.215,0.61,0.355,1)] ${
+              hovered ? "scale-[0.96]" : "scale-100"
             }`}
-          />
+          >
+            <motion.div
+              style={{ y: photoParallaxY }}
+              className="absolute inset-x-0 -top-[10%] h-[120%] will-change-transform"
+            >
+              <Image
+                src="/gallery/Inauguration_02.webp"
+                alt="ACM UET New Campus Department of Computer Science chapter gathering"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className={`object-cover object-top transition-transform duration-[1500ms] ease-[cubic-bezier(0.215,0.61,0.355,1)] ${
+                  hovered ? "scale-[1.09]" : "scale-100"
+                }`}
+              />
+            </motion.div>
+          </div>
         </div>
       </div>
     </section>

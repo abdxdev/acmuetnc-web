@@ -2,15 +2,29 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
+import { useOchiParallax } from "./parallax";
 
 export function OchiHomeHero() {
   const prefersReducedMotion = useReducedMotion();
+  const heroRef = useRef<HTMLElement>(null);
+  // Matches ochi-website-clone Hero `data-scroll-speed="-.3"` so OchiMarquee glides over it
+  const { y: heroY } = useOchiParallax(heroRef, ["0%", "30%"], [
+    "start start",
+    "end start",
+  ]);
 
   return (
-    <section className="w-full min-h-screen bg-[#111111] text-[#F1F1F1] flex flex-col justify-between pt-20 md:pt-24">
-      <div className="flex-1 flex flex-col justify-between pt-8 md:pt-12">
+    <section
+      ref={heroRef}
+      className="relative z-0 w-full min-h-screen bg-[#111111] text-[#F1F1F1] flex flex-col justify-between pt-20 md:pt-24 overflow-hidden"
+    >
+      <motion.div
+        style={{ y: heroY }}
+        className="flex-1 flex flex-col justify-between pt-8 md:pt-12 will-change-transform"
+      >
         {/* Monumental 3-line Headline + Right-Edge Vertical Stamp */}
         <div className="w-full flex justify-between items-start gap-6 pl-5 md:pl-8 lg:pl-12">
           <div>
@@ -120,7 +134,7 @@ export function OchiHomeHero() {
             </motion.p>
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

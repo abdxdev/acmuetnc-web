@@ -6,7 +6,7 @@ import {
   CONTACT_TOPICS_BY_ID,
   type ContactTopicId,
 } from "@/data/contact";
-import { sendChapterEmail } from "@/lib/mailer";
+import { getAdminInquiryEmail, sendChapterEmail } from "@/lib/mailer";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 const DATA_DIR = path.join(process.cwd(), ".data", "inquiries");
@@ -181,6 +181,7 @@ export async function POST(request: Request) {
         .replace(/"/g, "&quot;");
 
     const emailDelivery = await sendChapterEmail({
+      to: getAdminInquiryEmail(),
       subject: `[ACM UET-NC ${record.ticketCode}] ${topicMeta.label} — ${record.fullName}`,
       replyTo: record.email,
       text: [
