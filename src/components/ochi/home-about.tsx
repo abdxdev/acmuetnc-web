@@ -113,11 +113,11 @@ export function OchiHomeAbout() {
               className="absolute inset-x-0 -top-[10%] h-[120%] will-change-transform"
             >
               <Image
-                src="/gallery/Inauguration_02.webp"
+                src="/gallery/Recruitment_05.jpg"
                 alt="ACM UET New Campus Department of Computer Science chapter gathering"
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
-                className={`object-cover object-top transition-transform duration-[1500ms] ease-[cubic-bezier(0.215,0.61,0.355,1)] ${
+                className={`object-cover object-center transition-transform duration-[1500ms] ease-[cubic-bezier(0.215,0.61,0.355,1)] ${
                   hovered ? "scale-[1.09]" : "scale-100"
                 }`}
               />
