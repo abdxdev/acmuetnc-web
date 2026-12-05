@@ -28,9 +28,6 @@ export const metadata: Metadata = {
   title: "ACM Student Chapter — UET New Campus | Gamathon 4.0 & Chapter Hub",
   description:
     "Official platform of ACM UET New Campus (Term 2026-27). Register for Gamathon 4.0, Hackathons, Octoberfest, and hands-on workshops, join our student wings, and meet our 24-member chapter hierarchy.",
-  icons: {
-    icon: "/brand/color-transparent-bg-white-text.png",
-  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
