@@ -20,10 +20,10 @@ const FAQ_ITEMS = [
   },
   {
     id: 3,
-    question: "How does JazzCash screenshot verification work for paid events?",
+    question: "How does payment screenshot verification work for paid events?",
     leftTitle: "Treasury Verification Flow",
     description:
-      "Scan the official ACM treasury JazzCash QR shown directly on the event registration form, send the exact fee, enter your Transaction ID (TID), and upload a screenshot of your JazzCash receipt for verification.",
+      "Scan the official ACM treasury payment QR shown directly on the event registration form, send the exact fee, enter your Transaction ID (TID), and upload a screenshot of your payment receipt for verification.",
   },
   {
     id: 4,

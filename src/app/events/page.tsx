@@ -7,6 +7,7 @@ import {
   GAMATHON_TOURNAMENTS,
   getEventRegistrationHref,
 } from "@/data/events";
+import { PAST_EVENTS } from "@/data/past-events";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { GamathonCountdown } from "@/components/gamathon/gamathon-countdown";
 import { OchiNavbar } from "@/components/ochi/navbar";
@@ -202,6 +203,64 @@ export default function EventsDirectoryPage() {
               </div>
             </div>
           </article>
+        </section>
+
+        {/* Past Events */}
+        <section aria-labelledby="past-events-heading" className="ochi-px pb-24">
+          <div className="mb-8 flex items-end justify-between gap-4 border-b border-white/10 pb-5">
+            <h2
+              id="past-events-heading"
+              className="font-founders uppercase font-bold text-4xl sm:text-5xl leading-[0.9] tracking-[-0.02em] text-[#F1F1F1]"
+            >
+              Past Events
+            </h2>
+            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#A3A3A3]">
+              {PAST_EVENTS.length} completed
+            </span>
+          </div>
+
+          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {PAST_EVENTS.map((event) => (
+              <li key={event.id}>
+                <article className="group flex h-full flex-col overflow-hidden rounded-[16px] border border-white/10 bg-[#181818] transition-colors duration-300 hover:border-white/25">
+                  <div className="relative aspect-[16/10] overflow-hidden bg-[#0d0d0d]">
+                    <Image
+                      src={event.image}
+                      alt={event.title}
+                      fill
+                      sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 31vw"
+                      className="object-cover grayscale-[35%] transition-all duration-500 group-hover:scale-105 group-hover:grayscale-0"
+                    />
+                    <span className="absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#F1F1F1] backdrop-blur">
+                      {event.category}
+                    </span>
+                  </div>
+                  <div className="flex flex-1 flex-col gap-3 p-5">
+                    <h3 className="font-neue text-lg font-semibold leading-snug text-[#F1F1F1]">
+                      {event.title}
+                    </h3>
+                    <p className="line-clamp-3 text-sm leading-relaxed text-[#A3A3A3]">
+                      {event.description}
+                    </p>
+                    <div className="mt-auto flex flex-col gap-1.5 pt-2 text-xs text-[#A3A3A3]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        {event.date ? (
+                          <time dateTime={event.date}>{event.dateLabel}</time>
+                        ) : (
+                          event.dateLabel
+                        )}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        {event.venue}
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <OchiMarquee title="gamathon 4.0 · 22 dec" />

@@ -43,8 +43,8 @@ export interface StoredRegistrationRecord {
   teamName: string | null;
   teammates: string[];
   gameTag: string | null;
-  jazzCashTid: string | null;
-  jazzCashSender: string | null;
+  paymentTid: string | null;
+  paymentSender: string | null;
   proofFilePath: string | null;
 }
 
@@ -112,9 +112,9 @@ export async function POST(request: Request) {
     const rollNumber = String(formData.get("rollNumber") ?? "").trim();
     const teamName = String(formData.get("teamName") ?? "").trim() || null;
     const gameTag = String(formData.get("gameTag") ?? "").trim() || null;
-    const jazzCashTid = String(formData.get("jazzCashTid") ?? "").trim() || null;
-    const jazzCashSender =
-      String(formData.get("jazzCashSender") ?? "").trim() || null;
+    const paymentTid = String(formData.get("paymentTid") ?? "").trim() || null;
+    const paymentSender =
+      String(formData.get("paymentSender") ?? "").trim() || null;
     const teammatesRaw = String(formData.get("teammates") ?? "").trim();
     const teammates = teammatesRaw
       ? teammatesRaw
@@ -178,11 +178,11 @@ export async function POST(request: Request) {
     let proofExt: string | null = null;
 
     if (requiresPayment) {
-      if (!jazzCashTid || jazzCashTid.length < 5) {
+      if (!paymentTid || paymentTid.length < 5) {
         return NextResponse.json(
           {
             error:
-              "Please enter your JazzCash Transaction ID (TID) from the payment receipt.",
+              "Please enter the Transaction ID (TID) from your payment receipt.",
           },
           { status: 400 }
         );
@@ -193,7 +193,7 @@ export async function POST(request: Request) {
         return NextResponse.json(
           {
             error:
-              "Payment screenshot proof is required for paid registrations. Please upload your JazzCash receipt image.",
+              "Payment screenshot proof is required for paid registrations. Please upload your payment receipt image.",
           },
           { status: 400 }
         );
@@ -265,9 +265,9 @@ export async function POST(request: Request) {
         teamName ? `Team: ${teamName}` : null,
         teammates.length ? `Teammates: ${teammates.join(", ")}` : null,
         gameTag ? `Tag/Handle: ${gameTag}` : null,
-        requiresPayment ? `Payment TID: ${jazzCashTid || "N/A"}` : null,
-        requiresPayment && jazzCashSender
-          ? `Payment Sender: ${jazzCashSender}`
+        requiresPayment ? `Payment TID: ${paymentTid || "N/A"}` : null,
+        requiresPayment && paymentSender
+          ? `Payment Sender: ${paymentSender}`
           : null,
         `Payment Proof Uploaded: ${hasProof ? "Yes" : "No"}`,
       ]
@@ -285,7 +285,7 @@ export async function POST(request: Request) {
             ${teammates.length ? `<tr><td style="padding:6px 0;color:#666;">Teammates</td><td>${esc(teammates.join(", "))}</td></tr>` : ""}
             ${gameTag ? `<tr><td style="padding:6px 0;color:#666;">Tag / Handle</td><td>${esc(gameTag)}</td></tr>` : ""}
             <tr><td style="padding:6px 0;color:#666;">Fee</td><td><strong>${esc(feeLabel)}</strong> (${esc(paymentStatus)})</td></tr>
-            ${requiresPayment ? `<tr><td style="padding:6px 0;color:#666;">Payment TID</td><td><strong>${esc(jazzCashTid || "N/A")}</strong>${jazzCashSender ? ` (${esc(jazzCashSender)})` : ""}</td></tr>` : ""}
+            ${requiresPayment ? `<tr><td style="padding:6px 0;color:#666;">Payment TID</td><td><strong>${esc(paymentTid || "N/A")}</strong>${paymentSender ? ` (${esc(paymentSender)})` : ""}</td></tr>` : ""}
             <tr><td style="padding:6px 0;color:#666;">Receipt Proof</td><td>${hasProof ? "Uploaded" : "Not required"}</td></tr>
           </table>
         </div>`;
@@ -314,7 +314,7 @@ export async function POST(request: Request) {
             teamName ? `Team: ${teamName}` : null,
             teammates.length ? `Teammates: ${teammates.join(", ")}` : null,
             gameTag ? `Tag/Handle: ${gameTag}` : null,
-            requiresPayment ? `Payment TID: ${jazzCashTid || "N/A"}` : null,
+            requiresPayment ? `Payment TID: ${paymentTid || "N/A"}` : null,
             "",
             requiresPayment
               ? "Our treasury desk will verify your payment proof shortly. Keep your Pass Code handy for check-in."
@@ -334,7 +334,7 @@ export async function POST(request: Request) {
               ${teamName ? `<tr><td style="padding:6px 0;color:#666;">Team</td><td>${esc(teamName)}</td></tr>` : ""}
               ${teammates.length ? `<tr><td style="padding:6px 0;color:#666;">Teammates</td><td>${esc(teammates.join(", "))}</td></tr>` : ""}
               ${gameTag ? `<tr><td style="padding:6px 0;color:#666;">Tag / Handle</td><td>${esc(gameTag)}</td></tr>` : ""}
-              ${requiresPayment ? `<tr><td style="padding:6px 0;color:#666;">Payment TID</td><td><strong>${esc(jazzCashTid || "N/A")}</strong></td></tr>` : ""}
+              ${requiresPayment ? `<tr><td style="padding:6px 0;color:#666;">Payment TID</td><td><strong>${esc(paymentTid || "N/A")}</strong></td></tr>` : ""}
             </table>
             <p style="margin:16px 0 0;font-size:13px;color:#555;">${
               requiresPayment
@@ -416,8 +416,8 @@ export async function POST(request: Request) {
           team_name: teamName,
           teammates,
           game_tag: gameTag,
-          jazzcash_tid: requiresPayment ? jazzCashTid : null,
-          jazzcash_sender: requiresPayment ? jazzCashSender : null,
+          jazzcash_tid: requiresPayment ? paymentTid : null,
+          jazzcash_sender: requiresPayment ? paymentSender : null,
           proof_storage_bucket: proofStoragePath ? PAYMENT_PROOFS_BUCKET : null,
           proof_storage_path: proofStoragePath,
         });
@@ -459,7 +459,7 @@ export async function POST(request: Request) {
             university,
             teamName,
             gameTag,
-            jazzCashTid: requiresPayment ? jazzCashTid : null,
+            paymentTid: requiresPayment ? paymentTid : null,
             hasProofUpload: Boolean(proofStoragePath),
           },
         },
@@ -494,8 +494,8 @@ export async function POST(request: Request) {
       teamName,
       teammates,
       gameTag,
-      jazzCashTid: requiresPayment ? jazzCashTid : null,
-      jazzCashSender: requiresPayment ? jazzCashSender : null,
+      paymentTid: requiresPayment ? paymentTid : null,
+      paymentSender: requiresPayment ? paymentSender : null,
       proofFilePath: savedProofRelative,
     };
 
@@ -525,7 +525,7 @@ export async function POST(request: Request) {
           university: record.university,
           teamName: record.teamName,
           gameTag: record.gameTag,
-          jazzCashTid: record.jazzCashTid,
+          paymentTid: record.paymentTid,
           hasProofUpload: Boolean(record.proofFilePath),
         },
       },

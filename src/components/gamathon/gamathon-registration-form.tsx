@@ -149,10 +149,10 @@ export function GamathonRegistrationForm({
     setTeammate,
     gameTag,
     setGameTag,
-    jazzCashTid,
-    setJazzCashTid,
-    jazzCashSender,
-    setJazzCashSender,
+    paymentTid,
+    setPaymentTid,
+    paymentSender,
+    setPaymentSender,
     proofFile,
     proofPreviewUrl,
     isDragging,
@@ -279,10 +279,10 @@ export function GamathonRegistrationForm({
                 </span>
               </div>
             )}
-            {issuedPass.jazzCashTid && (
+            {issuedPass.paymentTid && (
               <div className="flex items-center justify-between font-mono text-[11px] tabular-data">
-                <span className="text-white/60">NayaPay TID</span>
-                <span className="text-white">{issuedPass.jazzCashTid}</span>
+                <span className="text-white/60">Payment TID</span>
+                <span className="text-white">{issuedPass.paymentTid}</span>
               </div>
             )}
           </div>
@@ -668,20 +668,20 @@ export function GamathonRegistrationForm({
 
                 <SentenceField
                   id={`${uid}-tid`}
-                  lead="My NayaPay TID is"
+                  lead="My payment TID is"
                   mono
-                  placeholder="081249501823*"
+                  placeholder="Transaction / reference ID"
                   required
-                  value={jazzCashTid}
-                  onChange={setJazzCashTid}
+                  value={paymentTid}
+                  onChange={setPaymentTid}
                 />
 
                 <SentenceField
                   id={`${uid}-sender`}
                   lead="Sent from"
                   placeholder="Name · 0301-XXXXXXX (optional)"
-                  value={jazzCashSender}
-                  onChange={setJazzCashSender}
+                  value={paymentSender}
+                  onChange={setPaymentSender}
                 />
 
                 {/* Receipt screenshot */}
@@ -706,7 +706,7 @@ export function GamathonRegistrationForm({
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={proofPreviewUrl}
-                          alt="Uploaded NayaPay payment screenshot preview"
+                          alt="Uploaded payment screenshot preview"
                           className="h-14 w-14 shrink-0 rounded-xl border border-white/15 object-cover"
                         />
                         <div className="min-w-0">

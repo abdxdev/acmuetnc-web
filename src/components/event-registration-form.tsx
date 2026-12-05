@@ -50,7 +50,7 @@ interface IssuedPass {
   university: string;
   teamName: string | null;
   gameTag: string | null;
-  jazzCashTid: string | null;
+  paymentTid: string | null;
   hasProofUpload: boolean;
 }
 
@@ -203,8 +203,8 @@ export function EventRegistrationForm({
         payload.set("gameTag", gameTag.trim());
       }
       if (requiresPayment) {
-        payload.set("jazzCashTid", paymentTid.trim());
-        payload.set("jazzCashSender", paymentSender.trim());
+        payload.set("paymentTid", paymentTid.trim());
+        payload.set("paymentSender", paymentSender.trim());
         if (proofFile) {
           payload.set("paymentProof", proofFile);
         }
@@ -396,10 +396,10 @@ export function EventRegistrationForm({
                 </span>
               </div>
             )}
-            {issuedPass.jazzCashTid && (
+            {issuedPass.paymentTid && (
               <div className="flex items-center justify-between font-mono text-[11px] tabular-data">
-                <span className="text-white/60">NayaPay TID</span>
-                <span className="text-white">{issuedPass.jazzCashTid}</span>
+                <span className="text-white/60">Payment TID</span>
+                <span className="text-white">{issuedPass.paymentTid}</span>
               </div>
             )}
           </div>

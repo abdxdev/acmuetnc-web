@@ -206,7 +206,7 @@ export function OchiEyesStage() {
             setIsPlaying((prev) => !prev);
           }
         }}
-        className="group relative w-full h-[64vh] sm:h-[78vh] lg:h-[88vh] rounded-none overflow-hidden cursor-pointer bg-[#E5E5E5]"
+        className="group relative w-full aspect-[16/10] sm:aspect-auto sm:h-[78vh] lg:h-[88vh] rounded-none overflow-hidden cursor-pointer bg-[#E5E5E5]"
       >
         {/* Recessed Parallax Stage Wrapper (matches Ochi PlayVideo data-scroll-speed="-.8") */}
         <motion.div

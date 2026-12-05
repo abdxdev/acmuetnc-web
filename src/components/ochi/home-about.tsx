@@ -62,7 +62,7 @@ export function OchiHomeAbout() {
                 open-source sprints, and hands-on engineering workshops.
               </p>
               <p className="ochi-paragraph font-normal font-neue text-[#111111] leading-relaxed">
-                Paid events verify directly over JazzCash QR with receipt
+                Paid events verify directly with a payment QR and receipt
                 screenshot upload, issuing an instant pass at UET New Campus.
               </p>
             </div>

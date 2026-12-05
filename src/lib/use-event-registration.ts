@@ -20,7 +20,7 @@ export interface IssuedPass {
   university: string;
   teamName: string | null;
   gameTag: string | null;
-  jazzCashTid: string | null;
+  paymentTid: string | null;
   hasProofUpload: boolean;
 }
 
@@ -57,8 +57,8 @@ export function useEventRegistration(
     Array.from({ length: Math.max(0, event.maxTeamSize - 1) }, () => "")
   );
   const [gameTag, setGameTag] = useState("");
-  const [jazzCashTid, setJazzCashTid] = useState("");
-  const [jazzCashSender, setJazzCashSender] = useState("");
+  const [paymentTid, setPaymentTid] = useState("");
+  const [paymentSender, setPaymentSender] = useState("");
 
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [proofPreviewUrl, setProofPreviewUrl] = useState<string | null>(null);
@@ -162,8 +162,8 @@ export function useEventRegistration(
         payload.set("gameTag", gameTag.trim());
       }
       if (requiresPayment) {
-        payload.set("jazzCashTid", jazzCashTid.trim());
-        payload.set("jazzCashSender", jazzCashSender.trim());
+        payload.set("paymentTid", paymentTid.trim());
+        payload.set("paymentSender", paymentSender.trim());
         if (proofFile) {
           payload.set("paymentProof", proofFile);
         }
@@ -214,8 +214,8 @@ export function useEventRegistration(
     setRollNumber("");
     setTeamName("");
     setGameTag("");
-    setJazzCashTid("");
-    setJazzCashSender("");
+    setPaymentTid("");
+    setPaymentSender("");
     setTeammates(
       Array.from({ length: Math.max(0, event.maxTeamSize - 1) }, () => "")
     );
@@ -244,10 +244,10 @@ export function useEventRegistration(
     setTeammate,
     gameTag,
     setGameTag,
-    jazzCashTid,
-    setJazzCashTid,
-    jazzCashSender,
-    setJazzCashSender,
+    paymentTid,
+    setPaymentTid,
+    paymentSender,
+    setPaymentSender,
     // payment proof
     proofFile,
     proofPreviewUrl,

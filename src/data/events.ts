@@ -67,8 +67,7 @@ export const PAYMENT_TREASURY: PaymentTreasuryConfig = {
   isPlaceholder: false,
 };
 
-/** @deprecated Use PAYMENT_TREASURY. Kept for backwards-compat imports. */
-export const JAZZCASH_TREASURY = PAYMENT_TREASURY;
+
 
 export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
   {
@@ -236,7 +235,7 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
     prizePoolOrPerks: "PKR 2,000 + Merit Certificates",
     spotsLabel: "48 Players",
     accentHex: "#0EA5E9",
-    image: "https://playheemskerk.com/wp-content/uploads/2021/02/outdoor-tafeltennistafel-2300-met-batjes-1024x683.jpg",
+    image: "/gamathon/covers/table-tennis.jpg",
     highlights: [
       "Regulation tables, ITTF-standard 3-star balls, and referee-officiated matches",
       "Best-of-3 sets in knockouts, Best-of-5 in semifinals and finals",
@@ -269,7 +268,7 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
     prizePoolOrPerks: "PKR 1,500 + Champion Trophy & Merit Certificates",
     spotsLabel: "48 Boards",
     accentHex: "#D97706",
-    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSLyXeu0bnj0jvpeuoR9DNA3uLCWjyXo0idod4WOdSkhUb6OquTqCG1iU&s=10",
+    image: "/gamathon/covers/chess.jpg",
     highlights: [
       "FIDE-style touch-move and digital tournament clocks on every board",
       "Buchholz tie-breaks determine podium standings cleanly",
@@ -305,7 +304,7 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
     prizePoolOrPerks: "PKR 1,500 + Merit Certificates",
     spotsLabel: "64 Players",
     accentHex: "#10B981",
-    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Ludo-3.jpg/1280px-Ludo-3.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+    image: "/gamathon/covers/ludo.jpg",
     highlights: [
       "Fast-paced 4-player tables with table winners advancing to finals",
       "Official physical boards & dice supervised by table marshals",
@@ -338,7 +337,7 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
     prizePoolOrPerks: "PKR 2,500 + Merit Certificates",
     spotsLabel: "32 Duos",
     accentHex: "#F59E0B",
-    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Ludo-3.jpg/1280px-Ludo-3.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+    image: "/gamathon/covers/ludo.jpg",
     highlights: [
       "Partner up for coordinated captures, blocks, and home-run finishes",
       "Official boards & dice supervised by table marshals",
@@ -438,7 +437,7 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
     prizePoolOrPerks: "TBD",
     spotsLabel: "Registration Open (TBD)",
     accentHex: "#F43F5E",
-    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Darts_in_a_dartboard.jpg/1280px-Darts_in_a_dartboard.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+    image: "/gamathon/covers/dart.jpg",
     highlights: [
       "Precision dartboard challenge at the Gamathon indoor arena",
       "Entry fee and prize pool to be announced soon",
