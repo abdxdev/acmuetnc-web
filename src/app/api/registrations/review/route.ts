@@ -16,8 +16,6 @@ import {
 } from "@/lib/registration-review-token";
 import { buildAttendeeReviewEmail, esc } from "@/lib/registration-emails";
 
-export const dynamic = "force-dynamic";
-
 const MAX_NOTE_LENGTH = 500;
 
 const STATUS_LABELS: Record<string, string> = {
