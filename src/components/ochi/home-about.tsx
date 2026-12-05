@@ -104,7 +104,7 @@ export function OchiHomeAbout() {
           }`}
         >
           <Image
-            src="/gallery/Inauguration_01.webp"
+            src="/gallery/Inauguration_02.webp"
             alt="ACM UET New Campus Department of Computer Science chapter gathering"
             width={1200}
             height={750}

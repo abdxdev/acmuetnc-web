@@ -25,8 +25,8 @@ export function LogoConstructionSection() {
             <p className="mt-4 ochi-paragraph text-[#A3A3A3] leading-relaxed">
               Every curve, break, and alignment of the ACM UET-NC emblem derives
               from a single module <span className="font-mono text-[#F1F1F1]">x</span>{" "}
-              on a 45° grid. Hover or click any rule below to isolate that
-              construction layer.
+              on a 45° grid, measured on the vector paths. Hover or click a
+              rule to isolate that construction layer.
             </p>
           </div>
 
@@ -36,19 +36,22 @@ export function LogoConstructionSection() {
             className="flex flex-wrap items-center gap-2"
           >
             <OchiFilterPill
-              label="Dark Blueprint"
+              label="Dark"
               active={blueprintTheme === "dark"}
               onClick={() => setBlueprintTheme("dark")}
             />
             <OchiFilterPill
-              label="Light Blueprint"
+              label="Light"
               active={blueprintTheme === "light"}
               onClick={() => setBlueprintTheme("light")}
             />
           </div>
         </div>
 
-        <div className="mt-10 overflow-hidden rounded-[20px] border border-[rgba(241,241,241,0.18)]">
+      </div>
+
+      <div className={`mt-6 transition-colors duration-500 ${blueprintTheme === "light" ? "bg-[#F1F1F1]" : ""}`}>
+        <div className="ochi-px">
           <LogoConstruction theme={blueprintTheme} animate />
         </div>
       </div>

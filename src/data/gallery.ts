@@ -19,19 +19,19 @@ export const EVENT_GALLERIES: EventGallery[] = [
   {
     id: "gamathon",
     name: "Gamathon",
-    coverImage: "/gallery/Gamathon_33.webp",
+    coverImage: "/gallery/Gamathon_20.webp",
     images: range("Gamathon", 1, 35),
   },
   {
     id: "codek",
     name: "CodeK",
-    coverImage: "/gallery/Codek_11.webp",
+    coverImage: "/gallery/Codek_07.webp",
     images: range("Codek", 1, 23),
   },
   {
     id: "hacktoberfest",
     name: "Hacktoberfest",
-    coverImage: "/gallery/Hacktoberfest_05.webp",
+    coverImage: "/gallery/Hacktoberfest_03.webp",
     images: range("Hacktoberfest", 1, 7, [6]),
   },
   {
@@ -43,7 +43,7 @@ export const EVENT_GALLERIES: EventGallery[] = [
   {
     id: "conference",
     name: "Conference",
-    coverImage: "/gallery/Conference_04.webp",
+    coverImage: "/gallery/Conference_08.webp",
     images: range("Conference", 1, 8),
   },
   {
@@ -55,7 +55,7 @@ export const EVENT_GALLERIES: EventGallery[] = [
   {
     id: "inauguration",
     name: "Inauguration",
-    coverImage: "/gallery/Inauguration_01.webp",
+    coverImage: "/gallery/Inauguration_02.webp",
     images: range("Inauguration", 1, 4),
   },
   {
@@ -67,19 +67,19 @@ export const EVENT_GALLERIES: EventGallery[] = [
   {
     id: "recruitment",
     name: "Recruitment",
-    coverImage: "/gallery/Recruitment_01.webp",
+    coverImage: "/gallery/Recruitment_05.jpg",
     images: range("Recruitment", 1, 20),
   },
   {
     id: "mock-interview",
     name: "Mock Interview",
-    coverImage: "/gallery/MockInterview_04.webp",
+    coverImage: "/gallery/MockInterview_01.webp",
     images: range("MockInterview", 1, 11),
   },
   {
     id: "interviews",
     name: "Interviews",
-    coverImage: "/gallery/Interviews_05.webp",
+    coverImage: "/gallery/Interviews_08.jpg",
     images: range("Interviews", 1, 8),
   },
   {
@@ -91,7 +91,7 @@ export const EVENT_GALLERIES: EventGallery[] = [
   {
     id: "activities",
     name: "Activities",
-    coverImage: "/gallery/Activities_03.webp",
+    coverImage: "/gallery/Activities_02.webp",
     images: range("Activities", 1, 7),
   },
 ];

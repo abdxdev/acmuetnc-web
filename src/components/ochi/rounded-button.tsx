@@ -91,7 +91,7 @@ export function RoundButton({
       ? "#FF6B1A"
       : variant === "outline-dark"
         ? "#111111"
-        : "#13205C";
+        : "var(--logo-ground-lift)";
 
   const labelHover =
     variant === "outline-dark" ? "group-hover:text-[#F1F1F1]" : "";
@@ -147,7 +147,7 @@ export interface OchiButtonProps {
   onClick?: () => void;
   disabled?: boolean;
   ariaLabel?: string;
-  variant?: "orange" | "light" | "dark" | "outline";
+  variant?: "orange" | "light" | "dark" | "outline" | "arena" | "arena-outline";
   size?: "sm" | "md";
   icon?: ReactNode;
   className?: string;
@@ -174,23 +174,41 @@ export function OchiButton({
         ? "bg-[#111111] text-[#F1F1F1] border border-[rgba(241,241,241,0.28)]"
         : variant === "outline"
           ? "bg-transparent border border-[rgba(241,241,241,0.34)] text-[#F1F1F1] hover:border-[#F1F1F1] hover:text-[#111111]"
-          : "bg-[#FF6B1A] text-[#111111]";
+          : variant === "arena"
+            ? "bg-[#FF2E88] text-white shadow-[0_8px_24px_rgba(255,46,136,0.35)]"
+            : variant === "arena-outline"
+              ? "bg-transparent border border-white/35 text-white hover:border-white"
+              : "bg-[#FF6B1A] text-[#111111]";
 
   const fillBg =
     variant === "light"
       ? "#FF6B1A"
       : variant === "dark"
-        ? "#13205C"
+        ? "var(--logo-ground-lift)"
         : variant === "outline"
           ? "#F1F1F1"
-          : "#F1F1F1";
+          : variant === "arena"
+            ? "#FFD6B8"
+            : variant === "arena-outline"
+              ? "#FFFFFF"
+              : "#F1F1F1";
 
   const dotClass =
     variant === "dark"
       ? "bg-[#F1F1F1] text-[#111111]"
       : variant === "outline"
         ? "bg-[#F1F1F1] text-[#111111] group-hover:bg-[#111111] group-hover:text-[#F1F1F1]"
-        : "bg-[#111111] text-[#F1F1F1]";
+        : variant === "arena"
+          ? "bg-[#24196b] text-white"
+          : variant === "arena-outline"
+            ? "bg-white text-[#24196b] group-hover:bg-[#24196b] group-hover:text-white"
+            : "bg-[#111111] text-[#F1F1F1]";
+
+  // Arena fills sweep in light (peach / white), so the label flips to indigo on hover.
+  const labelHover =
+    variant === "arena" || variant === "arena-outline"
+      ? "group-hover:text-[#24196b]"
+      : "";
 
   const isSmall = size === "sm";
   const labelPadding = isSmall ? "pl-4 pr-2 py-1 text-xs" : "pl-6 pr-3 py-1.5 text-xs sm:text-sm";
@@ -200,7 +218,7 @@ export function OchiButton({
   const body = (
     <Rounded className={`w-full ${wrapPy}`} backgroundColor={fillBg}>
       <span
-        className={`relative z-10 font-neue uppercase font-medium tracking-wider transition-colors duration-300 ${labelPadding}`}
+        className={`relative z-10 font-neue uppercase font-medium tracking-wider transition-colors duration-300 ${labelPadding} ${labelHover}`}
       >
         {title}
       </span>

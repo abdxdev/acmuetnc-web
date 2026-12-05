@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { GallerySection } from "@/components/gallery-section";
 import { OchiNavbar } from "@/components/ochi/navbar";
+import { OchiMarquee } from "@/components/ochi/marquee";
 import { OchiReady } from "@/components/ochi/ready";
 import { OchiFooter } from "@/components/ochi/footer";
+import { EVENT_GALLERIES, TOTAL_GALLERY_PHOTOS } from "@/data/gallery";
 
 export const metadata: Metadata = {
   title: "Events Gallery | ACM Student Chapter — UET-NC",
@@ -15,9 +17,16 @@ export default function GalleryPage() {
     <div className="min-h-screen flex flex-col bg-[#111111] text-[#F1F1F1]">
       <OchiNavbar />
 
-      <main className="flex-1 pt-24">
+      <main className="flex-1">
         <GallerySection />
-        <OchiReady />
+        <OchiMarquee
+          title={`${TOTAL_GALLERY_PHOTOS} photos · ${EVENT_GALLERIES.length} folders`}
+        />
+        <OchiReady
+          phrases={["Ready", "to make", "memories?"]}
+          primaryCta={{ href: "/events", title: "see upcoming events", variant: "dark" }}
+          secondaryCta={{ href: "/join", title: "join the chapter", variant: "outline-dark" }}
+        />
       </main>
 
       <OchiFooter />

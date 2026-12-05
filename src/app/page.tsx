@@ -20,7 +20,11 @@ export default function HomePage() {
         <OchiEyesStage />
         <OchiFeaturedEvents />
         <OchiCabinetAndCards />
-        <OchiReady />
+        <OchiReady
+          phrases={["Ready", "to build", "with us?"]}
+          primaryCta={{ href: "/join", title: "join acm society", variant: "dark" }}
+          secondaryCta={{ href: "/events", title: "explore events", variant: "outline-dark" }}
+        />
       </main>
 
       <OchiFooter />

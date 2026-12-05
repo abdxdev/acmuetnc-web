@@ -204,13 +204,13 @@ export const BRAND_COLORS: BrandColorSwatch[] = [
     darkTextOnSwatch: true,
   },
   {
-    id: "deep-prism-cobalt",
-    name: "Deep Prism Cobalt",
-    hex: "#13205C",
-    rgb: "19, 32, 92",
-    cmyk: "79, 65, 0, 64",
-    role: "Marquee & Crest Surface",
-    usage: "Architectural marquee bands, crest display plates, and archive cards.",
+    id: "prism-plum",
+    name: "Prism Plum",
+    hex: "#1B0E2A",
+    rgb: "27, 14, 42",
+    cmyk: "36, 67, 0, 84",
+    role: "Logo Ground",
+    usage: "The ground behind the logo: a deep shade of the mark's violet.",
   },
   {
     id: "prism-apex",
@@ -299,7 +299,7 @@ export const BRAND_TYPE_SPECIMENS: BrandTypeSpecimen[] = [
     tracking: "0em",
     lineHeight: "1.45",
     defaultSample: "PASS-26-0042 · PKR 400 · #FF6B1A",
-    alphabet: "0123456789 #FF6B1A #13205C 1080x1080px",
+    alphabet: "0123456789 #FF6B1A #1B0E2A 1080x1080px",
     usage:
       "Reserved strictly for hex codes, dimensions, PKR amounts, timestamps, and pass serial IDs.",
   },
@@ -307,7 +307,7 @@ export const BRAND_TYPE_SPECIMENS: BrandTypeSpecimen[] = [
 
 export const LOGO_GUIDELINES = {
   dos: [
-    "Pair the white-wordmark transparent PNG exclusively with Obsidian (#111111), Deep Cobalt (#13205C), or dark event photography.",
+    "Pair the white-wordmark transparent PNG exclusively with Obsidian (#111111), Prism Plum (#1B0E2A), or dark event photography.",
     "Pair the black-wordmark transparent PNG or SVG master with Alabaster (#F1F1F1), white documents, and light apparel.",
     "Maintain clearspace equal to at least the width of the letter 'A' around all four sides of the prism lockup.",
     "Use Monochrome white or black marks for single-ink merchandise, embroidery, stamps, and photo watermarks.",

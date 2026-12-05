@@ -31,7 +31,7 @@ import {
   type FormEvent,
 } from "react";
 import {
-  JAZZCASH_TREASURY,
+  PAYMENT_TREASURY,
   type ChapterEvent,
 } from "@/data/events";
 import { formatPkr } from "@/lib/utils";
@@ -84,8 +84,8 @@ export function EventRegistrationForm({
     Array.from({ length: Math.max(0, event.maxTeamSize - 1) }, () => "")
   );
   const [gameTag, setGameTag] = useState("");
-  const [jazzCashTid, setJazzCashTid] = useState("");
-  const [jazzCashSender, setJazzCashSender] = useState("");
+  const [paymentTid, setPaymentTid] = useState("");
+  const [paymentSender, setPaymentSender] = useState("");
 
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [proofPreviewUrl, setProofPreviewUrl] = useState<string | null>(null);
@@ -124,7 +124,7 @@ export function EventRegistrationForm({
   const subSurface = isOchi
     ? "border-[rgba(241,241,241,0.16)] bg-[#151515]"
     : "border-white/15 bg-[#1a114d]/55";
-  const passBg = isOchi ? "bg-[#13205C]" : "bg-[#1a114d]";
+  const passBg = isOchi ? "bg-logo-ground" : "bg-[#1a114d]";
   const notchBg = isOchi ? "bg-[#181818]" : "bg-[#120b38]";
 
   const handleFileSelect = (file: File | null) => {
@@ -158,9 +158,9 @@ export function EventRegistrationForm({
     handleFileSelect(dropped);
   };
 
-  const copyJazzCashNumber = async () => {
+  const copyPaymentNumber = async () => {
     try {
-      await navigator.clipboard.writeText(JAZZCASH_TREASURY.accountNumber);
+      await navigator.clipboard.writeText(PAYMENT_TREASURY.accountNumber);
       setCopiedNumber(true);
       setTimeout(() => setCopiedNumber(false), 2000);
     } catch {
@@ -174,7 +174,7 @@ export function EventRegistrationForm({
 
     if (requiresPayment && !proofFile) {
       setErrorMsg(
-        "Please upload your JazzCash payment confirmation screenshot before submitting."
+        "Please upload your NayaPay payment confirmation screenshot before submitting."
       );
       return;
     }
@@ -203,8 +203,8 @@ export function EventRegistrationForm({
         payload.set("gameTag", gameTag.trim());
       }
       if (requiresPayment) {
-        payload.set("jazzCashTid", jazzCashTid.trim());
-        payload.set("jazzCashSender", jazzCashSender.trim());
+        payload.set("jazzCashTid", paymentTid.trim());
+        payload.set("jazzCashSender", paymentSender.trim());
         if (proofFile) {
           payload.set("paymentProof", proofFile);
         }
@@ -253,8 +253,8 @@ export function EventRegistrationForm({
     setRollNumber("");
     setTeamName("");
     setGameTag("");
-    setJazzCashTid("");
-    setJazzCashSender("");
+    setPaymentTid("");
+    setPaymentSender("");
     setTeammates(
       Array.from({ length: Math.max(0, event.maxTeamSize - 1) }, () => "")
     );
@@ -281,7 +281,7 @@ export function EventRegistrationForm({
           <p className="mt-3 max-w-lg text-sm text-white/75 leading-relaxed">
             {issuedPass.paymentStatus === "FREE_CONFIRMED"
               ? "Your entry is confirmed. Keep your pass serial below and carry your university student ID for check-in."
-              : "Your JazzCash TID and receipt screenshot have been queued for chapter treasury verification. Bring your pass code on match day."}
+              : "Your NayaPay TID and receipt screenshot have been queued for chapter treasury verification. Bring your pass code on match day."}
           </p>
 
           <div className="mt-7 flex flex-wrap gap-3">
@@ -398,7 +398,7 @@ export function EventRegistrationForm({
             )}
             {issuedPass.jazzCashTid && (
               <div className="flex items-center justify-between font-mono text-[11px] tabular-data">
-                <span className="text-white/60">JazzCash TID</span>
+                <span className="text-white/60">NayaPay TID</span>
                 <span className="text-white">{issuedPass.jazzCashTid}</span>
               </div>
             )}
@@ -477,7 +477,7 @@ export function EventRegistrationForm({
                     className={`flex cursor-pointer items-start justify-between gap-3 rounded-xl border p-4 transition-all ${
                       selected
                         ? isOchi
-                          ? "border-[#FF6B1A] bg-[#13205C]"
+                          ? "border-[#FF6B1A] bg-logo-ground"
                           : "border-[#FF2E88] bg-[#FF2E88]/15"
                         : `${subSurface} hover:border-white/35`
                     }`}
@@ -768,8 +768,8 @@ export function EventRegistrationForm({
           <div className={`flex items-center justify-between border-b pb-3 ${dividerClass}`}>
             <div className="flex items-center gap-2.5">
               <span
-                className="font-mono text-xs font-bold tabular-data"
-                style={{ color: accentHex }}
+                className="inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2 font-mono text-xs font-bold tabular-data text-[#111111]"
+                style={{ backgroundColor: accentHex }}
               >
                 {paymentStep}
               </span>
@@ -778,12 +778,16 @@ export function EventRegistrationForm({
                   ? "Pre-Registration"
                   : isFree
                     ? "Free Entry Confirmation"
-                    : "JazzCash Verification"}
+                    : "NayaPay Verification"}
               </h3>
             </div>
             <span
-              className="font-mono text-sm font-bold tabular-data"
-              style={{ color: isFree ? "#34d399" : accentHex }}
+              className="rounded-full border px-3 py-1 font-mono text-sm font-bold tabular-data"
+              style={{
+                color: isFree ? "#34d399" : accentHex,
+                borderColor: `${isFree ? "#34d399" : accentHex}59`,
+                backgroundColor: `${isFree ? "#34d399" : accentHex}14`,
+              }}
             >
               {isTbd ? "TBD" : isFree ? "PKR 0 · FREE" : formatPkr(effectiveFeePkr)}
             </span>
@@ -807,102 +811,167 @@ export function EventRegistrationForm({
                 aria-hidden="true"
               />
               <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
-                Zero registration fee — no JazzCash transfer or screenshot
+                Zero registration fee — no NayaPay transfer or screenshot
                 required. Submit directly to receive your Event Pass.
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-[185px_minmax(0,1fr)] items-start">
-              {/* Crisp QR Standee Card */}
-              <div className="mx-auto w-full max-w-[185px] overflow-hidden rounded-2xl border border-white/20 bg-white p-2.5 text-[#111111]">
-                <Image
-                  src={JAZZCASH_TREASURY.qrImagePath}
-                  alt="ACM UET-NC JazzCash Payment QR Code"
-                  width={260}
-                  height={308}
-                  className="h-auto w-full rounded-lg object-contain"
-                />
-                <div className="mt-2 flex items-center justify-between border-t border-black/10 pt-2 px-1">
-                  <span className="font-mono text-[11px] font-bold text-[#111111] tabular-data">
-                    {JAZZCASH_TREASURY.accountNumber}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={copyJazzCashNumber}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#111111] px-2 py-0.5 text-[10px] font-bold text-white cursor-pointer"
+            <div className={`relative overflow-hidden rounded-[32px] border ${subSurface}`}>
+              {/* Ambient accent glow behind the QR */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-0 h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/4 rounded-full opacity-25 blur-[100px]"
+                style={{ backgroundColor: accentHex }}
+              />
+
+              {/* STEP 1 — Scan & pay (QR hero) */}
+              <div className="relative flex flex-col items-center px-4 pb-8 pt-8 text-center sm:px-8 sm:pt-10">
+                <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/65">
+                  <span
+                    className="inline-flex h-5 w-5 items-center justify-center rounded-full font-mono text-[11px] font-bold text-[#111111]"
+                    style={{ backgroundColor: accentHex }}
                   >
-                    {copiedNumber ? (
-                      <>
-                        <Check className="h-2.5 w-2.5 text-[#34d399]" />
-                        Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-2.5 w-2.5" />
-                        Copy
-                      </>
-                    )}
-                  </button>
+                    1
+                  </span>
+                  Scan &amp; pay
+                </span>
+
+                <p className="mt-4 font-mono text-5xl font-bold leading-none text-white tabular-data sm:text-6xl">
+                  {formatPkr(effectiveFeePkr)}
+                </p>
+                <p className="mt-2 text-xs text-white/60">
+                  Amount due · please pay the exact amount
+                </p>
+
+                <div className="mt-7 w-full max-w-[520px]">
+                  {/* Large QR standee */}
+                  <div
+                    className="rounded-[34px] p-[2px] shadow-[0_32px_80px_-28px_rgba(0,0,0,0.75)]"
+                    style={{
+                      background: `linear-gradient(160deg, ${accentHex}, rgba(255,255,255,0.18) 50%, ${accentHex}80)`,
+                    }}
+                  >
+                    <div className="relative rounded-[32px] bg-white p-7 text-[#111111] sm:p-10">
+                      {[
+                        "left-3 top-3 rounded-tl-2xl border-l-[3px] border-t-[3px]",
+                        "right-3 top-3 rounded-tr-2xl border-r-[3px] border-t-[3px]",
+                        "bottom-3 left-3 rounded-bl-2xl border-b-[3px] border-l-[3px]",
+                        "bottom-3 right-3 rounded-br-2xl border-b-[3px] border-r-[3px]",
+                      ].map((corner) => (
+                        <span
+                          key={corner}
+                          aria-hidden="true"
+                          className={`pointer-events-none absolute h-8 w-8 ${corner}`}
+                          style={{ borderColor: accentHex }}
+                        />
+                      ))}
+                      <Image
+                        src={PAYMENT_TREASURY.qrImagePath}
+                        alt="ACM UET-NC NayaPay Payment QR Code"
+                        width={972}
+                        height={1140}
+                        sizes="(min-width: 640px) 520px, 92vw"
+                        priority
+                        className="h-auto w-full object-contain"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Account details */}
+                  <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-white/12 bg-black/25 p-4 text-left sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10">
+                        <QrCode
+                          className="h-5 w-5 text-[var(--payment-gold)]"
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-white">
+                          {PAYMENT_TREASURY.accountTitle}
+                        </p>
+                        <p className="text-xs text-white/55">
+                          {PAYMENT_TREASURY.providerName}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-3 sm:justify-end">
+                      <span className="font-mono text-sm font-bold text-white tabular-data">
+                        {PAYMENT_TREASURY.accountNumber}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={copyPaymentNumber}
+                        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#111111] transition-opacity hover:opacity-85"
+                      >
+                        {copiedNumber ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-[#0a7a5a]" aria-hidden="true" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                            Copy
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              {/* Payment Inputs + Proof Dropzone */}
-              <div className="space-y-4">
-                <div className="flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-black/25 px-3.5 py-2.5 text-xs">
-                  <span className="flex items-center gap-2 text-white/65">
-                    <QrCode
-                      className="h-4 w-4 text-[var(--jazzcash-gold)]"
-                      aria-hidden="true"
-                    />
-                    {JAZZCASH_TREASURY.accountTitle}
-                  </span>
+              {/* STEP 2 — Confirm payment */}
+              <div className={`relative space-y-5 border-t bg-black/20 px-4 py-7 sm:px-8 ${dividerClass}`}>
+                <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/65">
                   <span
-                    className="font-mono font-bold tabular-data shrink-0"
-                    style={{ color: accentHex }}
+                    className="inline-flex h-5 w-5 items-center justify-center rounded-full font-mono text-[11px] font-bold text-[#111111]"
+                    style={{ backgroundColor: accentHex }}
                   >
-                    {formatPkr(effectiveFeePkr)}
+                    2
                   </span>
-                </div>
+                  Confirm your payment
+                </span>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor={`${uid}-tid`}
-                      className={`block text-xs font-semibold mb-1.5 ${labelClass}`}
+                      className={`mb-1.5 block text-xs font-semibold ${labelClass}`}
                     >
-                      JazzCash TID *
+                      NayaPay TID *
                     </label>
                     <input
                       id={`${uid}-tid`}
                       type="text"
                       required
-                      value={jazzCashTid}
-                      onChange={(e) => setJazzCashTid(e.target.value)}
+                      value={paymentTid}
+                      onChange={(e) => setPaymentTid(e.target.value)}
                       placeholder="081249501823"
-                      className={`${inputBase} px-3.5 py-2.5 font-mono text-sm`}
+                      className={`${inputBase} px-3.5 py-3 font-mono text-sm`}
                     />
                   </div>
                   <div>
                     <label
                       htmlFor={`${uid}-sender`}
-                      className={`block text-xs font-semibold mb-1.5 ${labelClass}`}
+                      className={`mb-1.5 block text-xs font-semibold ${labelClass}`}
                     >
                       Sender Name / Number
                     </label>
                     <input
                       id={`${uid}-sender`}
                       type="text"
-                      value={jazzCashSender}
-                      onChange={(e) => setJazzCashSender(e.target.value)}
+                      value={paymentSender}
+                      onChange={(e) => setPaymentSender(e.target.value)}
                       placeholder="Bilal · 0301-XXXXXXX"
-                      className={`${inputBase} px-3.5 py-2.5 text-sm`}
+                      className={`${inputBase} px-3.5 py-3 text-sm`}
                     />
                   </div>
                 </div>
 
-                {/* Tactile Receipt Screenshot Dropzone */}
+                {/* Receipt screenshot dropzone */}
                 <div>
-                  <span className={`block text-xs font-semibold mb-1.5 ${labelClass}`}>
+                  <span className={`mb-1.5 block text-xs font-semibold ${labelClass}`}>
                     Payment Receipt Screenshot *
                   </span>
                   <input
@@ -917,13 +986,13 @@ export function EventRegistrationForm({
                   />
 
                   {proofPreviewUrl && proofFile ? (
-                    <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--free-border)] bg-[var(--free-bg)] p-3">
-                      <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--free-border)] bg-[var(--free-bg)] p-3.5">
+                      <div className="flex min-w-0 items-center gap-3">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={proofPreviewUrl}
-                          alt="Uploaded JazzCash payment screenshot preview"
-                          className="h-12 w-12 shrink-0 rounded-lg border border-white/15 object-cover"
+                          alt="Uploaded NayaPay payment screenshot preview"
+                          className="h-14 w-14 shrink-0 rounded-xl border border-white/15 object-cover"
                         />
                         <div className="min-w-0">
                           <p className="truncate text-xs font-bold text-white">
@@ -934,11 +1003,11 @@ export function EventRegistrationForm({
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex shrink-0 items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="rounded-full border border-white/25 px-3 py-1 text-xs font-semibold text-white hover:border-white cursor-pointer"
+                          className="cursor-pointer rounded-full border border-white/25 px-3 py-1 text-xs font-semibold text-white hover:border-white"
                         >
                           Swap
                         </button>
@@ -946,7 +1015,7 @@ export function EventRegistrationForm({
                           type="button"
                           onClick={() => handleFileSelect(null)}
                           aria-label="Remove payment screenshot"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-white/70 hover:text-[var(--error-ink)] cursor-pointer"
+                          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white/70 hover:text-[var(--error-ink)]"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -969,18 +1038,18 @@ export function EventRegistrationForm({
                       }}
                       role="button"
                       tabIndex={0}
-                      className={`flex cursor-pointer items-center gap-4 rounded-xl border border-dashed px-4 py-4 transition-colors ${
+                      className={`flex cursor-pointer items-center gap-4 rounded-2xl border-2 border-dashed px-5 py-5 transition-colors ${
                         isDragging
                           ? "border-[#FF2E88] bg-[#FF2E88]/10"
-                          : "border-white/25 bg-black/20 hover:border-white/50"
+                          : "border-white/25 bg-black/20 hover:border-white/50 hover:bg-black/30"
                       }`}
                     >
-                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10">
-                        <Upload className={`h-4 w-4 ${accentText}`} aria-hidden="true" />
+                      <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10">
+                        <Upload className={`h-5 w-5 ${accentText}`} aria-hidden="true" />
                       </span>
                       <div className="text-left">
-                        <p className="text-xs font-bold text-white">
-                          Drop JazzCash screenshot or click to upload
+                        <p className="text-sm font-bold text-white">
+                          Drop NayaPay screenshot or click to upload
                         </p>
                         <p className="mt-0.5 flex items-center gap-1 text-[11px] text-white/55">
                           <FileImage className="h-3 w-3" aria-hidden="true" />

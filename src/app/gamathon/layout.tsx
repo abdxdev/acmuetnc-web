@@ -3,6 +3,7 @@ import { Climate_Crisis, Montserrat, Pacifico } from "next/font/google";
 import { AcmLogo } from "@/components/acm-logo";
 import { OchiNavbar } from "@/components/ochi/navbar";
 import { CHAPTER_CONTACT_EMAIL } from "@/data/contact";
+import { SITE_DEVELOPER } from "@/data/credits";
 import { hierarchyData } from "@/data/hierarchy";
 
 const climateCrisis = Climate_Crisis({
@@ -105,6 +106,34 @@ export default function GamathonLayout({
               Contact
             </Link>
           </div>
+        </div>
+
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 pb-5 pt-3 border-t border-[#24196b]/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[11px] font-medium text-[#24196b]/70">
+          <p>
+            Designed &amp; built by{" "}
+            <a
+              href={SITE_DEVELOPER.portfolio.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#24196b] hover:text-[#FF2E88] transition-colors"
+            >
+              {SITE_DEVELOPER.name}
+            </a>
+          </p>
+          <ul className="flex flex-wrap gap-x-4 gap-y-1">
+            <li className="whitespace-nowrap">
+              <a href={SITE_DEVELOPER.portfolio.href} target="_blank" rel="noopener noreferrer" className="hover:text-[#FF2E88] transition-colors">{SITE_DEVELOPER.portfolio.label}</a>
+            </li>
+            <li className="whitespace-nowrap">
+              <a href={SITE_DEVELOPER.github.href} target="_blank" rel="noopener noreferrer" className="hover:text-[#FF2E88] transition-colors">{SITE_DEVELOPER.github.label}</a>
+            </li>
+            <li className="whitespace-nowrap">
+              <a href={SITE_DEVELOPER.linkedin.href} target="_blank" rel="noopener noreferrer" className="hover:text-[#FF2E88] transition-colors">{SITE_DEVELOPER.linkedin.label}</a>
+            </li>
+            <li className="whitespace-nowrap">
+              <a href={`mailto:${SITE_DEVELOPER.email}`} className="hover:text-[#FF2E88] transition-colors">{SITE_DEVELOPER.email}</a>
+            </li>
+          </ul>
         </div>
       </footer>
     </div>

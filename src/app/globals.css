@@ -8,8 +8,12 @@
   --ochi-muted: #a3a3a3;
   --ochi-subtle-ink: #787878;
   /* ACM UET-NC Logo Theme Palette */
-  --ochi-green: #13205c;
+  --ochi-green: var(--logo-ground);
   --ochi-lime: #ff6b1a;
+  /* Ground behind the logo: a deep shade of the mark's violet */
+  --logo-ground: #1b0e2a;
+  /* Lighter step for hover fills and glows, where the ground itself is too dark to read */
+  --logo-ground-lift: #3a1d5c;
 
   /* Shared semantic tokens mapped to Dark ACM Ochi */
   --bg: var(--ochi-bg);
@@ -30,8 +34,8 @@
   --error-ink: #fca5a5;
   --error-bg: rgba(239, 68, 68, 0.14);
   --error-border: rgba(239, 68, 68, 0.45);
-  --jazzcash-red: #c60c30;
-  --jazzcash-gold: #fdb913;
+  --payment-brand: #0a7a5a;
+  --payment-gold: #fdb913;
   color-scheme: dark;
 }
 
@@ -43,6 +47,7 @@
   --color-ochi-muted: var(--ochi-muted);
   --color-ochi-green: var(--ochi-green);
   --color-ochi-lime: var(--ochi-lime);
+  --color-logo-ground: var(--logo-ground);
   --color-bg: var(--bg);
   --color-bg-elevated: var(--bg-elevated);
   --color-bg-subtle: var(--bg-subtle);
@@ -318,8 +323,8 @@ body::-webkit-scrollbar {
   --error-ink: #fca5a5;
   --error-bg: rgba(239, 68, 68, 0.16);
   --error-border: rgba(239, 68, 68, 0.5);
-  --jazzcash-red: #c60c30;
-  --jazzcash-gold: #fdb913;
+  --payment-brand: #0a7a5a;
+  --payment-gold: #fdb913;
   font-family: var(--font-gamathon-sans), system-ui, sans-serif;
   background-color: #24196b;
   color: #ffffff;

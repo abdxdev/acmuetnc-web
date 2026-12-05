@@ -9,9 +9,20 @@ import { hierarchyData } from "@/data/hierarchy";
 import { LinkHover, TextMask } from "./animations";
 import { Eyes } from "./eyes";
 
-export function OchiContactSocials() {
+const CAMPUS_MAPS_URL =
+  "https://www.google.com/maps/search/?api=1&query=UET+Lahore+New+Campus+Kala+Shah+Kaku";
+
+export function OchiContactSocials({
+  phrases = ["Still", "curious?", "Say hi."],
+  primaryCta = { href: "/join", label: "Join ACM Society" },
+  secondaryCta = { href: "/logo", label: "Download Official Logo Kit" },
+}: {
+  phrases?: string[];
+  primaryCta?: { href: string; label: string };
+  secondaryCta?: { href: string; label: string };
+} = {}) {
   const container = useRef<HTMLElement>(null);
-  const phrase = ["INSTAGRAM", "GAMATHON", "HIERARCHY", "BRAND KIT"];
+  const phrase = phrases;
 
   const { scrollYProgress } = useScroll({
     target: container,
@@ -43,19 +54,23 @@ export function OchiContactSocials() {
         <div className="flex flex-col md:flex-row justify-between gap-8">
           <div className="md:w-1/2">
             <h3 className="ochi-paragraph font-medium text-[#111111] font-neue">
-              Our campus home &amp; email
+              Find us on campus or online
             </h3>
           </div>
 
           <div className="md:w-1/2 flex flex-col sm:flex-row justify-between gap-8 items-start">
             <div>
               <p className="ochi-paragraph font-medium font-neue text-[#111111] pb-3">
-                L:
+                Visit
               </p>
               <div className="flex flex-col gap-1.5 text-[#111111]">
-                <LinkHover href="/events" title="UET Lahore — New Campus" />
-                <LinkHover href="/events" title="Kala Shah Kaku (KSK)" />
-                <LinkHover href="/hierarchy" title="24-Member Cabinet 2026–27" />
+                <LinkHover
+                  href={CAMPUS_MAPS_URL}
+                  external
+                  title="UET Lahore — New Campus (KSK), Sheikhupura"
+                  className="whitespace-nowrap text-[13px] min-[380px]:text-sm sm:text-base"
+                />
+                <LinkHover href="/hierarchy" title="Meet the 24-member cabinet 2026–27" />
               </div>
             </div>
 
@@ -98,16 +113,16 @@ export function OchiContactSocials() {
 
       <div className="relative z-20 ochi-px flex flex-wrap gap-3 justify-center">
         <Link
-          href="/join"
+          href={primaryCta.href}
           className="rounded-full bg-[#111111] text-[#FF6B1A] px-5 py-2 text-xs font-bold uppercase tracking-wider hover:opacity-90"
         >
-          Join ACM Society
+          {primaryCta.label}
         </Link>
         <Link
-          href="/logo"
+          href={secondaryCta.href}
           className="rounded-full border border-[#111111] text-[#111111] px-5 py-2 text-xs font-bold uppercase tracking-wider hover:bg-[#111111] hover:text-[#FF6B1A] transition-colors"
         >
-          Download Official Logo Kit
+          {secondaryCta.label}
         </Link>
       </div>
     </section>

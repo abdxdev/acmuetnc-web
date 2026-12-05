@@ -17,7 +17,7 @@ import {
   getGamathonBySlug,
 } from "@/data/events";
 import { formatPkr } from "@/lib/utils";
-import { EventRegistrationForm } from "@/components/event-registration-form";
+import { GamathonRegistrationForm } from "@/components/gamathon/gamathon-registration-form";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { GamathonCountdown } from "@/components/gamathon/gamathon-countdown";
 
@@ -202,14 +202,47 @@ export default async function GamathonBracketPage({
           </div>
         </div>
 
-        {/* Remade Registration Studio Surface */}
+        {/* Registration surface: conversational header + form */}
         <div className="mt-6 rounded-[22px] border border-white/18 bg-[#120b38]/92 p-6 sm:p-8 lg:p-10 shadow-2xl">
-          <EventRegistrationForm
-            key={game.id}
-            event={game}
-            showPassPreview
-            variant="arena"
-          />
+          <div className="mb-10 flex flex-col justify-between gap-6 border-b border-white/20 pb-8 lg:flex-row lg:items-end">
+            <div>
+              <h2 className="gamathon-climate text-3xl uppercase leading-[1.05] sm:text-5xl">
+                <span className="flex flex-wrap items-center gap-3">
+                  <span className="inline-flex shrink-0 overflow-hidden rounded-[10px] border border-white/25">
+                    <Image
+                      src={game.image}
+                      alt=""
+                      width={160}
+                      height={100}
+                      className="h-[40px] w-[64px] object-cover sm:h-[58px] sm:w-[92px]"
+                    />
+                  </span>
+                  <span className="gamathon-sunset-text">let&apos;s lock</span>
+                </span>
+                <span className="gamathon-sunset-text block">your slot</span>
+              </h2>
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/80 sm:text-base">
+                Fill the form like a quick chat — we&apos;ll issue your{" "}
+                {game.shortName} pass the moment you submit.
+              </p>
+            </div>
+
+            <span
+            className={`inline-flex w-fit shrink-0 items-center gap-2 rounded-full border px-4 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider ${
+              isTbd
+                ? "border-white/15 bg-white/[0.04] text-white/45"
+                : "border-[#FF2E88]/45 bg-[#1b0e2a] text-[#FFC2A9]"
+            }`}
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${isTbd ? "bg-white/30" : "bg-[#34d399]"}`}
+              aria-hidden="true"
+            />
+            {isTbd ? "Registration Opens Soon" : "Registration Open"}
+          </span>
+          </div>
+
+          <GamathonRegistrationForm key={game.id} event={game} showPassPreview />
         </div>
       </div>
     </main>

@@ -19,7 +19,11 @@ export default function HierarchyPage() {
       <main className="flex-1 pt-[72px]">
         <HierarchySection />
         <OchiMarquee title="24 officers · 3 wings" />
-        <OchiReady />
+        <OchiReady
+          phrases={["Ready", "to lead", "with us?"]}
+          primaryCta={{ href: "/join", title: "join acm society", variant: "dark" }}
+          secondaryCta={{ href: "/contact", title: "talk to the cabinet", variant: "outline-dark" }}
+        />
       </main>
 
       <OchiFooter />

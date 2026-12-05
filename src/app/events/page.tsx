@@ -191,7 +191,11 @@ export default function EventsDirectoryPage() {
         </section>
 
         <OchiMarquee title="gamathon 4.0 · 22 dec" />
-        <OchiReady />
+        <OchiReady
+          phrases={["Ready", "to", "compete?"]}
+          primaryCta={{ href: "/gamathon", title: "enter gamathon arena", variant: "dark" }}
+          secondaryCta={{ href: "/contact", title: "ask the chapter", variant: "outline-dark" }}
+        />
       </main>
 
       <OchiFooter />

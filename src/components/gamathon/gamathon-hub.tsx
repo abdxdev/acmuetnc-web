@@ -80,7 +80,11 @@ function BracketsExplorer() {
           return (
             <article
               key={game.id}
-              className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/20 bg-[#18104a]/90 transition-all hover:border-[#FF2E88] hover:-translate-y-1"
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-[#18104a]/90 transition-all ${
+                game.feeIsTbd
+                  ? "border-white/10 opacity-60 grayscale-[0.35]"
+                  : "border-white/20 hover:border-[#FF2E88] hover:-translate-y-1"
+              }`}
             >
               <div className="relative h-48 w-full overflow-hidden bg-[#120b38]">
                 <Image
@@ -97,6 +101,11 @@ function BracketsExplorer() {
                 <span className="absolute top-3 right-3 rounded-full bg-[#18104a]/95 border border-white/25 px-3 py-1 font-mono text-xs font-bold text-white tabular-data">
                   {feeBadge}
                 </span>
+                {game.feeIsTbd && (
+                  <span className="absolute bottom-3 left-3 rounded-full border border-white/15 bg-[#18104a]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white/55">
+                    Details coming soon
+                  </span>
+                )}
               </div>
 
               <div className="flex flex-1 flex-col justify-between gap-5 p-6">
@@ -125,13 +134,22 @@ function BracketsExplorer() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-4">
-                  <Link
-                    href={href}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#FF2E88] px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#ff4997] transition-colors"
-                  >
-                    <span>Register</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
+                  {game.feeIsTbd ? (
+                    <span
+                      aria-disabled="true"
+                      className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-5 text-xs font-bold uppercase tracking-wider text-white/45 cursor-not-allowed"
+                    >
+                      <span>Opens Soon</span>
+                    </span>
+                  ) : (
+                    <Link
+                      href={href}
+                      className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#FF2E88] px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#ff4997] transition-colors"
+                    >
+                      <span>Register</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  )}
                   <CopyLinkButton
                     path={href}
                     label="Copy Link"

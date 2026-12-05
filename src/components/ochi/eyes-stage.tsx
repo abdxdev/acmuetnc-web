@@ -254,7 +254,7 @@ export function OchiEyesStage() {
         {!isPlaying && (
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[#13205C]/65 mix-blend-multiply pointer-events-none"
+            className="absolute inset-0 bg-logo-ground/65 mix-blend-multiply pointer-events-none"
           />
         )}
 

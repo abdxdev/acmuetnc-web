@@ -138,7 +138,7 @@ export function OchiCabinetAndCards() {
       <div className="ochi-px pt-14 md:pt-20">
         <div className="w-full flex flex-col lg:flex-row gap-4">
           {/* Card 1: 50% Width Signature Deep ACM Cobalt Card with SVG Logo */}
-          <div className="lg:w-1/2 h-[340px] sm:h-[400px] lg:h-[460px] rounded-[12px] bg-[#13205C] border border-white/15 relative flex items-center justify-center p-8">
+          <div className="lg:w-1/2 h-[340px] sm:h-[400px] lg:h-[460px] rounded-[12px] bg-logo-ground border border-white/15 relative flex items-center justify-center p-8">
             <AcmLogo
               variant="color-light-text"
               className="w-[180px] sm:w-[220px] h-auto"

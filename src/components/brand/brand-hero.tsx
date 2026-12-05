@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import { useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowUpRight, Download } from "lucide-react";
 import { AcmLogo } from "@/components/acm-logo";
+import { A_WIDTH, ARTWORK, LogoArtwork } from "./logo-artwork";
 import { BRAND_ARCHIVE_DOWNLOAD } from "@/data/brand";
 import { LinkHover, TextMask } from "@/components/ochi/animations";
 import { Eyes } from "@/components/ochi/eyes";
@@ -41,16 +41,11 @@ export function BrandHero() {
                     duration: 1,
                     delay: 0.3,
                   }}
-                  className="inline-flex overflow-hidden shrink-0 rounded-[8px] sm:rounded-[10px] mt-1 sm:mt-2 border border-white/15 bg-black"
+                  className="inline-flex overflow-hidden shrink-0 rounded-[8px] sm:rounded-[10px] mt-1 sm:mt-2 bg-logo-ground"
                 >
-                  <Image
-                    src="/brand/social-media.png"
-                    alt="ACM Student Chapter — UET-NC official halftone emblem plate"
-                    width={180}
-                    height={112}
-                    priority
-                    className="w-[74px] h-[44px] sm:w-[106px] sm:h-[64px] md:w-[132px] md:h-[78px] lg:w-[154px] lg:h-[94px] object-cover"
-                  />
+                  <span className="flex shrink-0 items-center justify-center w-[74px] h-[44px] sm:w-[106px] sm:h-[64px] md:w-[132px] md:h-[78px] lg:w-[154px] lg:h-[94px]">
+                    <AcmLogo className="h-[78%] w-auto" />
+                  </span>
                 </motion.span>
                 <span>visual</span>
               </span>
@@ -217,9 +212,8 @@ export function BrandManifesto() {
           </h3>
           <p className="ochi-paragraph font-neue text-[#111111]/85 leading-relaxed max-w-md">
             Always preserve an exclusion margin equal to at least the width of
-            the capital letter <strong className="font-semibold">A</strong>{" "}
-            (<span className="font-mono text-sm">1×</span>) around all four
-            edges of the lockup. Never crowd typography, sponsor marks, or page
+            the capital letter <strong className="font-semibold">A</strong> around
+            all four edges of the artwork. Never crowd typography, sponsor marks, or page
             edges into this protected zone.
           </p>
 
@@ -229,7 +223,7 @@ export function BrandManifesto() {
                 Clearspace
               </dt>
               <dd className="mt-1 font-mono text-lg font-bold text-[#111111] tabular-data">
-                1× &lsquo;A&rsquo;
+                1A
               </dd>
             </div>
             <div>
@@ -250,6 +244,11 @@ export function BrandManifesto() {
             </div>
           </dl>
 
+          <p className="ochi-small font-neue text-[#111111]/80 max-w-md">
+            Measure from the outer edges of the vector artwork. The padding and
+            background of an exported image never count.
+          </p>
+
           <div
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
@@ -259,57 +258,33 @@ export function BrandManifesto() {
           </div>
         </div>
 
-        {/* Precision Geometric Clearspace Blueprint Plate */}
+        {/* Clearspace plate: drawn to scale from the vector artwork */}
         <div
-          className={`w-full lg:w-[54%] rounded-[15px] bg-[#111111] overflow-hidden relative p-6 sm:p-10 transition-transform duration-1000 ease-[cubic-bezier(0.215,0.61,0.355,1)] ${
+          className={`w-full lg:w-[54%] rounded-[15px] bg-logo-ground text-[#F1F1F1] p-5 sm:p-8 transition-transform duration-1000 ease-[cubic-bezier(0.215,0.61,0.355,1)] ${
             hovered ? "scale-[0.97]" : "scale-100"
           }`}
         >
-          {/* Architectural measurement guides */}
-          <div className="relative flex items-center justify-center aspect-[16/10] w-full">
-            {/* Outer Exclusion Zone Box */}
-            <div className="relative flex items-center justify-center w-[88%] h-[82%] border border-dashed border-[#FF6B1A]/60">
-              {/* Corner X Markers */}
-              <span className="absolute -top-6 left-1/2 -translate-x-1/2 font-mono text-[11px] font-semibold text-[#FF6B1A] tabular-data">
-                x = width of &lsquo;A&rsquo;
-              </span>
-              <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 font-mono text-[11px] font-semibold text-[#FF6B1A] tabular-data">
-                1x clearspace
-              </span>
-              <span className="absolute -left-5 top-1/2 -translate-y-1/2 font-mono text-[11px] font-semibold text-[#FF6B1A] tabular-data">
-                1x
-              </span>
-              <span className="absolute -right-5 top-1/2 -translate-y-1/2 font-mono text-[11px] font-semibold text-[#FF6B1A] tabular-data">
-                1x
-              </span>
+          <LogoArtwork
+            showGuides
+            className="block w-full h-auto"
+            ariaLabel="Clearspace of one letter A width on every side of the logo"
+          />
 
-              {/* Corner L-Ticks */}
-              <span aria-hidden="true" className="absolute -top-px -left-px w-3 h-3 border-t-2 border-l-2 border-[#FF6B1A]" />
-              <span aria-hidden="true" className="absolute -top-px -right-px w-3 h-3 border-t-2 border-r-2 border-[#FF6B1A]" />
-              <span aria-hidden="true" className="absolute -bottom-px -left-px w-3 h-3 border-b-2 border-l-2 border-[#FF6B1A]" />
-              <span aria-hidden="true" className="absolute -bottom-px -right-px w-3 h-3 border-b-2 border-r-2 border-[#FF6B1A]" />
-
-              {/* Inner Optical Bounding Box */}
-              <div className="relative flex items-center justify-center w-[74%] h-[68%] border border-white/20 px-6 py-5">
-                {/* Optical horizontal centerline */}
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-x-0 top-1/2 border-t border-dotted border-white/15 pointer-events-none"
-                />
-                <AcmLogo
-                  variant="color-light-text"
-                  className={`relative z-10 max-h-full max-w-[240px] w-full h-auto transition-transform duration-1000 ease-[cubic-bezier(0.215,0.61,0.355,1)] ${
-                    hovered ? "scale-[1.04]" : "scale-100"
-                  }`}
-                  ariaLabel="ACM Student Chapter UET-NC clearspace construction diagram"
-                />
-              </div>
+          <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-t border-white/20 pt-5">
+            <div className="flex flex-col gap-2">
+              <LogoArtwork
+                frame="tight"
+                style={{ width: 96 }}
+                className="h-auto"
+                ariaLabel="Logo at its minimum digital width"
+              />
+              <span className="border-x border-t border-[#FF6B1A] h-1.5 w-24" aria-hidden="true" />
+              <span className="text-xs font-neue text-white/70">96px minimum, actual size</span>
             </div>
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-4 font-mono text-[11px] text-[#A3A3A3] tabular-data">
-            <span>LOCKUP RATIO · 720 : 580</span>
-            <span>OPTICAL PRISM · 5-STOP LINEAR</span>
+            <p className="text-xs font-neue text-white/70 tabular-data text-right">
+              Artwork {ARTWORK.width} × {ARTWORK.height} units
+              <br />A = {A_WIDTH} units
+            </p>
           </div>
         </div>
       </div>

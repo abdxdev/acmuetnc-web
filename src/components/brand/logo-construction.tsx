@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import { GRADIENT, MARK_PATH, WORDMARK_PATHS } from "./acm-logo-data";
+import { MARK_PATH, WORDMARK_PATHS } from "./acm-logo-data";
 
 /* ---------- Geometry, all in the logo's own coordinates ---------- */
 const X = 39.32; // module: the height of one break in the mark
@@ -71,6 +71,7 @@ export default function LogoConstruction({ theme = "light", animate = true, clas
     >
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
 
+      <div className="acmc-body">
       <svg
         ref={stage}
         className="acmc-stage"
@@ -79,9 +80,13 @@ export default function LogoConstruction({ theme = "light", animate = true, clas
         aria-label="ACM Student Chapter UET-NC logo shown with its construction guides"
       >
         <defs>
-          <clipPath id={`${id}mark`}>
-            <path d={MARK_PATH} />
-          </clipPath>
+          <linearGradient id={`${id}mark`} gradientUnits="userSpaceOnUse" x1="590" y1="305" x2="450" y2="785">
+            <stop offset="0%" stopColor="#F95700" />
+            <stop offset="32%" stopColor="#C45758" />
+            <stop offset="56%" stopColor="#9A46FF" />
+            <stop offset="80%" stopColor="#4B50C2" />
+            <stop offset="100%" stopColor="#1850CD" />
+          </linearGradient>
           <radialGradient id={`${id}glow`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform={`translate(540 ${CY}) scale(450 350)`}>
             <stop offset="0.5" stopColor="#fff" />
             <stop offset="1" stopColor="#000" />
@@ -126,7 +131,7 @@ export default function LogoConstruction({ theme = "light", animate = true, clas
         {/* The mark */}
         <g className="mark">
           <g className="a-fade" style={at(1.55)}>
-            <image href={GRADIENT} x="190" y="263" width="471.241" height="553.245" preserveAspectRatio="none" clipPath={`url(#${id}mark)`} />
+            <path d={MARK_PATH} fill={`url(#${id}mark)`} />
           </g>
         </g>
 
@@ -192,28 +197,30 @@ export default function LogoConstruction({ theme = "light", animate = true, clas
             onPointerLeave={() => setHovered(null)}
           >
             <span className="head">
-              <span>{rule.name}</span>
+              <span className="name">{rule.name}</span>
               <span className="value">{rule.value}</span>
             </span>
             <span className="text">{rule.text}</span>
           </button>
         ))}
       </figcaption>
+      </div>
     </figure>
   );
 }
 
 const CSS = `
 .acmc {
-  --bg: #fff; --ink: #000; --muted: #50566b; --guide: #004fd9; --hi: #e35300;
-  --line: rgba(0, 0, 0, .14); --grid-a: .11;
+  --bg: #f1f1f1; --ink: #111111; --muted: #4b4b4b; --guide: #111111; --hi: #d94e00;
+  --line: rgba(17, 17, 17, .22); --grid-a: .11;
   container-type: inline-size; margin: 0; width: 100%; background: var(--bg); color: var(--ink);
 }
 .acmc[data-theme="dark"] {
-  --bg: #07102b; --ink: #fff; --muted: #b4bddb; --guide: #8db0ff; --hi: #ff8a47;
-  --line: rgba(255, 255, 255, .18); --grid-a: .14;
+  --bg: #111111; --ink: #f1f1f1; --muted: #a3a3a3; --guide: #f1f1f1; --hi: #ff6b1a;
+  --line: rgba(241, 241, 241, .22); --grid-a: .12;
 }
-.acmc-stage { --hair: 1.1px; --label: 21px; display: block; width: 100%; height: auto; }
+.acmc-body { display: grid; grid-template-columns: minmax(260px, 34%) minmax(0, 1fr); align-items: stretch; }
+.acmc-stage { --hair: 1.1px; --label: 22px; display: block; width: 100%; height: auto; max-height: 84vh; align-self: center; order: 2; }
 
 .acmc .layer { fill: none; stroke: var(--guide); stroke-width: var(--hair); transition: opacity .35s, stroke .35s; }
 .acmc .l-grid { opacity: var(--grid-a); }
@@ -251,22 +258,25 @@ const CSS = `
 .acmc[data-active="stroke"] .d-stroke,
 .acmc[data-active="corners"] .d-corners { opacity: 1; }
 
-.acmc-rules { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 24px; padding: 0 24px 24px; }
+.acmc-rules { display: flex; flex-direction: column; justify-content: center; padding: 24px 0; }
 .acmc-rules button {
-  display: flex; flex-direction: column; gap: 6px; padding: 14px 0 12px; text-align: left; cursor: pointer;
-  font: inherit; color: inherit; background: none; border: 0; border-top: 2px solid var(--line); border-radius: 0;
+  display: flex; flex-direction: column; gap: 8px; padding: 22px 0; text-align: left; cursor: pointer;
+  font: inherit; color: inherit; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0;
   transition: border-color .25s;
 }
+.acmc-rules button:last-child { border-bottom: 1px solid var(--line); }
 .acmc-rules button[data-on="true"] { border-top-color: var(--hi); }
-.acmc-rules button:focus-visible { outline: 2px solid var(--guide); outline-offset: 4px; }
-.acmc-rules .head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 15px; font-weight: 600; line-height: 1.3; }
-.acmc-rules .value { font-variant-numeric: tabular-nums; color: var(--guide); }
-.acmc-rules button[data-on="true"] .value { color: var(--hi); }
-.acmc-rules .text { font-size: 13px; line-height: 1.5; color: var(--muted); }
+.acmc-rules button:focus-visible { outline: 2px solid var(--hi); outline-offset: 4px; }
+.acmc-rules .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.acmc-rules .name { font-family: var(--font-founders), "Arial Narrow", sans-serif; text-transform: uppercase; font-weight: 600; font-size: 40px; line-height: .9; }
+.acmc-rules .value { font-size: 18px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.acmc-rules button[data-on="true"] .name, .acmc-rules button[data-on="true"] .value { color: var(--hi); }
+.acmc-rules .text { font-size: 15px; line-height: 1.45; color: var(--muted); max-width: 36ch; }
 
-@container (max-width: 680px) {
-  .acmc-stage { --hair: 1.6px; --label: 29px; }
-  .acmc-rules { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; padding: 0 16px 16px; }
+@container (max-width: 860px) {
+  .acmc-body { grid-template-columns: minmax(0, 1fr); }
+  .acmc-stage { --hair: 1.6px; --label: 29px; order: 0; }
+  .acmc-rules .name { font-size: 30px; }
 }
 @container (max-width: 440px) {
   .acmc-stage { --hair: 2px; --label: 36px; }

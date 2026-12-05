@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { OchiNavbar } from "@/components/ochi/navbar";
-import { OchiMarquee } from "@/components/ochi/marquee";
 import { OchiJoinForm } from "@/components/ochi/join-form";
+import { OchiContactFaq } from "@/components/ochi/contact-faq";
+import { OchiContactSocials } from "@/components/ochi/contact-socials";
 import { OchiFooter } from "@/components/ochi/footer";
+import { CopyLinkButton } from "@/components/copy-link-button";
 
 export const metadata: Metadata = {
   title: "Join ACM Society | ACM Student Chapter — UET-NC",
@@ -15,23 +20,56 @@ export default function JoinSocietyPage() {
     <div className="min-h-screen flex flex-col bg-[#111111] text-[#F1F1F1]">
       <OchiNavbar />
 
-      <main className="flex-1 pt-24">
-        <div className="ochi-px pt-8 pb-10">
-          <h1 className="ochi-heading text-[#F1F1F1]">
-            join acm society <br /> uet new campus
-          </h1>
-          <p className="mt-5 max-w-2xl ochi-paragraph text-[#A3A3A3] leading-relaxed">
-            Become part of the 2026–27 organizing community. Help run
-            hackathons, robotics workshops, Gamathon 4.0 arenas, and creative
-            media across KSK.
-          </p>
-        </div>
+      <main className="flex-1">
+        {/* Ochi Join Hero (matches Contact page structure) */}
+        <section className="w-full pt-28 md:pt-36 pb-6 ochi-px">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[rgba(241,241,241,0.22)] pb-10">
+            <div>
+              <h1 className="ochi-heading text-[#F1F1F1]">
+                <span className="flex items-center gap-3 flex-wrap">
+                  <span className="inline-flex overflow-hidden rounded-[10px] shrink-0">
+                    <Image
+                      src="/gallery/Activities_02.webp"
+                      alt="ACM UET New Campus members collaborating during a chapter activity"
+                      width={160}
+                      height={100}
+                      priority
+                      className="w-[74px] h-[46px] sm:w-[106px] sm:h-[66px] md:w-[132px] md:h-[82px] object-cover"
+                    />
+                  </span>
+                  <span>join the</span>
+                </span>
+                <span className="block">acm society</span>
+              </h1>
+              <p className="mt-5 ochi-paragraph text-[#A3A3A3] max-w-2xl">
+                Apply for Term 2026–27 and help run hackathons, robotics
+                workshops, Gamathon 4.0 arenas, and creative media at UET New
+                Campus (KSK).
+              </p>
+            </div>
 
-        <OchiMarquee title="term 2026–27 recruitment" />
-
-        <section className="ochi-px py-14 md:py-20">
-          <OchiJoinForm />
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <CopyLinkButton path="/join" label="Copy Join Link" />
+              <Link
+                href="/contact"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[rgba(241,241,241,0.3)] bg-[#181818] px-4 text-xs font-bold text-[#F1F1F1] hover:border-[#FF6B1A]"
+              >
+                <span>Contact Chapter</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
         </section>
+
+        {/* Join form (mirrors contact page form section) */}
+        <OchiJoinForm />
+
+        <OchiContactFaq />
+        <OchiContactSocials
+          phrases={["Take", "your seat", "with us."]}
+          primaryCta={{ href: "/events", label: "Explore Events" }}
+          secondaryCta={{ href: "/contact", label: "Contact the Chapter" }}
+        />
       </main>
 
       <OchiFooter />

@@ -1,9 +1,10 @@
 export type RegistrationMode = "solo" | "duo" | "squad";
 export type EventCategory = "gamathon" | "hackathon" | "octoberfest" | "workshops";
 
-export interface JazzCashTreasuryConfig {
-  /** Replace this file with your official JazzCash merchant/personal QR PNG */
+export interface PaymentTreasuryConfig {
+  /** Official payment QR PNG */
   qrImagePath: string;
+  providerName: string;
   accountTitle: string;
   accountNumber: string;
   treasurerNote: string;
@@ -56,14 +57,18 @@ export const GAMATHON_EVENT_INFO = {
   shortVenue: "Dept. of CS · UET-NC",
 } as const;
 
-export const JAZZCASH_TREASURY: JazzCashTreasuryConfig = {
-  qrImagePath: "/payments/jazzcash-qr.png",
-  accountTitle: "ACM UET-NC Treasury (Update Before Launch)",
-  accountNumber: "0300-0000000",
+export const PAYMENT_TREASURY: PaymentTreasuryConfig = {
+  qrImagePath: "/payments/payment-qr.png",
+  providerName: "NayaPay",
+  accountTitle: "MUHAMMAD ABDULLAH FEROZ",
+  accountNumber: "+92 321 870 8019",
   treasurerNote:
-    "Scan the JazzCash QR or transfer to the JazzCash mobile number above, then upload a clear screenshot showing the Transaction ID (TID) and amount.",
-  isPlaceholder: true,
+    "Scan the NayaPay QR or transfer to the number above, then upload a clear screenshot showing the Transaction ID (TID) and amount.",
+  isPlaceholder: false,
 };
+
+/** @deprecated Use PAYMENT_TREASURY. Kept for backwards-compat imports. */
+export const JAZZCASH_TREASURY = PAYMENT_TREASURY;
 
 export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
   {
@@ -80,7 +85,7 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
     minTeamSize: 4,
     maxTeamSize: 4,
     feePkr: 0,
-    feeNote: "Free — Open Inter-University Entry (No JazzCash payment required)",
+    feeNote: "Free — Open Inter-University Entry (No payment required)",
     feeIsConfigurablePlaceholder: false,
     interUniversity: true,
     eligibilityLabel: "Open Inter-University",
@@ -116,7 +121,7 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
     minTeamSize: 1,
     maxTeamSize: 1,
     feePkr: 400,
-    feeNote: "PKR 400 / player · JazzCash QR + screenshot proof",
+    feeNote: "PKR 400 / player · NayaPay QR + screenshot proof",
     feeIsConfigurablePlaceholder: false,
     interUniversity: true,
     eligibilityLabel: "UET-NC & Visiting Students",
@@ -132,7 +137,7 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
     rules: [
       "Standard tournament ruleset: 60-second rounds, 3 rounds per game.",
       "Pause during active round forfeits the round.",
-      "Bring JazzCash confirmation pass + student ID for desk check-in.",
+      "Bring NayaPay confirmation pass + student ID for desk check-in.",
     ],
     requiresGameTag: true,
     gameTagLabel: "Main Fighter / Gamer Tag",
@@ -152,7 +157,7 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
     minTeamSize: 1,
     maxTeamSize: 1,
     feePkr: 400,
-    feeNote: "PKR 400 / player · JazzCash QR + screenshot proof",
+    feeNote: "PKR 400 / player · NayaPay QR + screenshot proof",
     feeIsConfigurablePlaceholder: false,
     interUniversity: true,
     eligibilityLabel: "UET-NC & Visiting Students",
@@ -188,7 +193,7 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
     minTeamSize: 1,
     maxTeamSize: 1,
     feePkr: 350,
-    feeNote: "PKR 350 / player · JazzCash QR + screenshot proof",
+    feeNote: "PKR 350 / player · NayaPay QR + screenshot proof",
     feeIsConfigurablePlaceholder: false,
     interUniversity: true,
     eligibilityLabel: "UET-NC & Visiting Students",
@@ -224,14 +229,14 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
     minTeamSize: 1,
     maxTeamSize: 1,
     feePkr: 250,
-    feeNote: "PKR 250 / player · JazzCash QR + screenshot proof",
+    feeNote: "PKR 250 / player · NayaPay QR + screenshot proof",
     feeIsConfigurablePlaceholder: false,
     interUniversity: true,
     eligibilityLabel: "UET-NC & Visiting Students",
     prizePoolOrPerks: "PKR 2,000 + Merit Certificates",
     spotsLabel: "48 Players",
     accentHex: "#0EA5E9",
-    image: "/gamathon/covers/table-tennis.jpg",
+    image: "https://playheemskerk.com/wp-content/uploads/2021/02/outdoor-tafeltennistafel-2300-met-batjes-1024x683.jpg",
     highlights: [
       "Regulation tables, ITTF-standard 3-star balls, and referee-officiated matches",
       "Best-of-3 sets in knockouts, Best-of-5 in semifinals and finals",
@@ -240,7 +245,7 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
     rules: [
       "Standard 11-point sets with 2-point deuce margin; alternate serves every 2 points.",
       "Players must report within 10 minutes of match call or forfeit.",
-      "Upload JazzCash payment screenshot to confirm bracket slot.",
+      "Upload NayaPay payment screenshot to confirm bracket slot.",
     ],
   },
   {
@@ -257,14 +262,14 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
     minTeamSize: 1,
     maxTeamSize: 1,
     feePkr: 250,
-    feeNote: "PKR 250 / player · JazzCash QR + screenshot proof",
+    feeNote: "PKR 250 / player · NayaPay QR + screenshot proof",
     feeIsConfigurablePlaceholder: false,
     interUniversity: true,
     eligibilityLabel: "All Universities & Campus",
     prizePoolOrPerks: "PKR 1,500 + Champion Trophy & Merit Certificates",
     spotsLabel: "48 Boards",
     accentHex: "#D97706",
-    image: "/gamathon/covers/chess.jpg",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSLyXeu0bnj0jvpeuoR9DNA3uLCWjyXo0idod4WOdSkhUb6OquTqCG1iU&s=10",
     highlights: [
       "FIDE-style touch-move and digital tournament clocks on every board",
       "Buchholz tie-breaks determine podium standings cleanly",
@@ -273,7 +278,7 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
     rules: [
       "10 minutes per player, no increment; two illegal moves forfeit the game.",
       "Zero electronics or smartwatches permitted at the board.",
-      "Upload JazzCash payment screenshot to confirm board pairing.",
+      "Upload NayaPay payment screenshot to confirm board pairing.",
     ],
     requiresGameTag: true,
     gameTagLabel: "Chess.com / Lichess Handle (Optional Rating)",
@@ -293,14 +298,14 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
     minTeamSize: 1,
     maxTeamSize: 1,
     feePkr: 250,
-    feeNote: "PKR 250 / player · JazzCash QR + screenshot proof",
+    feeNote: "PKR 250 / player · NayaPay QR + screenshot proof",
     feeIsConfigurablePlaceholder: false,
     interUniversity: true,
     eligibilityLabel: "UET-NC & Visiting Students",
     prizePoolOrPerks: "PKR 1,500 + Merit Certificates",
     spotsLabel: "64 Players",
     accentHex: "#10B981",
-    image: "/gamathon/covers/ludo-solo.jpg",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Ludo-3.jpg/1280px-Ludo-3.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
     highlights: [
       "Fast-paced 4-player tables with table winners advancing to finals",
       "Official physical boards & dice supervised by table marshals",
@@ -309,7 +314,7 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
     rules: [
       "Standard Ludo ruleset as briefed by the table marshal before the first roll.",
       "Three consecutive sixes forfeit the turn; safe stars apply.",
-      "Upload JazzCash payment screenshot to confirm table assignment.",
+      "Upload NayaPay payment screenshot to confirm table assignment.",
     ],
   },
   {
@@ -326,23 +331,23 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
     minTeamSize: 2,
     maxTeamSize: 2,
     feePkr: 400,
-    feeNote: "PKR 400 / duo · JazzCash QR + screenshot proof",
+    feeNote: "PKR 400 / duo · NayaPay QR + screenshot proof",
     feeIsConfigurablePlaceholder: false,
     interUniversity: true,
     eligibilityLabel: "UET-NC & Visiting Students",
     prizePoolOrPerks: "PKR 2,500 + Merit Certificates",
     spotsLabel: "32 Duos",
     accentHex: "#F59E0B",
-    image: "/gamathon/covers/ludo-duo.jpg",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Ludo-3.jpg/1280px-Ludo-3.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
     highlights: [
       "Partner up for coordinated captures, blocks, and home-run finishes",
       "Official boards & dice supervised by table marshals",
-      "Single JazzCash payment covers both duo partners",
+      "Single NayaPay payment covers both duo partners",
     ],
     rules: [
       "2 registered players per duo; both must present student IDs at check-in.",
       "Standard Ludo Duo ruleset announced prior to round start.",
-      "Upload JazzCash payment screenshot to confirm duo entry.",
+      "Upload NayaPay payment screenshot to confirm duo entry.",
     ],
   },
   {
@@ -359,7 +364,7 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
     minTeamSize: 1,
     maxTeamSize: 5,
     feePkr: 1000,
-    feeNote: "PKR 1,000 / team · JazzCash QR + screenshot proof",
+    feeNote: "PKR 1,000 / team · NayaPay QR + screenshot proof",
     feeIsConfigurablePlaceholder: false,
     interUniversity: true,
     eligibilityLabel: "UET-NC & Visiting Students",
@@ -375,7 +380,7 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
     rules: [
       "Maximum 5 members per team; teams must stay together at checkpoints.",
       "No tampering with clues or interfering with rival teams.",
-      "Single JazzCash payment per team with TID screenshot proof.",
+      "Single NayaPay payment per team with TID screenshot proof.",
     ],
   },
   {
@@ -433,7 +438,7 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
     prizePoolOrPerks: "TBD",
     spotsLabel: "Registration Open (TBD)",
     accentHex: "#F43F5E",
-    image: "/gamathon/covers/dart.jpg",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Darts_in_a_dartboard.jpg/1280px-Darts_in_a_dartboard.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
     highlights: [
       "Precision dartboard challenge at the Gamathon indoor arena",
       "Entry fee and prize pool to be announced soon",
@@ -461,14 +466,14 @@ export const UPCOMING_CHAPTER_EVENTS: ChapterEvent[] = [
     minTeamSize: 2,
     maxTeamSize: 4,
     feePkr: 1500,
-    feeNote: "PKR 1,500 / team (provisional fee) · JazzCash QR + screenshot proof",
+    feeNote: "PKR 1,500 / team (provisional fee) · NayaPay QR + screenshot proof",
     feeIsConfigurablePlaceholder: true,
     interUniversity: true,
     eligibilityLabel: "Open Inter-University",
     prizePoolOrPerks: "Cash Prizes, Cloud Credits, Industry Mentorship & Swag",
     spotsLabel: "35 Teams Max",
     accentHex: "#1452D6",
-    image: "/gallery/Codek_11.webp",
+    image: "/gallery/Codek_07.webp",
     highlights: [
       "Problem statements released at kickoff with industry engineers on mentor rotation",
       "Dedicated overnight workspace, high-speed lab uplink, and midnight fuel",
@@ -477,7 +482,7 @@ export const UPCOMING_CHAPTER_EVENTS: ChapterEvent[] = [
     rules: [
       "All production code must be committed inside the 24-hour window on GitHub.",
       "Open-source libraries and model APIs permitted with clear attribution.",
-      "Single JazzCash payment per team secures all 2–4 member passes.",
+      "Single NayaPay payment per team secures all 2–4 member passes.",
     ],
     tracks: [
       { id: "ai-agents", label: "Applied AI & Agentic Systems", feePkr: 1500 },
@@ -509,7 +514,7 @@ export const UPCOMING_CHAPTER_EVENTS: ChapterEvent[] = [
     prizePoolOrPerks: "Merged PR Badges, Limited Sticker Packs & Contributor Certificates",
     spotsLabel: "180 Seats",
     accentHex: "#F95700",
-    image: "/gallery/Hacktoberfest_05.webp",
+    image: "/gallery/Hacktoberfest_03.webp",
     highlights: [
       "Hands-on Git branching, pull-request etiquette, and issue triage clinics",
       "Curated beginner-to-advanced open-source repos led by ACM Tech Wing heads",
@@ -549,7 +554,7 @@ export const UPCOMING_CHAPTER_EVENTS: ChapterEvent[] = [
     prizePoolOrPerks: "Starter Hardware/Code Kits, GitHub Portfolio Project & Certificate",
     spotsLabel: "60 Seats / Track",
     accentHex: "#8B3DFF",
-    image: "/gallery/Inauguration_03.webp",
+    image: "/gallery/Inauguration_02.webp",
     highlights: [
       "Taught directly by ACM UET-NC Tech Wing Heads (AI, Cybersecurity, Robotics, Dev, CP/DSA)",
       "Zero slide-deck fatigue — build and deploy a working artifact in every session",
@@ -557,7 +562,7 @@ export const UPCOMING_CHAPTER_EVENTS: ChapterEvent[] = [
     ],
     rules: [
       "Bring a laptop; Robotics track hardware boards are supplied in-lab.",
-      "Select UET-NC Member pass (PKR 0) or External Guest pass (PKR 300 via JazzCash).",
+      "Select UET-NC Member pass (PKR 0) or External Guest pass (PKR 300 via NayaPay).",
       "Attendance check-in required for verified completion certificates.",
     ],
     tracks: [

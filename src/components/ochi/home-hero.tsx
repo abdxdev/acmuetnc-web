@@ -30,7 +30,7 @@ export function OchiHomeHero() {
                   className="inline-flex overflow-hidden shrink-0 rounded-[8px] sm:rounded-[10px] mt-1 sm:mt-2"
                 >
                   <Image
-                    src="/gallery/Gamathon_33.webp"
+                    src="/gallery/Gamathon_20.webp"
                     alt="ACM UET-NC Gamathon official winners stage"
                     width={180}
                     height={112}

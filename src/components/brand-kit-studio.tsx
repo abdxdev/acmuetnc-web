@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { Check, Code2, Copy, Download, Grid3X3, X } from "lucide-react";
 import { AcmLogo } from "./acm-logo";
+import { LogoArtwork } from "./brand/logo-artwork";
 import { CopyLinkButton } from "./copy-link-button";
 import {
   OchiButton,
@@ -26,7 +27,7 @@ import {
 
 type SurfacePresetId =
   | "acm-dark"
-  | "acm-cobalt"
+  | "acm-plum"
   | "acm-orange"
   | "black"
   | "alabaster"
@@ -39,11 +40,17 @@ interface SurfacePreset {
   isDarkSurface: boolean;
   backgroundStyle: string;
   textColorClass: string;
-  guideBorderClass: string;
-  hasPrismRibbon?: boolean;
 }
 
 const SURFACE_PRESETS: SurfacePreset[] = [
+  {
+    id: "acm-plum",
+    label: "Prism Plum",
+    hexLabel: "#1B0E2A",
+    isDarkSurface: true,
+    backgroundStyle: "var(--logo-ground)",
+    textColorClass: "text-white",
+  },
   {
     id: "acm-dark",
     label: "Obsidian Canvas",
@@ -51,17 +58,6 @@ const SURFACE_PRESETS: SurfacePreset[] = [
     isDarkSurface: true,
     backgroundStyle: "#111111",
     textColorClass: "text-[#F1F1F1]",
-    guideBorderClass: "border-[#FF6B1A]/65",
-  },
-  {
-    id: "acm-cobalt",
-    label: "Deep Prism Cobalt",
-    hexLabel: "#13205C",
-    isDarkSurface: true,
-    backgroundStyle: "#13205C",
-    textColorClass: "text-white",
-    guideBorderClass: "border-[#FF6B1A]/80",
-    hasPrismRibbon: true,
   },
   {
     id: "acm-orange",
@@ -70,7 +66,6 @@ const SURFACE_PRESETS: SurfacePreset[] = [
     isDarkSurface: false,
     backgroundStyle: "#FF6B1A",
     textColorClass: "text-[#111111]",
-    guideBorderClass: "border-[#111111]/55",
   },
   {
     id: "black",
@@ -79,7 +74,6 @@ const SURFACE_PRESETS: SurfacePreset[] = [
     isDarkSurface: true,
     backgroundStyle: "#000000",
     textColorClass: "text-white",
-    guideBorderClass: "border-[#FF6B1A]/65",
   },
   {
     id: "alabaster",
@@ -88,7 +82,6 @@ const SURFACE_PRESETS: SurfacePreset[] = [
     isDarkSurface: false,
     backgroundStyle: "#F1F1F1",
     textColorClass: "text-[#111111]",
-    guideBorderClass: "border-[#13205C]/55",
   },
   {
     id: "white",
@@ -97,7 +90,6 @@ const SURFACE_PRESETS: SurfacePreset[] = [
     isDarkSurface: false,
     backgroundStyle: "#FFFFFF",
     textColorClass: "text-[#111111]",
-    guideBorderClass: "border-[#13205C]/55",
   },
 ];
 
@@ -160,7 +152,7 @@ const TYPE_SCALE_ROWS = [
 ];
 
 export function BrandKitStudio() {
-  const [surfaceId, setSurfaceId] = useState<SurfacePresetId>("acm-cobalt");
+  const [surfaceId, setSurfaceId] = useState<SurfacePresetId>("acm-plum");
   const [markMode, setMarkMode] = useState<"color" | "mono">("color");
   const [markOnly, setMarkOnly] = useState(false);
   const [showGuides, setShowGuides] = useState(true);
@@ -248,16 +240,13 @@ export function BrandKitStudio() {
     }
   };
 
-  const primarySwatches = BRAND_COLORS.slice(0, 2);
-  const secondarySwatches = BRAND_COLORS.slice(2);
-
   return (
     <div>
       {/* BAND 4: INTERACTIVE MARK & CONTRAST STUDIO */}
       <section
         id="studio"
         aria-labelledby="mark-studio-heading"
-        className="w-full bg-[#111111] text-[#F1F1F1] border-t border-[rgba(241,241,241,0.14)] ochi-py"
+        className="w-full bg-[#111111] text-[#F1F1F1] rounded-t-[20px] relative z-20 -mt-5 ochi-py"
       >
         <div className="ochi-px">
           <div className="flex flex-col gap-6 border-b border-[rgba(241,241,241,0.22)] pb-10 lg:flex-row lg:items-end lg:justify-between">
@@ -280,7 +269,7 @@ export function BrandKitStudio() {
                 label="Full Color"
                 active={effectiveMarkMode === "color"}
                 onClick={() => {
-                  if (surfaceId === "acm-orange") setSurfaceId("acm-cobalt");
+                  if (surfaceId === "acm-orange") setSurfaceId("acm-plum");
                   setMarkMode("color");
                 }}
               />
@@ -313,16 +302,9 @@ export function BrandKitStudio() {
           <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-stretch">
             {/* Expansive Sculptural Live Stage */}
             <div
-              className="relative flex min-h-[380px] sm:min-h-[460px] flex-col items-center justify-center overflow-hidden rounded-[16px] border border-[rgba(241,241,241,0.2)] p-8 sm:p-14 transition-colors duration-500"
+              className="relative flex min-h-[380px] sm:min-h-[460px] flex-col items-center justify-center overflow-hidden rounded-[20px] border border-[rgba(241,241,241,0.12)] p-5 sm:p-12 transition-colors duration-500"
               style={{ background: activeSurface.backgroundStyle }}
             >
-              {activeSurface.hasPrismRibbon && (
-                <div
-                  className="acm-prism-strip absolute top-0 inset-x-0 h-1.5"
-                  aria-hidden="true"
-                />
-              )}
-
               {/* Top-left live variant spec */}
               <div
                 className={`absolute left-5 top-5 flex items-center gap-2 font-mono text-[11px] uppercase tabular-data opacity-75 ${activeSurface.textColorClass}`}
@@ -332,40 +314,17 @@ export function BrandKitStudio() {
                 <span>{effectiveMarkMode === "color" ? "SPECTRUM" : "MONO"}</span>
               </div>
 
-              {/* Optional live clearspace guide box */}
-              <div
-                ref={svgStageRef}
-                className={`relative flex items-center justify-center transition-all duration-300 ${
-                  showGuides
-                    ? `border border-dashed px-10 py-8 sm:px-14 sm:py-10 ${activeSurface.guideBorderClass}`
-                    : "px-6 py-4"
-                }`}
-              >
-                {showGuides && (
-                  <>
-                    <span
-                      className={`absolute -top-5 left-1/2 -translate-x-1/2 font-mono text-[10px] tabular-data opacity-80 ${activeSurface.textColorClass}`}
-                    >
-                      1x clearspace
-                    </span>
-                    <span
-                      className={`absolute -bottom-5 left-1/2 -translate-x-1/2 font-mono text-[10px] tabular-data opacity-80 ${activeSurface.textColorClass}`}
-                    >
-                      min width 96px
-                    </span>
-                  </>
-                )}
-
-                <AcmLogo
-                  variant={activeLogoVariant}
-                  markOnly={markOnly}
-                  className={
-                    markOnly
-                      ? "h-40 w-auto sm:h-48 object-contain"
-                      : "h-40 w-auto sm:h-52 object-contain"
-                  }
-                  ariaLabel={`${testerAsset.title} SVG preview on ${activeSurface.label}`}
-                />
+              {/* Logo with to-scale clearspace guides */}
+              <LogoArtwork
+                variant={activeLogoVariant}
+                markOnly={markOnly}
+                showGuides={showGuides}
+                guideColor={activeSurface.isDarkSurface ? "#FF6B1A" : "#111111"}
+                className="my-6 block h-[280px] w-full sm:h-[360px]"
+                ariaLabel={`${testerAsset.title} SVG preview on ${activeSurface.label}`}
+              />
+              <div ref={svgStageRef} hidden>
+                <AcmLogo variant={activeLogoVariant} markOnly={markOnly} />
               </div>
 
               <div
@@ -400,7 +359,7 @@ export function BrandKitStudio() {
                         aria-pressed={selected}
                         className={`w-full flex items-center justify-between px-3.5 py-3 text-left transition-colors cursor-pointer ${
                           selected
-                            ? "bg-[#13205C] text-[#F1F1F1]"
+                            ? "bg-logo-ground text-[#F1F1F1]"
                             : "bg-transparent hover:bg-[#181818]"
                         }`}
                       >
@@ -475,7 +434,7 @@ export function BrandKitStudio() {
       <section
         id="assets"
         aria-labelledby="asset-catalog-heading"
-        className="w-full bg-[#181818] text-[#F1F1F1] rounded-t-[20px] border-t border-[rgba(241,241,241,0.16)] ochi-py"
+        className="w-full bg-[#181818] text-[#F1F1F1] rounded-t-[20px] relative z-20 -mt-5 ochi-py"
       >
         <div className="ochi-px">
           <div className="flex flex-col gap-6 border-b border-[rgba(241,241,241,0.2)] pb-10 lg:flex-row lg:items-end lg:justify-between">
@@ -517,7 +476,7 @@ export function BrandKitStudio() {
                 const darkGround = asset.previewSurface === "dark";
                 const plateBg = darkGround
                   ? asset.transparent
-                    ? "#13205C"
+                    ? "var(--logo-ground)"
                     : "#000000"
                   : asset.transparent
                     ? "#F1F1F1"
@@ -546,7 +505,7 @@ export function BrandKitStudio() {
 
                     {/* Sculptural Ochi Plate */}
                     <div
-                      className="relative flex h-60 w-full items-center justify-center overflow-hidden rounded-[16px] border border-[rgba(241,241,241,0.18)] p-6"
+                      className="relative flex h-60 w-full items-center justify-center overflow-hidden rounded-[14px] p-6"
                       style={{ backgroundColor: plateBg }}
                     >
                       <span
@@ -562,7 +521,7 @@ export function BrandKitStudio() {
                         alt={asset.title}
                         width={200}
                         height={200}
-                        className="h-32 w-32 object-contain transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-105"
+                        className="h-48 w-48 object-contain transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-105"
                       />
 
                       <a
@@ -621,7 +580,7 @@ export function BrandKitStudio() {
                     </div>
 
                     <div
-                      className="relative flex h-72 sm:h-80 w-full items-center justify-center overflow-hidden rounded-[16px] border border-[rgba(241,241,241,0.18)] p-6"
+                      className="relative flex h-72 sm:h-80 w-full items-center justify-center overflow-hidden rounded-[14px] p-6"
                       style={{ backgroundColor: plateBg }}
                     >
                       <span
@@ -670,12 +629,8 @@ export function BrandKitStudio() {
             </div>
           )}
 
-          {/* Complete Archive Cobalt Strip */}
-          <div className="relative mt-14 overflow-hidden rounded-[20px] border border-white/15 bg-[#13205C] p-6 sm:p-10">
-            <div
-              className="acm-prism-strip absolute top-0 inset-x-0 h-1.5"
-              aria-hidden="true"
-            />
+          {/* Complete archive strip */}
+          <div className="relative mt-14 overflow-hidden rounded-[20px] bg-logo-ground p-6 sm:p-10">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-2xl">
                 <h3 className="font-founders uppercase text-3xl sm:text-5xl font-bold text-white leading-[0.9]">
@@ -713,7 +668,7 @@ export function BrandKitStudio() {
       <section
         id="colors"
         aria-labelledby="brand-palette-heading"
-        className="w-full bg-[#111111] text-[#F1F1F1] ochi-py"
+        className="w-full bg-[#111111] text-[#F1F1F1] rounded-t-[20px] relative z-20 -mt-5 ochi-py"
       >
         <div className="ochi-px">
           <div className="flex flex-col gap-6 border-b border-[rgba(241,241,241,0.22)] pb-10 lg:flex-row lg:items-end lg:justify-between">
@@ -726,8 +681,8 @@ export function BrandKitStudio() {
               </h2>
               <p className="mt-4 ochi-paragraph text-[#A3A3A3] leading-relaxed">
                 Extracted directly from the ACM UET-NC chevron vector and Dark
-                Ochi chapter architecture. Click any monolith to copy its hex
-                token.
+                Ochi chapter architecture. Click any row to copy its hex
+                value.
               </p>
             </div>
 
@@ -790,148 +745,47 @@ export function BrandKitStudio() {
             </div>
           </div>
 
-          {/* Primary Signature Monoliths (2 Wide Plates) */}
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-            {primarySwatches.map((swatch) => {
-              const isCopied = copiedToken === swatch.hex;
-              const inkText = swatch.darkTextOnSwatch
-                ? "text-[#111111]"
-                : "text-white";
-              const inkSubtle = swatch.darkTextOnSwatch
-                ? "text-[#111111]/80"
-                : "text-white/80";
-              const pillBorder = swatch.darkTextOnSwatch
-                ? "border-[#111111]/40 text-[#111111]"
-                : "border-white/35 text-white";
-
-              return (
-                <button
-                  key={swatch.id}
-                  type="button"
-                  onClick={() => copyToClipboard(swatch.hex, swatch.hex)}
-                  aria-label={`Copy ${swatch.name} hex ${swatch.hex}`}
-                  className="group relative flex min-h-[240px] sm:min-h-[270px] w-full flex-col justify-between overflow-hidden rounded-[16px] border border-[rgba(241,241,241,0.16)] p-6 sm:p-8 text-left transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] hover:scale-[0.985] cursor-pointer"
-                  style={{ backgroundColor: swatch.hex }}
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <h3
-                        className={`font-founders uppercase text-3xl sm:text-4xl font-bold leading-none ${inkText}`}
-                      >
-                        {swatch.name}
-                      </h3>
-                      <p className={`mt-2 text-sm font-medium ${inkSubtle}`}>
-                        {swatch.role}
-                      </p>
-                    </div>
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 font-neue text-xs uppercase tracking-wider ${pillBorder}`}
-                    >
-                      {isCopied ? (
-                        <>
-                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Copied</span>
-                        </>
-                      ) : (
-                        <span>Copy HEX</span>
-                      )}
-                    </span>
-                  </div>
-
-                  <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                    <p className={`max-w-sm text-xs sm:text-sm leading-relaxed ${inkSubtle}`}>
-                      {swatch.usage}
-                    </p>
-                    <dl
-                      className={`flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs tabular-data ${inkText}`}
-                    >
-                      <div>
-                        <dt className="sr-only">HEX</dt>
-                        <dd className="font-bold">{swatch.hex}</dd>
-                      </div>
-                      <div>
-                        <dt className="sr-only">RGB</dt>
-                        <dd>RGB {swatch.rgb}</dd>
-                      </div>
-                      <div>
-                        <dt className="sr-only">CMYK</dt>
-                        <dd>CMYK {swatch.cmyk}</dd>
-                      </div>
-                    </dl>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Spectrum & Neutral Canvas Monoliths (5 Columns) */}
-          <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
-            {secondarySwatches.map((swatch) => {
-              const isCopied = copiedToken === swatch.hex;
-              const badgeInk = swatch.darkTextOnSwatch
-                ? "text-[#111111] border-[#111111]/35"
-                : "text-white border-white/30";
-
-              return (
-                <button
-                  key={swatch.id}
-                  type="button"
-                  onClick={() => copyToClipboard(swatch.hex, swatch.hex)}
-                  aria-label={`Copy ${swatch.name} hex ${swatch.hex}`}
-                  className="group flex flex-col gap-3 text-left cursor-pointer"
-                >
-                  <div
-                    className="relative flex h-44 w-full flex-col justify-between overflow-hidden rounded-[14px] border border-[rgba(241,241,241,0.18)] p-4 transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-[0.98]"
-                    style={{ backgroundColor: swatch.hex }}
-                  >
-                    <span
-                      className={`font-mono text-xs font-bold tabular-data ${
-                        swatch.darkTextOnSwatch ? "text-[#111111]" : "text-white"
-                      }`}
-                    >
-                      {swatch.hex}
-                    </span>
-
-                    <span
-                      className={`self-end inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-neue uppercase tracking-wider ${badgeInk}`}
-                    >
-                      {isCopied ? (
-                        <>
-                          <Check className="h-3 w-3" aria-hidden="true" />
-                          <span>Copied</span>
-                        </>
-                      ) : (
-                        <span>Copy</span>
-                      )}
-                    </span>
-                  </div>
-
-                  <div className="space-y-1">
-                    <h3 className="font-founders uppercase text-xl font-bold text-[#F1F1F1] leading-none">
-                      {swatch.name}
-                    </h3>
-                    <p className="text-xs font-medium text-[#FF6B1A]">
-                      {swatch.role}
-                    </p>
-                    <p className="font-mono text-[11px] text-[#A3A3A3] tabular-data">
-                      RGB {swatch.rgb}
-                    </p>
-                    <p className="font-mono text-[11px] text-[#787878] tabular-data">
-                      CMYK {swatch.cmyk}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
         </div>
+
+        <ul className="mt-12 border-t border-[rgba(241,241,241,0.22)]">
+          {BRAND_COLORS.map((swatch) => (
+            <li key={swatch.id} className="border-b border-[rgba(241,241,241,0.22)]">
+              <button
+                type="button"
+                onClick={() => copyToClipboard(swatch.hex, swatch.hex)}
+                aria-label={`Copy ${swatch.name} hex ${swatch.hex}`}
+                className="ochi-px grid w-full grid-cols-1 gap-3 py-6 text-left transition-[padding] duration-500 ease-[cubic-bezier(0.215,0.61,0.355,1)] motion-reduce:transition-none lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)] lg:items-center lg:hover:py-12 cursor-pointer"
+                style={{
+                  backgroundColor: swatch.hex,
+                  color: swatch.darkTextOnSwatch ? "#111111" : "#F1F1F1",
+                }}
+              >
+                <span className="font-founders uppercase font-semibold text-5xl sm:text-6xl leading-[0.85]">
+                  {swatch.name}
+                </span>
+                <span className="font-neue">
+                  <span className="block text-base font-medium">{swatch.role}</span>
+                  <span className="block text-sm opacity-80">{swatch.usage}</span>
+                </span>
+                <span className="font-neue tabular-data lg:text-right">
+                  <span className="block text-2xl font-medium">
+                    {copiedToken === swatch.hex ? "Copied" : swatch.hex}
+                  </span>
+                  <span className="block text-xs opacity-75">
+                    RGB {swatch.rgb} · CMYK {swatch.cmyk}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* BAND 7: INTERACTIVE EDITORIAL TYPOGRAPHY SPECIMEN */}
       <section
         id="typography"
         aria-labelledby="typography-heading"
-        className="w-full bg-[#181818] text-[#F1F1F1] rounded-t-[20px] border-t border-[rgba(241,241,241,0.16)] ochi-py"
+        className="w-full bg-[#181818] text-[#F1F1F1] rounded-t-[20px] relative z-20 -mt-5 ochi-py"
       >
         <div className="ochi-px">
           <div className="flex flex-col gap-6 border-b border-[rgba(241,241,241,0.2)] pb-10 lg:flex-row lg:items-end lg:justify-between">
@@ -1073,7 +927,7 @@ export function BrandKitStudio() {
       <section
         id="guidelines"
         aria-labelledby="usage-rules-heading"
-        className="w-full bg-[#111111] text-[#F1F1F1] ochi-py"
+        className="w-full bg-[#111111] text-[#F1F1F1] rounded-t-[20px] relative z-20 -mt-5 ochi-py"
       >
         <div className="ochi-px">
           <div className="border-b border-[rgba(241,241,241,0.22)] pb-10">
@@ -1095,7 +949,7 @@ export function BrandKitStudio() {
           <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {/* DO: Clean high-contrast pairing */}
             <figure className="flex flex-col gap-3">
-              <div className="relative flex h-48 items-center justify-center overflow-hidden rounded-[14px] border border-[var(--free-border)] bg-[#13205C] p-6">
+              <div className="relative flex h-48 items-center justify-center overflow-hidden rounded-[14px] border border-[var(--free-border)] bg-logo-ground p-6">
                 <span className="absolute left-3.5 top-3.5 inline-flex items-center gap-1 rounded-full bg-[var(--free-bg)] border border-[var(--free-border)] px-2.5 py-0.5 font-neue text-[11px] font-semibold uppercase tracking-wider text-[var(--free-ink)]">
                   <Check className="h-3 w-3" aria-hidden="true" />
                   Do
@@ -1103,11 +957,11 @@ export function BrandKitStudio() {
                 <AcmLogo
                   variant="color-light-text"
                   className="h-24 w-auto"
-                  ariaLabel="Approved white wordmark on Deep Prism Cobalt"
+                  ariaLabel="Approved white wordmark on Prism Plum"
                 />
               </div>
               <figcaption className="text-xs sm:text-sm text-[#D4D4D4] leading-relaxed">
-                Use high-contrast white ink over Deep Cobalt or Obsidian with
+                Use high-contrast white ink over Prism Plum or Obsidian with
                 generous clearspace.
               </figcaption>
             </figure>
@@ -1216,12 +1070,8 @@ export function BrandKitStudio() {
             </div>
 
             <div className="w-full flex flex-col lg:flex-row gap-4">
-              {/* Card 1: 50% Signature Deep ACM Cobalt Crest Plate */}
-              <div className="lg:w-1/2 h-[340px] sm:h-[400px] lg:h-[460px] rounded-[14px] bg-[#13205C] border border-white/15 relative flex items-center justify-center p-8 overflow-hidden">
-                <div
-                  className="acm-prism-strip absolute top-0 inset-x-0 h-1.5"
-                  aria-hidden="true"
-                />
+              {/* Card 1: 50% Prism Plum crest plate */}
+              <div className="lg:w-1/2 h-[340px] sm:h-[400px] lg:h-[460px] rounded-[14px] bg-logo-ground relative flex items-center justify-center p-8 overflow-hidden">
                 <AcmLogo
                   variant="color-light-text"
                   className="w-[200px] sm:w-[250px] h-auto"

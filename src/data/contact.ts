@@ -34,7 +34,7 @@ export const CONTACT_TOPICS: ContactTopicMeta[] = [
     routedDesk: "Event Operations Desk (Husnain)",
     officerId: "director-event-operations",
     scopeSummary:
-      "Bracket scheduling, Inter-University PUBG squad verification, and JazzCash payment queries.",
+      "Bracket scheduling, Inter-University PUBG squad verification, and payment queries.",
     responseNote: "Prioritized during tournament registration windows.",
   },
   {
@@ -90,7 +90,7 @@ const KEY_CONTACT_SPECS: { id: string; contactScope: string }[] = [
   {
     id: "treasurer",
     contactScope:
-      "JazzCash verification, fee receipts, and tournament disbursements.",
+      "Payment verification, fee receipts, and tournament disbursements.",
   },
   {
     id: "director-event-operations",

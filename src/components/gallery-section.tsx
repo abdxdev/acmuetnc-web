@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
   Camera,
@@ -15,6 +16,7 @@ import {
   TOTAL_GALLERY_PHOTOS,
   type EventGallery,
 } from "@/data/gallery";
+import { CopyLinkButton } from "./copy-link-button";
 import { ProjectCard } from "./ochi/project-card";
 import { OchiFilterPill } from "./ochi/rounded-button";
 
@@ -28,6 +30,9 @@ const MASONRY_ASPECTS = [
   "aspect-[5/6]",
   "aspect-[16/10]",
 ] as const;
+
+/** Same photo the home hero uses, so /gallery opens on a familiar frame. */
+const DEFAULT_HERO_IMAGE = "/gallery/Gamathon_33.webp";
 
 function getMasonryAspect(src: string, idx: number): string {
   let hash = 2166136261 ^ idx;
@@ -46,11 +51,17 @@ interface LightboxState {
 export function GallerySection() {
   const [selectedEventId, setSelectedEventId] = useState<string>("all");
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   const selectedEvent =
     selectedEventId === "all"
       ? null
       : EVENT_GALLERIES.find((e) => e.id === selectedEventId) ?? null;
+
+  const heroImage = selectedEvent?.coverImage ?? DEFAULT_HERO_IMAGE;
+  const visiblePhotoCount = selectedEvent
+    ? selectedEvent.images.length
+    : TOTAL_GALLERY_PHOTOS;
 
   const openFolder = (eventId: string) => {
     setSelectedEventId(eventId);
@@ -83,46 +94,97 @@ export function GallerySection() {
     <section
       id="gallery"
       aria-labelledby="gallery-heading"
-      className="bg-[#111111] py-12 sm:py-20 overflow-x-clip"
+      className="bg-[#111111] pt-28 md:pt-36 pb-20 sm:pb-28 overflow-x-clip"
     >
       <div className="ochi-px">
-        <div className="flex flex-col gap-6 border-b border-[rgba(241,241,241,0.22)] pb-10">
-          <div className="max-w-3xl">
-            <h1 id="gallery-heading" className="ochi-heading text-[#F1F1F1]">
-              {selectedEvent ? selectedEvent.name : "Events Gallery"}
-            </h1>
-            <p className="mt-5 ochi-paragraph text-[#A3A3A3] leading-relaxed">
-              {selectedEvent
-                ? `${selectedEvent.images.length} official photographs from ${selectedEvent.name}. Select any frame for full screen.`
-                : `Official event-wise photo archive of ACM Student Chapter — UET New Campus (${TOTAL_GALLERY_PHOTOS} photographs across ${EVENT_GALLERIES.length} folders).`}
-            </p>
+        {/* Ochi header: monumental heading with inline photo + utility pills */}
+        <div className="border-b border-[rgba(241,241,241,0.22)] pb-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div>
+              <h1 id="gallery-heading" className="ochi-heading text-[#F1F1F1]">
+                <span className="flex items-center gap-2 sm:gap-3.5 flex-wrap">
+                  <motion.span
+                    key={heroImage}
+                    initial={
+                      prefersReducedMotion ? { width: "auto" } : { width: 0 }
+                    }
+                    animate={{ width: "auto" }}
+                    transition={{
+                      ease: [0.86, 0, 0.07, 0.995],
+                      duration: 1,
+                      delay: 0.2,
+                    }}
+                    className="inline-flex overflow-hidden shrink-0 rounded-[8px] sm:rounded-[10px]"
+                  >
+                    <Image
+                      src={heroImage}
+                      alt={
+                        selectedEvent
+                          ? `${selectedEvent.name} cover photograph`
+                          : "ACM UET-NC Gamathon winners on stage"
+                      }
+                      width={180}
+                      height={112}
+                      loading="eager"
+                      className="w-[74px] h-[46px] sm:w-[106px] sm:h-[66px] md:w-[132px] md:h-[82px] lg:w-[154px] lg:h-[94px] object-cover"
+                    />
+                  </motion.span>
+                  <span>{selectedEvent ? selectedEvent.name : "events"}</span>
+                </span>
+                <span className="block">gallery</span>
+              </h1>
+              <p className="mt-5 max-w-xl ochi-paragraph text-[#A3A3A3]">
+                {selectedEvent
+                  ? `${selectedEvent.images.length} official photographs from ${selectedEvent.name}. Select any frame for full screen.`
+                  : `Official event-wise photo archive of ACM Student Chapter — UET New Campus (${TOTAL_GALLERY_PHOTOS} photographs across ${EVENT_GALLERIES.length} folders).`}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <CopyLinkButton path="/gallery" label="Copy Gallery Link" />
+              <span className="inline-flex h-10 items-center gap-2 rounded-full border border-[rgba(241,241,241,0.3)] bg-[#181818] px-4 text-xs font-bold text-[#F1F1F1]">
+                <Camera
+                  className="h-3.5 w-3.5 text-[#FF6B1A]"
+                  aria-hidden="true"
+                />
+                <span>
+                  <span className="font-mono tabular-data">
+                    {visiblePhotoCount}
+                  </span>{" "}
+                  photos
+                </span>
+              </span>
+            </div>
           </div>
 
           <div
             role="tablist"
             aria-label="Filter gallery by event folder"
-            className="flex flex-wrap gap-2"
+            className="mt-8 -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            <OchiFilterPill
-              role="tab"
-              label={`All Folders (${EVENT_GALLERIES.length})`}
-              active={selectedEventId === "all"}
-              onClick={() => {
-                setSelectedEventId("all");
-                setLightbox(null);
-              }}
-            />
-            {EVENT_GALLERIES.map((event) => (
+            <div className="shrink-0">
               <OchiFilterPill
-                key={event.id}
                 role="tab"
-                label={`${event.name} (${event.images.length})`}
-                active={selectedEventId === event.id}
+                label={`All Folders (${EVENT_GALLERIES.length})`}
+                active={selectedEventId === "all"}
                 onClick={() => {
-                  setSelectedEventId(event.id);
+                  setSelectedEventId("all");
                   setLightbox(null);
                 }}
               />
+            </div>
+            {EVENT_GALLERIES.map((event) => (
+              <div key={event.id} className="shrink-0">
+                <OchiFilterPill
+                  role="tab"
+                  label={`${event.name} (${event.images.length})`}
+                  active={selectedEventId === event.id}
+                  onClick={() => {
+                    setSelectedEventId(event.id);
+                    setLightbox(null);
+                  }}
+                />
+              </div>
             ))}
           </div>
         </div>
@@ -157,7 +219,7 @@ export function GallerySection() {
           </div>
         ) : (
           /* Folder Inside View: Varied-Height Masonry Grid */
-          <div className="mt-8">
+          <div className="mt-10">
             <button
               type="button"
               onClick={() => setSelectedEventId("all")}

@@ -190,7 +190,7 @@ function renderFrontCanvas(
   const precedenceLabel = `#${String(officer.precedence).padStart(2, "0")} / ${totalPositions}`;
   const serialCode = `ACM26-${String(officer.precedence).padStart(2, "0")}`;
 
-  // Ochi dark card base with subtle deep cobalt glow
+  // Ochi dark card base with subtle plum glow
   ctx.fillStyle = "#12131A";
   ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
 
@@ -202,7 +202,7 @@ function renderFrontCanvas(
     560,
     CARD_WIDTH
   );
-  bgGlow.addColorStop(0, "rgba(19, 32, 92, 0.72)");
+  bgGlow.addColorStop(0, "rgba(58, 29, 92, 0.72)");
   bgGlow.addColorStop(0.6, "rgba(17, 17, 17, 0.25)");
   bgGlow.addColorStop(1, "rgba(17, 17, 17, 0)");
   ctx.fillStyle = bgGlow;
@@ -377,10 +377,10 @@ function renderBackCanvas(
 
   const wingColor = getWingAccent(officer.wing);
 
-  // Signature Deep ACM Cobalt back face
+  // Prism Plum back face
   const bg = ctx.createLinearGradient(0, 0, CARD_WIDTH, CARD_HEIGHT);
-  bg.addColorStop(0, "#13205C");
-  bg.addColorStop(1, "#0B1130");
+  bg.addColorStop(0, "#1B0E2A");
+  bg.addColorStop(1, "#0F0818");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
 
@@ -617,7 +617,7 @@ export async function generateAcmStrapTexture(): Promise<string> {
     const ctx = canvas.getContext("2d");
     if (!ctx) return "";
 
-    ctx.fillStyle = "#13205C";
+    ctx.fillStyle = "#1B0E2A";
     ctx.fillRect(0, 0, width, height);
 
     ctx.fillStyle = "rgba(241, 241, 241, 0.22)";

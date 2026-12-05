@@ -6,9 +6,26 @@ import { TextMask } from "./animations";
 import { Eyes } from "./eyes";
 import { RoundButton } from "./rounded-button";
 
-export function OchiReady() {
+type ReadyCta = {
+  href: string;
+  title: string;
+  variant?: "dark" | "outline-dark";
+};
+
+export function OchiReady({
+  phrases = ["Ready", "to start", "building?"],
+  primaryCta = { href: "/join", title: "join acm society", variant: "dark" },
+  secondaryCta = {
+    href: "/events",
+    title: "register for events",
+    variant: "outline-dark",
+  },
+}: {
+  phrases?: string[];
+  primaryCta?: ReadyCta;
+  secondaryCta?: ReadyCta;
+} = {}) {
   const container = useRef<HTMLElement>(null);
-  const phrase = ["Ready", "to start", "building?"];
 
   const { scrollYProgress } = useScroll({
     target: container,
@@ -24,16 +41,20 @@ export function OchiReady() {
     >
       <div className="relative z-10 w-full ochi-px flex flex-col items-center justify-center gap-10">
         <h2 className="text-[76px] leading-[62px] sm:text-[124px] sm:leading-[98px] md:text-[170px] md:leading-[132px] lg:text-[215px] lg:leading-[168px] xl:text-[255px] xl:leading-[196px] tracking-[-0.025em] text-center font-bold font-founders text-[#111111] uppercase pointer-events-none">
-          <TextMask phrases={phrase} />
+          <TextMask phrases={phrases} />
         </h2>
 
         <div className="flex flex-col items-center gap-3 relative z-20">
-          <RoundButton href="/join" title="join acm society" variant="dark" />
+          <RoundButton
+            href={primaryCta.href}
+            title={primaryCta.title}
+            variant={primaryCta.variant ?? "dark"}
+          />
           <p className="text-base font-neue font-medium text-[#111111]">OR</p>
           <RoundButton
-            href="/events"
-            title="register for events"
-            variant="outline-dark"
+            href={secondaryCta.href}
+            title={secondaryCta.title}
+            variant={secondaryCta.variant ?? "outline-dark"}
           />
         </div>
       </div>

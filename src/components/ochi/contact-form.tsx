@@ -1,21 +1,18 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import {
   AlertCircle,
-  ArrowUpRight,
   Check,
   CheckCircle2,
   Copy,
   Loader2,
-  Mail,
   RotateCcw,
   Send,
 } from "lucide-react";
 import { AcmLogo } from "@/components/acm-logo";
 import { OchiButton, OchiFilterPill } from "./rounded-button";
+import { OchiDeskCard } from "./desk-card";
 import {
   CHAPTER_CONTACT_EMAIL,
   CONTACT_TOPICS,
@@ -357,65 +354,15 @@ export function OchiContactForm() {
           </div>
         </form>
 
-        {/* Sticky Routed Wing Officer Card linking directly to 3D Pass */}
-        <aside
-          aria-label="Live routed chapter officer"
-          className="xl:sticky xl:top-24 rounded-[20px] border border-[rgba(241,241,241,0.2)] bg-[#181818] p-6 space-y-4"
-        >
-          <span className="inline-block rounded-full bg-[#13205C] border border-[#FF6B1A]/45 text-[#FF6B1A] px-3 py-1 text-xs font-semibold uppercase tracking-wide">
-            Live Routing
-          </span>
-          <h2 className="font-founders uppercase text-3xl text-[#F1F1F1] leading-none">
-            {activeTopic.routedDesk}
-          </h2>
-          <p className="text-xs sm:text-sm text-[#A3A3A3] leading-relaxed">
-            {activeTopic.scopeSummary}
-          </p>
-
-          {routedOfficer && (
-            <Link
-              href={`/hierarchy?officer=${routedOfficer.id}`}
-              className="group/off flex items-center justify-between gap-3 rounded-[14px] border border-white/12 bg-[#111111] p-3.5 transition-colors hover:border-[#FF6B1A]"
-            >
-              <div className="flex items-center gap-3.5 min-w-0">
-                <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-lg border border-white/15 bg-[#212121]">
-                  <Image
-                    src={routedOfficer.picture}
-                    alt={routedOfficer.name}
-                    fill
-                    sizes="64px"
-                    className="object-cover object-top transition-transform duration-500 group-hover/off:scale-105"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <p className="truncate font-founders uppercase text-lg leading-none text-[#F1F1F1]">
-                    {routedOfficer.name}
-                  </p>
-                  <p className="mt-1 truncate text-xs font-medium text-[#FF6B1A]">
-                    {routedOfficer.shortTitle}
-                  </p>
-                  <p className="mt-0.5 text-[11px] font-mono text-[#787878]">
-                    Inspect 3D Pass
-                  </p>
-                </div>
-              </div>
-              <ArrowUpRight
-                className="h-4 w-4 shrink-0 text-[#787878] transition-colors group-hover/off:text-[#FF6B1A]"
-                aria-hidden="true"
-              />
-            </Link>
-          )}
-
-          <a
-            href={`mailto:${CHAPTER_CONTACT_EMAIL}`}
-            className="flex items-center gap-2 rounded-xl border border-white/15 bg-[#111111] px-3.5 py-2.5 text-xs font-semibold text-[#F1F1F1] hover:border-[#FF6B1A]"
-          >
-            <Mail className="h-4 w-4 text-[#FF6B1A]" aria-hidden="true" />
-            <span>{CHAPTER_CONTACT_EMAIL}</span>
-          </a>
-
-          <p className="text-xs text-[#787878]">{activeTopic.responseNote}</p>
-        </aside>
+        <OchiDeskCard
+          ariaLabel="Live routed chapter officer"
+          label="Live routing"
+          title={activeTopic.routedDesk}
+          summary={activeTopic.scopeSummary}
+          officer={routedOfficer}
+          email={CHAPTER_CONTACT_EMAIL}
+          note={activeTopic.responseNote}
+        />
       </div>
     </section>
   );

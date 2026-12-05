@@ -1,0 +1,941 @@
+"use client";
+
+import Image from "next/image";
+import type { ReactNode } from "react";
+import {
+  AlertCircle,
+  Check,
+  CheckCircle2,
+  Copy,
+  Download,
+  FileImage,
+  Gamepad2,
+  Loader2,
+  Printer,
+  QrCode,
+  ShieldCheck,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import { AcmLogo } from "@/components/acm-logo";
+import { OchiButton } from "@/components/ochi/rounded-button";
+import { PAYMENT_TREASURY, type ChapterEvent } from "@/data/events";
+import {
+  useEventRegistration,
+  type IssuedPass,
+} from "@/lib/use-event-registration";
+import { formatPkr } from "@/lib/utils";
+
+/**
+ * Gamathon 4.0 registration form.
+ *
+ * Reads like the Contact page ("Hi! My name is ___ from ___") — big sentence
+ * labels over underline inputs, hairline-divided sections, orb buttons — but
+ * is painted in the Gamathon arena palette: indigo surface, pink focus + CTA,
+ * peach highlights and Climate Crisis section titles.
+ */
+
+const SENTENCE =
+  "text-[22px] leading-7 sm:text-[26px] sm:leading-8 lg:text-[30px] lg:leading-9 font-semibold tracking-[-0.02em] text-white";
+
+const UNDERLINE =
+  "w-full min-w-0 bg-transparent border-b border-white/30 py-2 text-base sm:text-lg text-white placeholder:text-white/40 outline-none transition-colors focus:border-[#FF2E88] focus:shadow-[0_1px_0_0_#FF2E88]";
+
+const LEGEND =
+  "text-xs font-medium uppercase tracking-widest text-[#d4cdf4]";
+
+function SentenceField({
+  id,
+  lead,
+  tail,
+  value,
+  onChange,
+  placeholder,
+  type = "text",
+  required = false,
+  mono = false,
+  autoComplete,
+  className = "",
+}: {
+  id: string;
+  lead: ReactNode;
+  tail?: ReactNode;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  type?: "text" | "email" | "tel";
+  required?: boolean;
+  mono?: boolean;
+  autoComplete?: string;
+  className?: string;
+}) {
+  return (
+    <div className={`flex flex-wrap items-end gap-x-3 gap-y-1 ${className}`}>
+      <label htmlFor={id} className={SENTENCE}>
+        {lead}
+      </label>
+      <input
+        id={id}
+        type={type}
+        required={required}
+        autoComplete={autoComplete}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className={`${UNDERLINE} flex-1 basis-[200px] text-left sm:text-center ${
+          mono ? "font-mono" : ""
+        }`}
+      />
+      {tail ? (
+        <span className={`${SENTENCE} hidden shrink-0 lg:inline`}>{tail}</span>
+      ) : null}
+    </div>
+  );
+}
+
+function SectionHead({
+  step,
+  title,
+  aside,
+}: {
+  step: string;
+  title: string;
+  aside?: ReactNode;
+}) {
+  return (
+    <div className="flex items-end justify-between gap-4 border-b border-white/20 pb-4">
+      <div className="flex min-w-0 items-baseline gap-3">
+        <span className="font-mono text-xs font-bold tabular-data text-[#FF2E88]">
+          {step}
+        </span>
+        <h3 className="gamathon-climate min-w-0 text-xl uppercase leading-none text-white sm:text-2xl">
+          {title}
+        </h3>
+      </div>
+      {aside ? <div className="shrink-0 whitespace-nowrap">{aside}</div> : null}
+    </div>
+  );
+}
+
+interface GamathonRegistrationFormProps {
+  event: ChapterEvent;
+  showPassPreview?: boolean;
+  onSuccess?: (pass: IssuedPass) => void;
+}
+
+export function GamathonRegistrationForm({
+  event,
+  showPassPreview = true,
+  onSuccess,
+}: GamathonRegistrationFormProps) {
+  const {
+    uid,
+    fileInputRef,
+    selectedTrackId,
+    setSelectedTrackId,
+    fullName,
+    setFullName,
+    email,
+    setEmail,
+    phone,
+    setPhone,
+    university,
+    setUniversity,
+    rollNumber,
+    setRollNumber,
+    teamName,
+    setTeamName,
+    teammates,
+    setTeammate,
+    gameTag,
+    setGameTag,
+    jazzCashTid,
+    setJazzCashTid,
+    jazzCashSender,
+    setJazzCashSender,
+    proofFile,
+    proofPreviewUrl,
+    isDragging,
+    setIsDragging,
+    handleFileSelect,
+    handleDrop,
+    copiedNumber,
+    copyPaymentNumber,
+    activeTrack,
+    effectiveFeePkr,
+    isTbd,
+    isFree,
+    submitting,
+    errorMsg,
+    issuedPass,
+    handleSubmit,
+    downloadPassJson,
+    resetForAnother,
+  } = useEventRegistration(event, onSuccess);
+
+  const feeText = isTbd ? "TBD" : isFree ? "FREE" : formatPkr(effectiveFeePkr);
+  const registrationClosed = isTbd;
+
+  // --- ISSUED PASS CONFIRMATION -------------------------------------------
+  if (issuedPass) {
+    return (
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-center">
+        <div>
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--free-border)] bg-[var(--free-bg)] px-3.5 py-1 text-xs font-semibold text-[var(--free-ink)]">
+            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>
+              {issuedPass.paymentStatus === "FREE_CONFIRMED"
+                ? "Slot Confirmed — Free Admission"
+                : "Registration & Payment Proof Logged"}
+            </span>
+          </div>
+
+          <h3 className="gamathon-climate gamathon-sunset-text mt-5 text-4xl uppercase leading-tight sm:text-5xl">
+            Pass Issued
+          </h3>
+          <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/80 sm:text-base">
+            {issuedPass.paymentStatus === "FREE_CONFIRMED"
+              ? "Your entry is confirmed. Keep your pass serial below and carry your university student ID for check-in."
+              : "Your NayaPay TID and receipt screenshot have been queued for chapter treasury verification. Bring your pass code on match day."}
+          </p>
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <OchiButton
+              onClick={() => window.print()}
+              title="Print Pass"
+              variant="arena"
+              size="sm"
+              icon={<Printer size={14} aria-hidden="true" />}
+            />
+            <OchiButton
+              onClick={downloadPassJson}
+              title="Download Receipt"
+              variant="arena-outline"
+              size="sm"
+              icon={<Download size={14} aria-hidden="true" />}
+            />
+            <OchiButton
+              onClick={resetForAnother}
+              title="Register Another"
+              variant="arena-outline"
+              size="sm"
+            />
+          </div>
+        </div>
+
+        {/* Perforated issued ticket */}
+        <div className="w-full overflow-hidden rounded-[20px] border border-white/25 bg-[#1a114d] shadow-2xl">
+          <div className="relative h-36 w-full overflow-hidden bg-black">
+            <Image
+              src={event.image}
+              alt={event.name}
+              fill
+              sizes="360px"
+              className="object-cover"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent"
+            />
+            <div className="absolute left-4 right-4 top-3.5 flex items-center justify-between">
+              <AcmLogo variant="color-light-text" className="h-7 w-auto" />
+              <span className="rounded-full border border-[#34d399]/50 bg-[#34d399]/20 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#34d399] tabular-data">
+                ISSUED
+              </span>
+            </div>
+            <div className="absolute bottom-3 left-4 right-4">
+              <p className="gamathon-climate text-xl uppercase leading-tight text-white">
+                {issuedPass.eventName}
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-3 p-5 text-xs">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <span className="block text-[10px] uppercase tracking-wider text-white/55">
+                  Participant
+                </span>
+                <span className="mt-0.5 block truncate font-bold text-white">
+                  {issuedPass.fullName}
+                </span>
+              </div>
+              <div>
+                <span className="block text-[10px] uppercase tracking-wider text-white/55">
+                  University
+                </span>
+                <span className="mt-0.5 block truncate font-bold text-white">
+                  {issuedPass.university}
+                </span>
+              </div>
+            </div>
+            {issuedPass.teamName && (
+              <div>
+                <span className="block text-[10px] uppercase tracking-wider text-white/55">
+                  Squad / Team
+                </span>
+                <span className="mt-0.5 block font-bold text-white">
+                  {issuedPass.teamName}
+                </span>
+              </div>
+            )}
+            {issuedPass.jazzCashTid && (
+              <div className="flex items-center justify-between font-mono text-[11px] tabular-data">
+                <span className="text-white/60">NayaPay TID</span>
+                <span className="text-white">{issuedPass.jazzCashTid}</span>
+              </div>
+            )}
+          </div>
+
+          <div className="relative flex items-center px-5">
+            <span
+              aria-hidden="true"
+              className="-ml-8 h-5 w-5 shrink-0 rounded-full bg-[#120b38]"
+            />
+            <div className="mx-2 flex-1 border-t border-dashed border-white/25" />
+            <span
+              aria-hidden="true"
+              className="-mr-8 h-5 w-5 shrink-0 rounded-full bg-[#120b38]"
+            />
+          </div>
+
+          <div className="flex items-center justify-between px-5 py-4 font-mono tabular-data">
+            <div>
+              <span className="block text-[10px] uppercase tracking-wider text-white/50">
+                Pass Serial
+              </span>
+              <span className="text-base font-bold text-[#FF2E88]">
+                {issuedPass.passCode}
+              </span>
+            </div>
+            <div className="text-right">
+              <span className="block text-[10px] uppercase tracking-wider text-white/50">
+                Entry Fee
+              </span>
+              <span className="text-sm font-bold text-white">
+                {isTbd
+                  ? "TBD"
+                  : issuedPass.feePkr === 0
+                    ? "FREE"
+                    : formatPkr(issuedPass.feePkr)}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Plain constants (no render-time mutation) so numbering is stable under the
+  // React Compiler: solo events are 01 + 02, team events are 01 + 02 + 03.
+  const isTeamEvent = event.teamMode !== "solo";
+  const playerStep = "01";
+  const rosterStep = isTeamEvent ? "02" : null;
+  const paymentStep = isTeamEvent ? "03" : "02";
+
+  return (
+    <div
+      className={
+        showPassPreview
+          ? "grid grid-cols-1 gap-12 xl:grid-cols-[minmax(0,1fr)_340px]"
+          : "block"
+      }
+    >
+      <form onSubmit={handleSubmit} noValidate>
+        <fieldset
+          disabled={registrationClosed}
+          className="space-y-12 border-0 p-0 m-0 min-w-0 disabled:opacity-50"
+        >
+        {registrationClosed && (
+          <div className="flex items-start gap-3 rounded-2xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-white/70">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-white/55" aria-hidden="true" />
+            <span>
+              Registration for <strong className="text-white/85">{event.shortName}</strong> isn&apos;t open yet. Bracket details and entry fee will be announced soon.
+            </span>
+          </div>
+        )}
+        {/* Optional track selection — pills, like the Contact desk selector */}
+        {event.tracks && event.tracks.length > 0 && (
+          <fieldset className="space-y-3">
+            <legend className={`${LEGEND} mb-3`}>Select Track</legend>
+            <div className="flex flex-wrap gap-2">
+              {event.tracks.map((track) => {
+                const selected = track.id === selectedTrackId;
+                return (
+                  <label
+                    key={track.id}
+                    className={`inline-flex cursor-pointer items-center gap-2.5 rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#FFD6B8] ${
+                      selected
+                        ? "border-[#FF2E88] bg-[#FF2E88] text-white"
+                        : "border-white/30 text-white/80 hover:border-white hover:text-white"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name={`${uid}-track`}
+                      value={track.id}
+                      checked={selected}
+                      onChange={() => setSelectedTrackId(track.id)}
+                      className="sr-only"
+                    />
+                    <span>{track.label}</span>
+                    <span className="font-mono text-[11px] tabular-data opacity-90">
+                      {track.feePkr === 0 ? "FREE" : formatPkr(track.feePkr)}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+            {activeTrack?.note && (
+              <p className="text-xs text-[#d4cdf4]">{activeTrack.note}</p>
+            )}
+          </fieldset>
+        )}
+
+        {/* 01 — PLAYER / CAPTAIN */}
+        <div className="space-y-7">
+          <SectionHead
+            step={playerStep}
+            title={
+              event.teamMode === "solo" ? "Player Details" : "Captain / IGL Details"
+            }
+            aside={
+              event.interUniversity ? (
+                <span className="hidden font-mono text-[11px] uppercase tracking-wider text-[#FFD6B8] sm:inline">
+                  All Universities Open
+                </span>
+              ) : null
+            }
+          />
+
+          <div className="flex flex-col gap-7 md:flex-row md:gap-8">
+            <SentenceField
+              className="md:w-1/2"
+              id={`${uid}-name`}
+              lead="Hi! My name is"
+              placeholder="Enter your name*"
+              autoComplete="name"
+              required
+              value={fullName}
+              onChange={setFullName}
+            />
+            <SentenceField
+              className="md:w-1/2"
+              id={`${uid}-uni`}
+              lead="from"
+              placeholder="University / campus*"
+              autoComplete="organization"
+              required
+              value={university}
+              onChange={setUniversity}
+            />
+          </div>
+
+          <SentenceField
+            id={`${uid}-email`}
+            lead="You can reach me at"
+            tail="to start."
+            type="email"
+            placeholder="student@uet.edu.pk*"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={setEmail}
+          />
+
+          <SentenceField
+            id={`${uid}-phone`}
+            lead="WhatsApp me on"
+            type="tel"
+            mono
+            placeholder="03XX-XXXXXXX*"
+            autoComplete="tel"
+            required
+            value={phone}
+            onChange={setPhone}
+          />
+
+          <SentenceField
+            id={`${uid}-roll`}
+            lead="My roll number is"
+            mono
+            placeholder="2024-CS-412 (optional)"
+            value={rollNumber}
+            onChange={setRollNumber}
+          />
+
+          {event.requiresGameTag && (
+            <SentenceField
+              id={`${uid}-tag`}
+              lead={`My ${event.gameTagLabel || "in-game ID"} is`}
+              mono
+              placeholder={`${event.gameTagPlaceholder || "PlayerTag"}*`}
+              required
+              value={gameTag}
+              onChange={setGameTag}
+            />
+          )}
+        </div>
+
+        {/* 02 — SQUAD / DUO ROSTER */}
+        {event.teamMode !== "solo" && rosterStep && (
+          <div className="space-y-7">
+            <SectionHead
+              step={rosterStep}
+              title="Squad Roster"
+              aside={
+                <span className="font-mono text-xs tabular-data text-white/60">
+                  {event.minTeamSize === event.maxTeamSize
+                    ? `${event.maxTeamSize} Players`
+                    : `${event.minTeamSize}–${event.maxTeamSize} Members`}
+                </span>
+              }
+            />
+
+            <SentenceField
+              id={`${uid}-team`}
+              lead="We play as"
+              placeholder="Squad / team name*"
+              required
+              value={teamName}
+              onChange={setTeamName}
+            />
+
+            <div>
+              <p className={`${LEGEND} mb-4`}>Teammates</p>
+              <div className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
+                {teammates.map((member, idx) => {
+                  const isRequired = idx + 2 <= event.minTeamSize;
+                  return (
+                    <div key={idx} className="flex items-end gap-3">
+                      <label
+                        htmlFor={`${uid}-m-${idx}`}
+                        className="shrink-0 pb-2.5 font-mono text-xs font-bold text-[#FF8B9A]"
+                      >
+                        P{idx + 2}
+                        <span className="sr-only"> name and in-game name</span>
+                      </label>
+                      <input
+                        id={`${uid}-m-${idx}`}
+                        type="text"
+                        required={isRequired}
+                        value={member}
+                        onChange={(e) => setTeammate(idx, e.target.value)}
+                        placeholder={`Name · IGN / UID${isRequired ? "*" : " (optional)"}`}
+                        className={UNDERLINE}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 03 — ENTRY & PAYMENT */}
+        <div className="space-y-7">
+          <SectionHead
+            step={paymentStep}
+            title={
+              isTbd
+                ? "Pre-Registration"
+                : isFree
+                  ? "Free Entry Confirmation"
+                  : "NayaPay Verification"
+            }
+            aside={
+              <span
+                className={`font-mono text-sm font-bold tabular-data ${
+                  isFree ? "text-[#34d399]" : "text-[#FFD6B8]"
+                }`}
+              >
+                {isTbd ? "TBD" : isFree ? "PKR 0 · FREE" : formatPkr(effectiveFeePkr)}
+              </span>
+            }
+          />
+
+          {isTbd ? (
+            <div className="flex items-start gap-3 rounded-2xl border border-white/20 bg-[#18104a]/80 p-4">
+              <ShieldCheck
+                className="mt-0.5 h-5 w-5 shrink-0 text-[#FFD6B8]"
+                aria-hidden="true"
+              />
+              <p className="text-sm leading-relaxed text-white/80">
+                Entry fee for {event.shortName} is TBD. Submit your registration
+                now with zero payment required — we&apos;ll notify you before
+                match day.
+              </p>
+            </div>
+          ) : isFree ? null : (
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:gap-8">
+              {/* QR standee */}
+              <div className="mx-auto w-full max-w-[400px] lg:sticky lg:top-6">
+                <div
+                  className="rounded-[28px] p-[2px] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.7)]"
+                  style={{
+                    background:
+                      "linear-gradient(135deg, #ffc2a9 0%, #ff2e88 55%, #7938b9 100%)",
+                  }}
+                >
+                  <div className="rounded-[26px] bg-white p-4 text-[#111111] sm:p-5">
+                    <div className="mb-3 flex items-center justify-between gap-3">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#111111]/60">
+                        <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
+                        Scan to pay
+                      </span>
+                      <span className="rounded-full bg-[#24196b] px-2.5 py-1 font-mono text-[11px] font-bold tabular-data text-white">
+                        {formatPkr(effectiveFeePkr)}
+                      </span>
+                    </div>
+
+                    <Image
+                      src={PAYMENT_TREASURY.qrImagePath}
+                      alt="ACM UET-NC NayaPay Payment QR Code"
+                      width={972}
+                      height={1140}
+                      sizes="(min-width: 1024px) 400px, 92vw"
+                      priority
+                      className="h-auto w-full rounded-2xl object-contain"
+                    />
+
+                    <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-[#24196b]/[0.06] px-3.5 py-2.5">
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#111111]/50">
+                          Account number
+                        </p>
+                        <p className="truncate font-mono text-sm font-bold tabular-data text-[#111111]">
+                          {PAYMENT_TREASURY.accountNumber}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={copyPaymentNumber}
+                        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[#24196b] px-3.5 py-1.5 text-xs font-bold text-white transition-opacity hover:opacity-85"
+                      >
+                        {copiedNumber ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-[#34d399]" aria-hidden="true" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                            Copy
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-7">
+                {/* Amount due */}
+                <div
+                  className="overflow-hidden rounded-2xl border p-4 sm:p-5"
+                  style={{
+                    borderColor: "rgba(255,46,136,0.4)",
+                    background:
+                      "linear-gradient(135deg, rgba(255,46,136,0.18), rgba(121,56,185,0.12) 60%, transparent)",
+                  }}
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <p className={LEGEND}>Amount due</p>
+                      <p className="gamathon-climate mt-2 text-4xl leading-none text-[#FFD6B8]">
+                        {formatPkr(effectiveFeePkr)}
+                      </p>
+                    </div>
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10">
+                      <QrCode
+                        className="h-5 w-5 text-[var(--payment-gold)]"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </div>
+                  <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-white/10 pt-3 text-xs text-white/70">
+                    <span className="font-semibold text-white">
+                      {PAYMENT_TREASURY.accountTitle}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{PAYMENT_TREASURY.providerName}</span>
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-white/60">
+                    Scan the QR, pay the exact amount, then enter your TID and
+                    attach the receipt below.
+                  </p>
+                </div>
+
+                <SentenceField
+                  id={`${uid}-tid`}
+                  lead="My NayaPay TID is"
+                  mono
+                  placeholder="081249501823*"
+                  required
+                  value={jazzCashTid}
+                  onChange={setJazzCashTid}
+                />
+
+                <SentenceField
+                  id={`${uid}-sender`}
+                  lead="Sent from"
+                  placeholder="Name · 0301-XXXXXXX (optional)"
+                  value={jazzCashSender}
+                  onChange={setJazzCashSender}
+                />
+
+                {/* Receipt screenshot */}
+                <div>
+                  <span className={`${LEGEND} mb-3 block`}>
+                    Payment receipt screenshot *
+                  </span>
+                  <input
+                    ref={fileInputRef}
+                    id={`${uid}-proof`}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(e) =>
+                      handleFileSelect(e.target.files?.[0] ?? null)
+                    }
+                    className="sr-only"
+                  />
+
+                  {proofPreviewUrl && proofFile ? (
+                    <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--free-border)] bg-[var(--free-bg)] p-3.5">
+                      <div className="flex min-w-0 items-center gap-3">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={proofPreviewUrl}
+                          alt="Uploaded NayaPay payment screenshot preview"
+                          className="h-14 w-14 shrink-0 rounded-xl border border-white/15 object-cover"
+                        />
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-bold text-white">
+                            {proofFile.name}
+                          </p>
+                          <p className="font-mono text-[11px] font-semibold tabular-data text-[var(--free-ink)]">
+                            {(proofFile.size / 1024).toFixed(0)} KB · Attached
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="cursor-pointer rounded-full border border-white/30 px-3 py-1 text-xs font-semibold text-white transition-colors hover:border-white"
+                        >
+                          Swap
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleFileSelect(null)}
+                          aria-label="Remove payment screenshot"
+                          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/25 text-white/70 transition-colors hover:text-[var(--error-ink)]"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        setIsDragging(true);
+                      }}
+                      onDragLeave={() => setIsDragging(false)}
+                      onDrop={handleDrop}
+                      onClick={() => fileInputRef.current?.click()}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          fileInputRef.current?.click();
+                        }
+                      }}
+                      role="button"
+                      tabIndex={0}
+                      className={`flex cursor-pointer items-center gap-4 rounded-2xl border-2 border-dashed px-5 py-5 transition-colors ${
+                        isDragging
+                          ? "border-[#FF2E88] bg-[#FF2E88]/15"
+                          : "border-white/35 bg-white/5 hover:border-[#FF2E88]"
+                      }`}
+                    >
+                      <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10">
+                        <Upload className="h-5 w-5 text-[#FF8B9A]" aria-hidden="true" />
+                      </span>
+                      <div className="text-left">
+                        <p className="text-sm font-bold text-white">
+                          Drop NayaPay screenshot or click to upload
+                        </p>
+                        <p className="mt-0.5 flex items-center gap-1 text-[11px] text-white/60">
+                          <FileImage className="h-3 w-3" aria-hidden="true" />
+                          PNG, JPG or WebP (max 5 MB) showing TID &amp; amount
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {errorMsg && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-xl border border-[var(--error-border)] bg-[var(--error-bg)] px-4 py-3 text-xs font-medium text-[var(--error-ink)] sm:text-sm"
+          >
+            <AlertCircle
+              className="mt-0.5 h-4 w-4 shrink-0 text-[var(--error-ink)]"
+              aria-hidden="true"
+            />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        {/* Submit row */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/20 pt-6">
+          <p className="text-xs text-white/60">
+            {registrationClosed
+              ? "Registration will open once bracket details are announced."
+              : "Instant Event Pass issued on submission."}
+          </p>
+          <OchiButton
+            type="submit"
+            disabled={submitting || registrationClosed}
+            variant="arena"
+            title={
+              registrationClosed
+                ? "Registration Opens Soon"
+                : submitting
+                  ? "Issuing Pass..."
+                  : isFree
+                    ? `Lock Free Slot · ${event.shortName}`
+                    : `Lock Slot · ${formatPkr(effectiveFeePkr)}`
+            }
+            icon={
+              submitting ? (
+                <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+              ) : (
+                <Gamepad2 size={16} aria-hidden="true" />
+              )
+            }
+          />
+        </div>
+        </fieldset>
+      </form>
+
+      {/* Sticky live pass preview (same language as Contact's desk card, in arena colors) */}
+      {showPassPreview && (
+        <aside
+          aria-label="Live event pass preview"
+          className="hidden xl:block"
+        >
+          <div className="sticky top-24">
+            <div className="flex items-center justify-between gap-3 pb-3">
+              <span className="flex items-center gap-2.5">
+                <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF2E88] opacity-60" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#FF2E88]" />
+                </span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-white">
+                  Live pass
+                </span>
+              </span>
+              <span
+                className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold tabular-data ${
+                  isTbd
+                    ? "border-white/25 text-white/80"
+                    : isFree
+                      ? "border-[#34d399]/50 text-[#34d399]"
+                      : "border-white/30 text-white"
+                }`}
+              >
+                {feeText}
+              </span>
+            </div>
+
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[12px] border border-white/15 bg-black">
+              <Image
+                src={event.image}
+                alt={event.name}
+                fill
+                sizes="340px"
+                className="object-cover"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-[#120b38] via-[#120b38]/25 to-transparent"
+              />
+              <div className="absolute left-3.5 top-3 opacity-95">
+                <AcmLogo variant="color-light-text" className="h-6 w-auto" />
+              </div>
+              <h4 className="gamathon-climate absolute inset-x-4 bottom-3.5 text-2xl uppercase leading-[0.95] text-white">
+                {event.name}
+              </h4>
+            </div>
+
+            <dl className="mt-4 text-xs">
+              <div className="flex items-baseline justify-between gap-4 border-b border-white/15 py-3">
+                <dt className="shrink-0 text-[10px] uppercase tracking-wider text-white/50">
+                  Pass holder
+                </dt>
+                <dd className="min-w-0 truncate text-right font-bold text-white">
+                  {fullName.trim() || "Your Name"}
+                </dd>
+              </div>
+              {event.teamMode !== "solo" && (
+                <div className="flex items-baseline justify-between gap-4 border-b border-white/15 py-3">
+                  <dt className="shrink-0 text-[10px] uppercase tracking-wider text-white/50">
+                    Squad / team
+                  </dt>
+                  <dd className="min-w-0 truncate text-right font-bold text-white">
+                    {teamName.trim() || "Squad Name"}
+                  </dd>
+                </div>
+              )}
+              {event.requiresGameTag && (
+                <div className="flex items-baseline justify-between gap-4 border-b border-white/15 py-3">
+                  <dt className="shrink-0 text-[10px] uppercase tracking-wider text-white/50">
+                    Gamer tag
+                  </dt>
+                  <dd className="min-w-0 truncate text-right font-mono font-semibold text-white/90">
+                    {gameTag.trim() || "—"}
+                  </dd>
+                </div>
+              )}
+              <div className="flex items-baseline justify-between gap-4 border-b border-white/15 py-3">
+                <dt className="shrink-0 text-[10px] uppercase tracking-wider text-white/50">
+                  Campus
+                </dt>
+                <dd className="min-w-0 truncate text-right font-semibold text-white/90">
+                  {university.trim() || "UET New Campus / Visiting"}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="mt-4 flex items-center justify-between gap-3 text-[11px]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3 py-1 font-medium uppercase tracking-wide text-white/85">
+                <span
+                  aria-hidden="true"
+                  className={`h-2 w-2 rounded-full ${
+                    isFree || isTbd || proofFile ? "bg-[#34d399]" : "bg-[#FF2E88]"
+                  }`}
+                />
+                {isTbd
+                  ? "Pre-reg open"
+                  : isFree
+                    ? "Instant lock"
+                    : proofFile
+                      ? "Proof ready"
+                      : "Awaiting proof"}
+              </span>
+              <span className="font-mono tabular-data text-white/50">
+                UET-NC · 26–27
+              </span>
+            </div>
+          </div>
+        </aside>
+      )}
+    </div>
+  );
+}

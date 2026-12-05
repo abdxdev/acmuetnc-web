@@ -58,12 +58,12 @@ function getWingColor(wing: WingId): string {
 
 function getWingGlow(wing: WingId): string {
   if (wing === "executive") {
-    return "radial-gradient(circle at 50% 48%, rgba(255, 107, 26, 0.16) 0%, rgba(19, 32, 92, 0.24) 38%, rgba(17, 17, 17, 0) 72%)";
+    return "radial-gradient(circle at 50% 48%, rgba(255, 107, 26, 0.16) 0%, rgba(58, 29, 92, 0.24) 38%, rgba(17, 17, 17, 0) 72%)";
   }
   if (wing === "non-tech") {
-    return "radial-gradient(circle at 50% 48%, rgba(154, 70, 255, 0.18) 0%, rgba(19, 32, 92, 0.24) 38%, rgba(17, 17, 17, 0) 72%)";
+    return "radial-gradient(circle at 50% 48%, rgba(154, 70, 255, 0.18) 0%, rgba(58, 29, 92, 0.24) 38%, rgba(17, 17, 17, 0) 72%)";
   }
-  return "radial-gradient(circle at 50% 48%, rgba(24, 80, 205, 0.22) 0%, rgba(19, 32, 92, 0.28) 38%, rgba(17, 17, 17, 0) 72%)";
+  return "radial-gradient(circle at 50% 48%, rgba(24, 80, 205, 0.22) 0%, rgba(58, 29, 92, 0.28) 38%, rgba(17, 17, 17, 0) 72%)";
 }
 
 function HierarchyContent() {
@@ -280,7 +280,7 @@ function HierarchyContent() {
                 backImage={textures?.backUrl}
                 strapImage={strapUrl || undefined}
                 cardColor="#12131A"
-                strapColor="#13205C"
+                strapColor="#1B0E2A"
                 orientation="portrait"
                 finish="holographic"
                 metal={officerMetal}
@@ -551,7 +551,7 @@ function HierarchyContent() {
                           aria-pressed={isSelected}
                           className={`group relative w-full text-left px-5 py-3.5 flex items-center gap-3.5 transition-colors duration-200 cursor-pointer ${
                             isSelected
-                              ? "bg-[#13205C]"
+                              ? "bg-logo-ground"
                               : "bg-[#111111] hover:bg-[#181818]"
                           }`}
                         >

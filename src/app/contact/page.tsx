@@ -147,7 +147,10 @@ export default function ContactPage() {
         </section>
 
         <OchiContactFaq />
-        <OchiContactSocials />
+        <OchiContactSocials
+          primaryCta={{ href: "/join", label: "Join ACM Society" }}
+          secondaryCta={{ href: "/events", label: "Explore Events" }}
+        />
       </main>
 
       <OchiFooter />
