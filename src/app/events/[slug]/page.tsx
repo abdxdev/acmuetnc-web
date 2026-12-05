@@ -135,10 +135,12 @@ export default async function EventRegistrationPage({
                       <Users className="h-4 w-4 text-[#FF6B1A]" aria-hidden="true" />
                       {ev.formatLabel}
                     </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <Trophy className="h-4 w-4 text-[#FF6B1A]" aria-hidden="true" />
-                      {ev.prizePoolOrPerks}
-                    </span>
+                    {ev.prizePoolOrPerks && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Trophy className="h-4 w-4 text-[#FF6B1A]" aria-hidden="true" />
+                        {ev.prizePoolOrPerks}
+                      </span>
+                    )}
                   </div>
                 </div>
 

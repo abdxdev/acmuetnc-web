@@ -20,7 +20,18 @@ export function getRegistrationNotificationRecipients(): string[] {
   return dedupeEmails([getChapterPresidentEmail(), getAdminInquiryEmail()]);
 }
 
+/** Public info / reply-to address shown to attendees. */
+export const CHAPTER_INFO_EMAIL = "contact@acmuetnc.tech";
+
 export const CHAPTER_CONTACT_EMAIL = getAdminInquiryEmail();
+
+export interface EmailAttachment {
+  filename: string;
+  content: Buffer;
+  contentType?: string;
+  /** Set to embed the file inline, referenced from HTML as src="cid:<contentId>". */
+  contentId?: string;
+}
 
 function dedupeEmails(emails: string[]): string[] {
   const seen = new Set<string>();
@@ -68,6 +79,7 @@ export async function sendChapterEmail({
   replyTo,
   text,
   html,
+  attachments,
 }: {
   to?: string | string[];
   from?: string;
@@ -75,6 +87,7 @@ export async function sendChapterEmail({
   replyTo?: string;
   text: string;
   html: string;
+  attachments?: EmailAttachment[];
 }): Promise<EmailDeliveryResult> {
   const rawRecipients = Array.isArray(to) ? to : [to || getAdminInquiryEmail()];
   const recipientList = dedupeEmails(rawRecipients);
@@ -110,6 +123,14 @@ export async function sendChapterEmail({
       subject,
       text,
       html,
+      attachments: attachments?.length
+        ? attachments.map((a) => ({
+            filename: a.filename,
+            content: a.content,
+            contentType: a.contentType,
+            contentId: a.contentId,
+          }))
+        : undefined,
     });
 
     if (error) {

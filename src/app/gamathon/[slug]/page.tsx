@@ -137,16 +137,18 @@ export default async function GamathonBracketPage({
                 </p>
 
                 {/* Compact Spec Strip */}
-                <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 border-y border-white/12 py-4">
-                  <div>
-                    <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/55">
-                      <Trophy className="h-3.5 w-3.5 text-[#FFD6B8]" aria-hidden="true" />
-                      Prize
-                    </span>
-                    <p className="mt-1 text-xs font-bold text-white leading-snug">
-                      {game.prizePoolOrPerks.split(" + ")[0]}
-                    </p>
-                  </div>
+                <div className={`mt-5 grid grid-cols-2 gap-3 border-y border-white/12 py-4 ${game.prizePoolOrPerks ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}>
+                  {game.prizePoolOrPerks && (
+                    <div>
+                      <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/55">
+                        <Trophy className="h-3.5 w-3.5 text-[#FFD6B8]" aria-hidden="true" />
+                        Prize
+                      </span>
+                      <p className="mt-1 text-xs font-bold text-white leading-snug">
+                        {game.prizePoolOrPerks.split(" + ")[0]}
+                      </p>
+                    </div>
+                  )}
                   <div>
                     <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/55">
                       <Users className="h-3.5 w-3.5 text-[#FF2E88]" aria-hidden="true" />

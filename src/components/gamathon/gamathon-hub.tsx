@@ -126,10 +126,12 @@ function BracketsExplorer() {
                       <MapPin className="h-3.5 w-3.5 text-[#FF8B9A]" aria-hidden="true" />
                       <span>{game.formatLabel}</span>
                     </p>
-                    <p className="flex items-center gap-2">
-                      <Trophy className="h-3.5 w-3.5 text-[#FFD6B8]" aria-hidden="true" />
-                      <span className="font-semibold text-[#FFD6B8]">Prize: {game.prizePoolOrPerks}</span>
-                    </p>
+                    {game.prizePoolOrPerks && (
+                      <p className="flex items-center gap-2">
+                        <Trophy className="h-3.5 w-3.5 text-[#FFD6B8]" aria-hidden="true" />
+                        <span className="font-semibold text-[#FFD6B8]">Prize: {game.prizePoolOrPerks}</span>
+                      </p>
+                    )}
                   </div>
                 </div>
 

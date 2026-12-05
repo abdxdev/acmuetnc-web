@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import { ALL_REGISTERABLE_EVENTS } from "@/data/events";
@@ -7,15 +7,28 @@ import {
   getSupabaseAdmin,
   PAYMENT_PROOFS_BUCKET,
 } from "@/lib/supabase/admin";
+import { logoAttachment } from "@/lib/email-logo";
 import {
-  getAdminInquiryEmail,
+  CHAPTER_INFO_EMAIL,
   getRegistrationNotificationRecipients,
   sendChapterEmail,
 } from "@/lib/mailer";
-
-const DATA_DIR = path.join(process.cwd(), ".data", "registrations");
-const PROOFS_DIR = path.join(DATA_DIR, "proofs");
-const INDEX_FILE = path.join(DATA_DIR, "records.json");
+import {
+  LOCAL_PROOFS_DIR,
+  readLocalRecords,
+  writeLocalRecords,
+  type RegistrationView,
+  type StoredRegistrationRecord,
+} from "@/lib/registration-store";
+import {
+  buildReviewUrl,
+  createReviewToken,
+  getSiteOrigin,
+} from "@/lib/registration-review-token";
+import {
+  buildAttendeeReceivedEmail,
+  buildManagerEmail,
+} from "@/lib/registration-emails";
 
 const ALLOWED_PROOF_TYPES = new Set([
   "image/png",
@@ -24,39 +37,6 @@ const ALLOWED_PROOF_TYPES = new Set([
   "image/webp",
 ]);
 const MAX_PROOF_BYTES = 5 * 1024 * 1024; // 5 MB
-
-export interface StoredRegistrationRecord {
-  passCode: string;
-  submittedAt: string;
-  eventId: string;
-  eventName: string;
-  category: string;
-  trackId: string | null;
-  trackLabel: string | null;
-  feePkr: number;
-  paymentStatus: "FREE_CONFIRMED" | "PROOF_SUBMITTED_PENDING_VERIFY";
-  fullName: string;
-  email: string;
-  phone: string;
-  university: string;
-  rollNumber: string;
-  teamName: string | null;
-  teammates: string[];
-  gameTag: string | null;
-  paymentTid: string | null;
-  paymentSender: string | null;
-  proofFilePath: string | null;
-}
-
-async function readLocalRecords(): Promise<StoredRegistrationRecord[]> {
-  try {
-    const raw = await readFile(INDEX_FILE, "utf8");
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
 
 export async function GET() {
   const supabase = getSupabaseAdmin();
@@ -236,120 +216,80 @@ export async function POST(request: Request) {
     const paymentStatus: StoredRegistrationRecord["paymentStatus"] =
       requiresPayment ? "PROOF_SUBMITTED_PENDING_VERIFY" : "FREE_CONFIRMED";
 
-    const esc = (s: string) =>
-      s
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    const origin = getSiteOrigin(request.url);
+    const registration: RegistrationView = {
+      passCode,
+      submittedAt,
+      eventId: event.id,
+      eventName: event.name,
+      category: event.category,
+      trackLabel: selectedTrack?.label ?? null,
+      feePkr: effectiveFeePkr,
+      paymentStatus,
+      fullName,
+      email,
+      phone,
+      university,
+      rollNumber,
+      teamName,
+      teammates,
+      gameTag,
+      paymentTid: requiresPayment ? paymentTid : null,
+      paymentSender: requiresPayment ? paymentSender : null,
+    };
 
+    // 1) Attendee gets a confirmation styled like the site.
+    // 2) Managers get the details + the payment screenshot attached, with
+    //    Verify / Decline buttons (paid registrations only). Their decision
+    //    emails the attendee from /api/registrations/review.
     const notifyChapterRegistration = async (hasProof: boolean) => {
-      const feeLabel =
-        effectiveFeePkr === 0 ? "Free / TBD" : `PKR ${effectiveFeePkr}`;
-      const statusLabel =
-        paymentStatus === "PROOF_SUBMITTED_PENDING_VERIFY"
-          ? "Payment proof received — pending verification"
-          : "Confirmed";
-      const supportEmail = getAdminInquiryEmail();
+      const proofFilename =
+        hasProof && proofExt ? `${passCode}-payment-proof.${proofExt}` : null;
+      const verifyToken = requiresPayment
+        ? createReviewToken(passCode, "verify")
+        : null;
+      const declineToken = requiresPayment
+        ? createReviewToken(passCode, "decline")
+        : null;
 
-      const adminSubject = `[ACM Registration ${passCode}] ${event.name} — ${fullName}`;
-      const adminText = [
-        `Pass Code: ${passCode}`,
-        `Event: ${event.name}${selectedTrack ? ` (${selectedTrack.label})` : ""}`,
-        `Fee: ${feeLabel}`,
-        `Payment Status: ${paymentStatus}`,
-        `Participant: ${fullName}`,
-        `Email: ${email}`,
-        `Phone: ${phone}`,
-        `University: ${university}${rollNumber ? ` · Roll No: ${rollNumber}` : ""}`,
-        teamName ? `Team: ${teamName}` : null,
-        teammates.length ? `Teammates: ${teammates.join(", ")}` : null,
-        gameTag ? `Tag/Handle: ${gameTag}` : null,
-        requiresPayment ? `Payment TID: ${paymentTid || "N/A"}` : null,
-        requiresPayment && paymentSender
-          ? `Payment Sender: ${paymentSender}`
-          : null,
-        `Payment Proof Uploaded: ${hasProof ? "Yes" : "No"}`,
-      ]
-        .filter(Boolean)
-        .join("\n");
-      const adminHtml = `<div style="font-family:sans-serif;max-width:600px;padding:16px;">
-          <h2 style="margin:0 0 8px;">New Event Registration (${esc(passCode)})</h2>
-          <p style="color:#555;margin:0 0 16px;"><strong>${esc(event.name)}</strong>${selectedTrack ? ` — ${esc(selectedTrack.label)}` : ""}</p>
-          <table style="border-collapse:collapse;width:100%;font-size:14px;">
-            <tr><td style="padding:6px 0;color:#666;">Participant</td><td><strong>${esc(fullName)}</strong></td></tr>
-            <tr><td style="padding:6px 0;color:#666;">University</td><td>${esc(university)}${rollNumber ? ` · ${esc(rollNumber)}` : ""}</td></tr>
-            <tr><td style="padding:6px 0;color:#666;">Email</td><td>${esc(email)}</td></tr>
-            <tr><td style="padding:6px 0;color:#666;">Phone</td><td>${esc(phone)}</td></tr>
-            ${teamName ? `<tr><td style="padding:6px 0;color:#666;">Team</td><td>${esc(teamName)}</td></tr>` : ""}
-            ${teammates.length ? `<tr><td style="padding:6px 0;color:#666;">Teammates</td><td>${esc(teammates.join(", "))}</td></tr>` : ""}
-            ${gameTag ? `<tr><td style="padding:6px 0;color:#666;">Tag / Handle</td><td>${esc(gameTag)}</td></tr>` : ""}
-            <tr><td style="padding:6px 0;color:#666;">Fee</td><td><strong>${esc(feeLabel)}</strong> (${esc(paymentStatus)})</td></tr>
-            ${requiresPayment ? `<tr><td style="padding:6px 0;color:#666;">Payment TID</td><td><strong>${esc(paymentTid || "N/A")}</strong>${paymentSender ? ` (${esc(paymentSender)})` : ""}</td></tr>` : ""}
-            <tr><td style="padding:6px 0;color:#666;">Receipt Proof</td><td>${hasProof ? "Uploaded" : "Not required"}</td></tr>
-          </table>
-        </div>`;
+      const attendeeEmail = buildAttendeeReceivedEmail(registration, origin);
+      const managerEmail = buildManagerEmail(registration, origin, {
+        hasProof,
+        proofFilename,
+        verifyUrl: verifyToken ? buildReviewUrl(origin, verifyToken) : null,
+        declineUrl: declineToken ? buildReviewUrl(origin, declineToken) : null,
+      });
 
-      const chapterRecipients = getRegistrationNotificationRecipients();
+      const attachments = [
+        logoAttachment(),
+        ...(hasProof && proofBuffer && proofFilename
+          ? [
+              {
+                filename: proofFilename,
+                content: proofBuffer,
+                contentType: proofMimeType ?? undefined,
+              },
+            ]
+          : []),
+      ];
 
       const [registrantResult, ...chapterResults] = await Promise.all([
         sendChapterEmail({
           to: email,
-          replyTo: supportEmail,
-          subject: `[ACM UET-NC ${passCode}] ${
-            requiresPayment
-              ? "Registration Received (Pending Verification)"
-              : "Registration Confirmed"
-          } — ${event.name}`,
-          text: [
-            `Hi ${fullName},`,
-            "",
-            `Your registration for ${event.name}${selectedTrack ? ` (${selectedTrack.label})` : ""} has been recorded by ACM Student Chapter — UET New Campus.`,
-            "",
-            `Pass Code: ${passCode}`,
-            `Event: ${event.name}${selectedTrack ? ` (${selectedTrack.label})` : ""}`,
-            `Status: ${statusLabel}`,
-            `Fee: ${feeLabel}`,
-            `University: ${university}${rollNumber ? ` · Roll No: ${rollNumber}` : ""}`,
-            teamName ? `Team: ${teamName}` : null,
-            teammates.length ? `Teammates: ${teammates.join(", ")}` : null,
-            gameTag ? `Tag/Handle: ${gameTag}` : null,
-            requiresPayment ? `Payment TID: ${paymentTid || "N/A"}` : null,
-            "",
-            requiresPayment
-              ? "Our treasury desk will verify your payment proof shortly. Keep your Pass Code handy for check-in."
-              : "Keep your Pass Code handy for event check-in.",
-            `For registration inquiries, contact ${supportEmail}.`,
-          ]
-            .filter((line) => line !== null)
-            .join("\n"),
-          html: `<div style="font-family:sans-serif;max-width:600px;padding:16px;color:#111;">
-            <h2 style="margin:0 0 8px;">ACM UET-NC Registration Pass (${esc(passCode)})</h2>
-            <p style="color:#444;margin:0 0 16px;">Hi <strong>${esc(fullName)}</strong>, your registration for <strong>${esc(event.name)}</strong>${selectedTrack ? ` — ${esc(selectedTrack.label)}` : ""} has been received.</p>
-            <table style="border-collapse:collapse;width:100%;font-size:14px;">
-              <tr><td style="padding:6px 0;color:#666;">Pass Code</td><td><strong>${esc(passCode)}</strong></td></tr>
-              <tr><td style="padding:6px 0;color:#666;">Status</td><td><strong>${esc(statusLabel)}</strong></td></tr>
-              <tr><td style="padding:6px 0;color:#666;">Fee</td><td><strong>${esc(feeLabel)}</strong></td></tr>
-              <tr><td style="padding:6px 0;color:#666;">University</td><td>${esc(university)}${rollNumber ? ` · ${esc(rollNumber)}` : ""}</td></tr>
-              ${teamName ? `<tr><td style="padding:6px 0;color:#666;">Team</td><td>${esc(teamName)}</td></tr>` : ""}
-              ${teammates.length ? `<tr><td style="padding:6px 0;color:#666;">Teammates</td><td>${esc(teammates.join(", "))}</td></tr>` : ""}
-              ${gameTag ? `<tr><td style="padding:6px 0;color:#666;">Tag / Handle</td><td>${esc(gameTag)}</td></tr>` : ""}
-              ${requiresPayment ? `<tr><td style="padding:6px 0;color:#666;">Payment TID</td><td><strong>${esc(paymentTid || "N/A")}</strong></td></tr>` : ""}
-            </table>
-            <p style="margin:16px 0 0;font-size:13px;color:#555;">${
-              requiresPayment
-                ? "Our treasury desk will verify your payment proof shortly. Keep your Pass Code ready for check-in."
-                : "Keep your Pass Code ready for event check-in."
-            } For registration inquiries, reach out to <a href="mailto:${esc(supportEmail)}">${esc(supportEmail)}</a>.</p>
-          </div>`,
+          replyTo: CHAPTER_INFO_EMAIL,
+          subject: attendeeEmail.subject,
+          text: attendeeEmail.text,
+          html: attendeeEmail.html,
+          attachments: [logoAttachment()],
         }),
-        ...chapterRecipients.map((recipient) =>
+        ...getRegistrationNotificationRecipients().map((recipient) =>
           sendChapterEmail({
             to: recipient,
-            subject: adminSubject,
             replyTo: email,
-            text: adminText,
-            html: adminHtml,
+            subject: managerEmail.subject,
+            text: managerEmail.text,
+            html: managerEmail.html,
+            attachments,
           })
         ),
       ]);
@@ -470,9 +410,9 @@ export async function POST(request: Request) {
     // Local filesystem fallback when Supabase env vars are not yet configured
     let savedProofRelative: string | null = null;
     if (requiresPayment && proofBuffer && proofExt) {
-      await mkdir(PROOFS_DIR, { recursive: true });
+      await mkdir(LOCAL_PROOFS_DIR, { recursive: true });
       const fileSlug = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}.${proofExt}`;
-      await writeFile(path.join(PROOFS_DIR, fileSlug), proofBuffer);
+      await writeFile(path.join(LOCAL_PROOFS_DIR, fileSlug), proofBuffer);
       savedProofRelative = `.data/registrations/proofs/${fileSlug}`;
     }
 
@@ -499,10 +439,9 @@ export async function POST(request: Request) {
       proofFilePath: savedProofRelative,
     };
 
-    await mkdir(DATA_DIR, { recursive: true });
     const existing = await readLocalRecords();
     existing.unshift(record);
-    await writeFile(INDEX_FILE, JSON.stringify(existing, null, 2), "utf8");
+    await writeLocalRecords(existing);
 
     const emailDelivery = await notifyChapterRegistration(
       Boolean(record.proofFilePath)
