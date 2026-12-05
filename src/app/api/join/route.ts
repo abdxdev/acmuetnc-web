@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
-import { getAdminInquiryEmail, sendChapterEmail } from "@/lib/mailer";
+import { CHAPTER_INFO_EMAIL, sendChapterEmail } from "@/lib/mailer";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 const DATA_DIR = path.join(process.cwd(), ".data", "memberships");
@@ -201,7 +201,7 @@ export async function POST(request: Request) {
         .replace(/"/g, "&quot;");
 
     const emailDelivery = await sendChapterEmail({
-      to: getAdminInquiryEmail(),
+      to: CHAPTER_INFO_EMAIL,
       subject: `[ACM Join Application ${record.memberCode}] ${record.fullName} — ${record.wingLabel}`,
       replyTo: record.email,
       text: [

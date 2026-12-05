@@ -1,15 +1,10 @@
 import { Resend } from "resend";
 
 export const DEFAULT_FROM_EMAIL = "ACM UET-NC <no-reply@acmuetnc.tech>";
-export const DEFAULT_ADMIN_EMAIL = "abdulrahman.abd.dev@gmail.com";
 export const DEFAULT_PRESIDENT_EMAIL = "acmuetnewcampus@gmail.com";
 
 export function getSenderEmail(): string {
   return process.env.RESEND_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL;
-}
-
-export function getAdminInquiryEmail(): string {
-  return process.env.CONTACT_TO_EMAIL?.trim() || DEFAULT_ADMIN_EMAIL;
 }
 
 export function getChapterPresidentEmail(): string {
@@ -17,13 +12,11 @@ export function getChapterPresidentEmail(): string {
 }
 
 export function getRegistrationNotificationRecipients(): string[] {
-  return dedupeEmails([getChapterPresidentEmail(), getAdminInquiryEmail()]);
+  return dedupeEmails([getChapterPresidentEmail()]);
 }
 
 /** Public info / reply-to address shown to attendees. */
 export const CHAPTER_INFO_EMAIL = "contact@acmuetnc.tech";
-
-export const CHAPTER_CONTACT_EMAIL = getAdminInquiryEmail();
 
 export interface EmailAttachment {
   filename: string;
@@ -89,7 +82,7 @@ export async function sendChapterEmail({
   html: string;
   attachments?: EmailAttachment[];
 }): Promise<EmailDeliveryResult> {
-  const rawRecipients = Array.isArray(to) ? to : [to || getAdminInquiryEmail()];
+  const rawRecipients = Array.isArray(to) ? to : [to || CHAPTER_INFO_EMAIL];
   const recipientList = dedupeEmails(rawRecipients);
   const recipientLabel = recipientList.join(", ");
   const sender = from?.trim() || getSenderEmail();
