@@ -15,7 +15,12 @@ import { OchiNavbar } from "@/components/ochi/navbar";
 import { OchiFooter } from "@/components/ochi/footer";
 import { Rounded } from "@/components/ochi/rounded-button";
 
+const PLACEHOLDER_SLUG = "__placeholder__";
+
 export function generateStaticParams() {
+  if (UPCOMING_CHAPTER_EVENTS.length === 0) {
+    return [{ slug: PLACEHOLDER_SLUG }];
+  }
   return UPCOMING_CHAPTER_EVENTS.map((ev) => ({ slug: ev.slug }));
 }
 
@@ -23,6 +28,9 @@ export async function generateMetadata({
   params,
 }: PageProps<"/events/[slug]">): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === PLACEHOLDER_SLUG) {
+    return { title: "Event Not Found | ACM UET-NC" };
+  }
   const ev = getChapterEventBySlug(slug);
   if (!ev) return { title: "Event Not Found | ACM UET-NC" };
 
@@ -36,6 +44,7 @@ export default async function EventRegistrationPage({
   params,
 }: PageProps<"/events/[slug]">) {
   const { slug } = await params;
+  if (slug === PLACEHOLDER_SLUG) notFound();
   const ev = getChapterEventBySlug(slug);
   if (!ev) notFound();
 
