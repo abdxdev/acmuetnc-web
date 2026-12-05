@@ -185,7 +185,7 @@ export function GamathonRegistrationForm({
             <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
               {issuedPass.paymentStatus === "FREE_CONFIRMED"
-                ? "Slot Confirmed — Free Admission"
+                ? "Slot Confirmed"
                 : "Registration & Payment Proof Logged"}
             </span>
           </div>
@@ -195,7 +195,7 @@ export function GamathonRegistrationForm({
           </h3>
           <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/80 sm:text-base">
             {issuedPass.paymentStatus === "FREE_CONFIRMED"
-              ? "Your entry is confirmed. Keep your pass serial below and carry your university student ID for check-in."
+              ? "Your slot is confirmed. Keep your pass serial below and carry your university student ID for check-in."
               : "Your NayaPay TID and receipt screenshot have been queued for chapter treasury verification. Bring your pass code on match day."}
           </p>
 
@@ -533,23 +533,14 @@ export function GamathonRegistrationForm({
         )}
 
         {/* 03 — ENTRY & PAYMENT */}
+        {!isFree && (
         <div className="space-y-7">
           <SectionHead
             step={paymentStep}
-            title={
-              isTbd
-                ? "Pre-Registration"
-                : isFree
-                  ? "Free Entry Confirmation"
-                  : "NayaPay Verification"
-            }
+            title={isTbd ? "Pre-Registration" : "NayaPay Verification"}
             aside={
-              <span
-                className={`font-mono text-sm font-bold tabular-data ${
-                  isFree ? "text-[#34d399]" : "text-[#FFD6B8]"
-                }`}
-              >
-                {isTbd ? "TBD" : isFree ? "PKR 0 · FREE" : formatPkr(effectiveFeePkr)}
+              <span className="font-mono text-sm font-bold tabular-data text-[#FFD6B8]">
+                {isTbd ? "TBD" : formatPkr(effectiveFeePkr)}
               </span>
             }
           />
@@ -566,7 +557,7 @@ export function GamathonRegistrationForm({
                 match day.
               </p>
             </div>
-          ) : isFree ? null : (
+          ) : (
             <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:gap-8">
               {/* QR standee */}
               <div className="mx-auto w-full max-w-[400px] lg:sticky lg:top-6">
@@ -778,6 +769,7 @@ export function GamathonRegistrationForm({
             </div>
           )}
         </div>
+        )}
 
         {errorMsg && (
           <div
@@ -808,9 +800,7 @@ export function GamathonRegistrationForm({
                 ? "Registration Opens Soon"
                 : submitting
                   ? "Issuing Pass..."
-                  : isFree
-                    ? `Lock Free Slot · ${event.shortName}`
-                    : `Lock Slot · ${formatPkr(effectiveFeePkr)}`
+                  : `Lock Slot · ${event.shortName}`
             }
             icon={
               submitting ? (
