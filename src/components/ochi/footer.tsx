@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { AcmLogo } from "@/components/acm-logo";
 import { CHAPTER_CONTACT_EMAIL } from "@/data/contact";
-import { SITE_DEVELOPER } from "@/data/credits";
+import { SITE_DEVELOPER, SITE_REPO } from "@/data/credits";
 import { hierarchyData } from "@/data/hierarchy";
 import { LinkHover, TextMask } from "./animations";
 
@@ -140,6 +140,31 @@ export function OchiFooter() {
               </li>
             ))}
           </ul>
+        </div>
+
+        <div className="pt-6 border-t border-white/10 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-sm text-[#A3A3A3]">
+          <p>
+            Want to contribute to this website? You&apos;re welcome — open a PR
+            and show your skills on GitHub.
+          </p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+            <a
+              href={SITE_REPO.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-flash font-medium text-[#FF6B1A] w-fit whitespace-nowrap"
+            >
+              {SITE_REPO.label} ↗
+            </a>
+            <a
+              href={SITE_REPO.issues.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-flash font-medium text-[#FF6B1A] w-fit whitespace-nowrap"
+            >
+              {SITE_REPO.issues.label} ↗
+            </a>
+          </div>
         </div>
       </div>
     </footer>

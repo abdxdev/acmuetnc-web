@@ -6,6 +6,8 @@ import {
   CONTACT_TOPICS_BY_ID,
   type ContactTopicId,
 } from "@/data/contact";
+import { buildContactInquiryEmail } from "@/lib/chapter-emails";
+import { logoAttachment } from "@/lib/email-logo";
 import { CHAPTER_INFO_EMAIL, sendChapterEmail } from "@/lib/mailer";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
@@ -173,39 +175,25 @@ export async function POST(request: Request) {
       await writeFile(INDEX_FILE, JSON.stringify(existing, null, 2), "utf8");
     }
 
-    const esc = (s: string) =>
-      s
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    const notification = buildContactInquiryEmail({
+      ticketCode: record.ticketCode,
+      submittedAt: record.submittedAt,
+      topicLabel: topicMeta.label,
+      routedDesk: record.routedDesk,
+      fullName: record.fullName,
+      email: record.email,
+      phone: record.phone,
+      organization: record.organization,
+      message: record.message,
+    });
 
     const emailDelivery = await sendChapterEmail({
       to: CHAPTER_INFO_EMAIL,
-      subject: `[ACM UET-NC ${record.ticketCode}] ${topicMeta.label} — ${record.fullName}`,
+      subject: notification.subject,
       replyTo: record.email,
-      text: [
-        `Ticket: ${record.ticketCode}`,
-        `Routed Desk: ${record.routedDesk}`,
-        `Name: ${record.fullName}`,
-        `Email: ${record.email}`,
-        `Phone: ${record.phone || "N/A"}`,
-        `Organization: ${record.organization}`,
-        "",
-        "Message:",
-        record.message,
-      ].join("\n"),
-      html: `<div style="font-family:sans-serif;max-width:600px;padding:16px;">
-        <h2 style="margin:0 0 8px;">ACM UET-NC Website Inquiry (${esc(record.ticketCode)})</h2>
-        <p style="color:#555;margin:0 0 16px;">Routed to <strong>${esc(record.routedDesk)}</strong></p>
-        <table style="border-collapse:collapse;width:100%;font-size:14px;">
-          <tr><td style="padding:6px 0;color:#666;">Name</td><td style="padding:6px 0;"><strong>${esc(record.fullName)}</strong></td></tr>
-          <tr><td style="padding:6px 0;color:#666;">Email</td><td style="padding:6px 0;">${esc(record.email)}</td></tr>
-          <tr><td style="padding:6px 0;color:#666;">Phone</td><td style="padding:6px 0;">${esc(record.phone || "N/A")}</td></tr>
-          <tr><td style="padding:6px 0;color:#666;">Organization</td><td style="padding:6px 0;">${esc(record.organization)}</td></tr>
-        </table>
-        <div style="margin-top:16px;padding:12px;background:#f5f5f5;border-radius:8px;white-space:pre-wrap;">${esc(record.message)}</div>
-      </div>`,
+      text: notification.text,
+      html: notification.html,
+      attachments: [logoAttachment()],
     });
 
     if (supabase && emailDelivery.sent) {

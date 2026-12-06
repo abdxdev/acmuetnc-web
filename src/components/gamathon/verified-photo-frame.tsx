@@ -689,7 +689,7 @@ export function VerifiedPhotoFrame({
     }
   };
 
-  const shareCaption = `I'm playing ${attendee.eventName} at Gamathon 4.0 — ACM UET New Campus, 22 December! Register your squad at https://gamathon.acmuetnc.tech #Gamathon4 #ACMUETNC @acmuetnewcampus`;
+  const shareCaption = `I'm playing ${attendee.eventName} at Gamathon 4.0 — ACM UET New Campus, 22 December! Drop a like — the most-liked post gets free games all day! Register your squad at https://gamathon.acmuetnc.tech #Gamathon4 #ACMUETNC @acmuetnewcampus`;
 
   const handleCopyCaption = async () => {
     try {
@@ -755,13 +755,19 @@ export function VerifiedPhotoFrame({
                   Drop your picture into the official{" "}
                   <strong className="text-white">Gamathon 4.0 frame</strong> and
                   share it on{" "}
-                  <strong className="text-[#FFD6B8]">LinkedIn</strong> or
-                  Instagram, tagging{" "}
+                  <strong className="text-[#FFD6B8]">LinkedIn</strong> or a{" "}
+                  <strong className="text-[#FFD6B8]">
+                    public Instagram account
+                  </strong>
+                  , tagging{" "}
                   <span className="font-mono text-[#FF8B9A]">
                     @acmuetnewcampus
                   </span>{" "}
                   &amp;{" "}
-                  <span className="font-mono text-[#FF8B9A]">#Gamathon4</span>.
+                  <span className="font-mono text-[#FF8B9A]">#Gamathon4</span>.{" "}
+                  <strong className="text-[#34d399]">
+                    The most-liked post gets free games all day!
+                  </strong>
                 </p>
               </div>
             </div>
@@ -973,8 +979,11 @@ export function VerifiedPhotoFrame({
                       <li>Upload your photo, then download the framed PNG.</li>
                       <li>
                         Post it on{" "}
-                        <strong className="text-white">LinkedIn</strong> or
-                        Instagram and paste the copied caption.
+                        <strong className="text-white">LinkedIn</strong> or a{" "}
+                        <strong className="text-white">
+                          public Instagram account
+                        </strong>{" "}
+                        and paste the copied caption.
                       </li>
                       <li>
                         Tag{" "}
@@ -984,8 +993,11 @@ export function VerifiedPhotoFrame({
                         and include{" "}
                         <span className="font-mono text-[#FFC2A9]">
                           #Gamathon4
-                        </span>
-                        .
+                        </span>{" "}
+                        — the post with the{" "}
+                        <strong className="text-[#34d399]">
+                          most likes gets free games all day!
+                        </strong>
                       </li>
                     </ol>
                   </div>

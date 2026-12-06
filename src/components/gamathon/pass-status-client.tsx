@@ -267,7 +267,7 @@ const HOW_IT_WORKS = [
   {
     n: "03",
     title: "Unlock the extras",
-    body: "Verified players print their pass, unlock the photo frame and get a shot at a free game.",
+    body: "Verified players print their pass, unlock the photo frame, and the most-liked post gets free games all day.",
   },
 ];
 
@@ -312,15 +312,15 @@ function LockedTeaser() {
             Locked until verified
           </span>
           <h3 className="gamathon-climate mt-3 text-2xl uppercase leading-tight text-white sm:text-3xl">
-            Player Photo Frame &amp; Free Game Challenge
+            Player Photo Frame &amp; Free Games All Day
           </h3>
           <p className="mt-3 text-sm leading-relaxed text-white/80">
             Once our core team verifies your payment screenshot, come back here
             to drop your photo into the official{" "}
             <strong className="text-white">Gamathon 4.0 frame</strong>. Post it
             on LinkedIn or a public Instagram account — the post with the most
-            likes gets to play{" "}
-            <strong className="text-[#34d399]">any game of their choice FREE!</strong>
+            likes gets{" "}
+            <strong className="text-[#34d399]">free games all day!</strong>
           </p>
         </div>
         <Image

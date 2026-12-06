@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
+import { buildJoinApplicationEmail } from "@/lib/chapter-emails";
+import { logoAttachment } from "@/lib/email-logo";
 import { CHAPTER_INFO_EMAIL, sendChapterEmail } from "@/lib/mailer";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
@@ -193,41 +195,27 @@ export async function POST(request: Request) {
       await writeFile(INDEX_FILE, JSON.stringify(existing, null, 2), "utf8");
     }
 
-    const esc = (s: string) =>
-      s
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    const notification = buildJoinApplicationEmail({
+      memberCode: record.memberCode,
+      submittedAt: record.submittedAt,
+      wingLabel: record.wingLabel,
+      fullName: record.fullName,
+      email: record.email,
+      phone: record.phone,
+      rollNumber: record.rollNumber,
+      department: record.department,
+      semester: record.semester,
+      portfolioUrl: record.portfolioUrl,
+      motivation: record.motivation,
+    });
 
     const emailDelivery = await sendChapterEmail({
       to: CHAPTER_INFO_EMAIL,
-      subject: `[ACM Join Application ${record.memberCode}] ${record.fullName} — ${record.wingLabel}`,
+      subject: notification.subject,
       replyTo: record.email,
-      text: [
-        `Application ID: ${record.memberCode}`,
-        `Wing: ${record.wingLabel}`,
-        `Name: ${record.fullName}`,
-        `Roll No: ${record.rollNumber} | Dept: ${record.department} | Semester: ${record.semester}`,
-        `Email: ${record.email}`,
-        `Phone: ${record.phone}`,
-        `Portfolio/GitHub: ${record.portfolioUrl || "N/A"}`,
-        "",
-        "Statement:",
-        record.motivation,
-      ].join("\n"),
-      html: `<div style="font-family:sans-serif;max-width:600px;padding:16px;">
-        <h2 style="margin:0 0 8px;">New ACM Society Application (${esc(record.memberCode)})</h2>
-        <p style="color:#555;margin:0 0 16px;">Preferred Wing: <strong>${esc(record.wingLabel)}</strong></p>
-        <table style="border-collapse:collapse;width:100%;font-size:14px;">
-          <tr><td style="padding:6px 0;color:#666;">Name</td><td><strong>${esc(record.fullName)}</strong></td></tr>
-          <tr><td style="padding:6px 0;color:#666;">Student ID</td><td>${esc(record.rollNumber)} · ${esc(record.department)} (Sem ${esc(record.semester)})</td></tr>
-          <tr><td style="padding:6px 0;color:#666;">Email</td><td>${esc(record.email)}</td></tr>
-          <tr><td style="padding:6px 0;color:#666;">WhatsApp</td><td>${esc(record.phone)}</td></tr>
-          <tr><td style="padding:6px 0;color:#666;">Portfolio</td><td>${esc(record.portfolioUrl || "N/A")}</td></tr>
-        </table>
-        <div style="margin-top:16px;padding:12px;background:#f5f5f5;border-radius:8px;white-space:pre-wrap;">${esc(record.motivation)}</div>
-      </div>`,
+      text: notification.text,
+      html: notification.html,
+      attachments: [logoAttachment()],
     });
 
     if (supabase && emailDelivery.sent) {

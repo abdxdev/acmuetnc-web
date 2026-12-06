@@ -1,50 +1,35 @@
 import { ALL_REGISTERABLE_EVENTS, GAMATHON_EVENT_INFO } from "@/data/events";
 import { GAMATHON_ORIGIN, MAIN_ORIGIN } from "@/lib/domains";
-import { EMAIL_LOGO_SRC } from "@/lib/email-logo";
+import {
+  FONT_SANS,
+  button,
+  detailRows,
+  emailShell,
+  esc,
+  firstName,
+  link,
+  nl2br,
+  panelHeading,
+  paragraph,
+  pill,
+  themeForCategory,
+  ticketCard,
+  type BuiltEmail,
+  type EmailTheme,
+  type Row,
+} from "@/lib/email-layout";
 import { CHAPTER_INFO_EMAIL } from "@/lib/mailer";
 import type { RegistrationView, ReviewDecision } from "@/lib/registration-store";
 
 /* ──────────────────────────────────────────────────────────────────────────
  * Email templates for the registration flow.
- * Styling mirrors the site (DESIGN.md): #111 ground, #181818 surface, ACM
- * Signal Orange accent, prism-gradient top bar, mono data labels. Gamathon
- * registrations switch to the Gamathon indigo / electric-pink palette.
- * Everything is table-based with inline styles so it survives email clients.
+ * Visual language lives in `email-layout.ts` (mirrors the site: #111 ground,
+ * plum header + marquee band, display-type headings, pill buttons, credential
+ * pass card). Gamathon registrations switch to the indigo / pink arena palette.
  * ────────────────────────────────────────────────────────────────────────── */
 
-const FONT_SANS = "'Helvetica Neue',Helvetica,Arial,sans-serif";
-const FONT_MONO = "'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
-
-const C = {
-  bg: "#111111",
-  surface: "#181818",
-  subtle: "#212121",
-  line: "#2c2c2c",
-  ink: "#f1f1f1",
-  muted: "#a3a3a3",
-  green: "#34d399",
-  red: "#fca5a5",
-  redStrong: "#ef4444",
-} as const;
-
-interface Theme {
-  headerBg: string;
-  accent: string;
-}
-
-function themeFor(category: string): Theme {
-  return category === "gamathon"
-    ? { headerBg: "#24196b", accent: "#ff2e88" }
-    : { headerBg: "#1b0e2a", accent: "#ff6b1a" };
-}
-
-export function esc(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
+export { esc };
+export type { BuiltEmail };
 
 function feeLabelFor(reg: RegistrationView): string {
   return reg.feePkr === 0 ? "Free / TBD" : `PKR ${reg.feePkr}`;
@@ -58,100 +43,35 @@ function findEvent(reg: RegistrationView) {
   return ALL_REGISTERABLE_EVENTS.find((e) => e.id === reg.eventId) ?? null;
 }
 
-type Row = { label: string; value: string; mono?: boolean; strong?: boolean };
-
-function rowsHtml(rows: Row[]): string {
-  const body = rows
-    .map(
-      (r) => `<tr>
-        <td style="padding:10px 0;border-top:1px solid ${C.line};width:36%;vertical-align:top;font-family:${FONT_MONO};font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:${C.muted};">${esc(r.label)}</td>
-        <td style="padding:10px 0;border-top:1px solid ${C.line};vertical-align:top;font-family:${r.mono ? FONT_MONO : FONT_SANS};font-size:14px;line-height:1.5;color:${C.ink};${r.strong ? "font-weight:700;" : ""}">${esc(r.value)}</td>
-      </tr>`
-    )
-    .join("");
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:24px 0 0;">${body}</table>`;
+/** The pass: event, when/where, pass code and fee. */
+function passTicket(reg: RegistrationView, t: EmailTheme): string {
+  const event = findEvent(reg);
+  return ticketCard(
+    {
+      title: eventLabel(reg),
+      lines: [event?.dateLabel ?? "", event?.venue ?? ""],
+      stubs: [
+        { label: "Pass code", value: reg.passCode, highlight: true },
+        { label: "Fee", value: feeLabelFor(reg), mono: true },
+      ],
+    },
+    t
+  );
 }
 
-function pillHtml(label: string, tone: "accent" | "green" | "red" | "amber", theme: Theme): string {
-  const tones = {
-    accent: { fg: theme.accent, bg: "rgba(255,255,255,0.06)", bd: theme.accent },
-    green: { fg: C.green, bg: "rgba(16,185,129,0.14)", bd: "rgba(16,185,129,0.42)" },
-    red: { fg: C.red, bg: "rgba(239,68,68,0.14)", bd: "rgba(239,68,68,0.45)" },
-    amber: { fg: "#fdb913", bg: "rgba(253,185,19,0.12)", bd: "rgba(253,185,19,0.4)" },
-  }[tone];
-  return `<span style="display:inline-block;padding:5px 14px;border-radius:999px;background:${tones.bg};border:1px solid ${tones.bd};color:${tones.fg};font-family:${FONT_MONO};font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;">${esc(label)}</span>`;
-}
-
-function buttonHtml(
-  href: string,
-  label: string,
-  style: { bg: string; fg: string; border?: string }
-): string {
-  return `<a href="${esc(href)}" style="display:inline-block;padding:13px 26px;border-radius:999px;background:${style.bg};color:${style.fg};border:1px solid ${style.border ?? style.bg};font-family:${FONT_SANS};font-size:14px;font-weight:700;text-decoration:none;">${esc(label)}</a>`;
-}
-
-function paragraph(html: string, color: string = C.muted): string {
-  return `<p style="margin:16px 0 0;font-family:${FONT_SANS};font-size:15px;line-height:1.6;color:${color};">${html}</p>`;
-}
-
-function shell(opts: {
-  origin: string;
-  category: string;
-  preheader: string;
-  eyebrow: string;
-  title: string;
-  statusPill?: string;
-  bodyHtml: string;
-}): string {
-  const theme = themeFor(opts.category);
-
-  return `<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark">
-<meta name="supported-color-schemes" content="dark">
-<title>${esc(opts.title)}</title>
-</head>
-<body style="margin:0;padding:0;background:${C.bg};">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:${C.bg};">${esc(opts.preheader)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${C.bg}" style="background:${C.bg};">
-<tr><td align="center" style="padding:32px 16px;">
-  <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:${C.surface};border:1px solid ${C.line};border-radius:20px;overflow:hidden;">
-    <tr><td bgcolor="#9a46ff" style="height:4px;font-size:0;line-height:0;background:linear-gradient(90deg,#ff6b1a,#9a46ff,#1850cd);">&nbsp;</td></tr>
-    <tr><td bgcolor="${theme.headerBg}" style="background:${theme.headerBg};padding:20px 32px;">
-      <img src="${EMAIL_LOGO_SRC}" width="112" alt="ACM Student Chapter — UET-NC" style="display:block;width:112px;max-width:112px;height:auto;border:0;outline:none;font-family:'Arial Black',Helvetica,Arial,sans-serif;font-size:24px;font-weight:900;color:#ffffff;">
-    </td></tr>
-    <tr><td style="padding:32px;">
-      <div style="font-family:${FONT_MONO};font-size:11px;letter-spacing:2px;text-transform:uppercase;color:${theme.accent};">${esc(opts.eyebrow)}</div>
-      <h1 style="margin:10px 0 0;font-family:${FONT_SANS};font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.5px;color:${C.ink};">${esc(opts.title)}</h1>
-      ${opts.statusPill ? `<div style="margin-top:16px;">${opts.statusPill}</div>` : ""}
-      ${opts.bodyHtml}
-    </td></tr>
-    <tr><td style="padding:20px 32px;background:${C.bg};border-top:1px solid ${C.line};">
-      <p style="margin:0;font-family:${FONT_SANS};font-size:12px;line-height:1.6;color:${C.muted};">ACM Student Chapter — UET New Campus<br>Questions? Write to <a href="mailto:${CHAPTER_INFO_EMAIL}" style="color:${theme.accent};text-decoration:none;">${CHAPTER_INFO_EMAIL}</a></p>
-    </td></tr>
-  </table>
-</td></tr>
-</table>
-</body></html>`;
-}
-
-export interface BuiltEmail {
-  subject: string;
-  text: string;
-  html: string;
-}
-
-function firstName(full: string): string {
-  return full.trim().split(/\s+/)[0] || full;
-}
-
-function participantRows(reg: RegistrationView, opts: { forManager: boolean }): Row[] {
+function participantRows(
+  reg: RegistrationView,
+  opts: { forManager: boolean },
+  t?: EmailTheme
+): Row[] {
   const rows: Row[] = [];
   if (opts.forManager) {
     rows.push({ label: "Participant", value: reg.fullName, strong: true });
-    rows.push({ label: "Email", value: reg.email });
+    rows.push({
+      label: "Email",
+      value: reg.email,
+      html: t ? link(`mailto:${reg.email}`, reg.email, t) : undefined,
+    });
     rows.push({ label: "Phone", value: reg.phone });
   }
   rows.push({
@@ -164,6 +84,7 @@ function participantRows(reg: RegistrationView, opts: { forManager: boolean }): 
   return rows;
 }
 
+/** Plain-text event block (the HTML shows these on the pass card instead). */
 function eventRows(reg: RegistrationView): Row[] {
   const event = findEvent(reg);
   const rows: Row[] = [
@@ -188,14 +109,16 @@ function buildPassStatusUrl(reg: RegistrationView, origin: string): string {
   return `${origin}/gamathon/status?code=${code}`;
 }
 
-function whatsappGroupHtml(): string {
-  return `<div style="margin-top:22px;padding:18px 20px;border-radius:14px;background:rgba(37,211,102,0.08);border:1px solid rgba(37,211,102,0.38);">
-    <div style="font-family:${FONT_MONO};font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#34d399;">OFFICIAL PARTICIPANTS GROUP</div>
-    <p style="margin:8px 0 0;font-family:${FONT_SANS};font-size:14px;line-height:1.55;color:${C.ink};">Join the official WhatsApp group for match schedules, room IDs, bracket announcements, and check-in updates.</p>
-    <div style="margin-top:14px;">
-      ${buttonHtml(GAMATHON_EVENT_INFO.whatsappGroupUrl, "Join WhatsApp Group", { bg: "#25D366", fg: "#0b1a10" })}
-    </div>
-  </div>`;
+function strong(text: string, t: EmailTheme): string {
+  return `<strong style="color:${t.ink};">${esc(text)}</strong>`;
+}
+
+function whatsappGroupHtml(t: EmailTheme): string {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:28px;border-collapse:separate;background:rgba(37,211,102,0.08);border:1px solid rgba(37,211,102,0.38);border-radius:16px;"><tr><td style="padding:22px 24px 12px;">
+    ${panelHeading("Official participants group", t.ink, 26)}
+    <p style="margin:12px 0 0;font-family:${FONT_SANS};font-size:14px;line-height:22px;color:${t.ink};">Join the official WhatsApp group for match schedules, room IDs, bracket announcements, and check-in updates.</p>
+    <div style="margin-top:18px;">${button(GAMATHON_EVENT_INFO.whatsappGroupUrl, "Join WhatsApp group", "whatsapp", t)}</div>
+  </td></tr></table>`;
 }
 
 function whatsappGroupText(): string[] {
@@ -207,24 +130,22 @@ function whatsappGroupText(): string[] {
   ];
 }
 
-function socialChallengeHtml(reg: RegistrationView, statusUrl: string, theme: Theme): string {
-  return `<div style="margin-top:26px;padding:22px 24px;border-radius:16px;background:linear-gradient(135deg,#2b1d7a 0%,#1a114d 100%);border:1px solid rgba(255,46,136,0.45);">
-    <div style="font-family:${FONT_MONO};font-size:11px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#ffc2a9;">WIN A FREE GAME OF YOUR CHOICE</div>
-    <h2 style="margin:8px 0 0;font-family:${FONT_SANS};font-size:20px;line-height:1.25;font-weight:700;color:#ffffff;">Upload your pic &amp; flex your official Gamathon 4.0 frame!</h2>
-    <p style="margin:10px 0 0;font-family:${FONT_SANS};font-size:14px;line-height:1.6;color:#d4cdf4;">Your pass is verified, which unlocks our custom <strong style="color:#ffffff;">Gamathon 4.0 Photo Frame</strong>. Drop your photo into the frame, download it, and post it on <strong style="color:#ffffff;">LinkedIn</strong> or a <strong style="color:#ffffff;">public Instagram account</strong> tagging <strong style="color:#ffc2a9;">@acmuetnewcampus</strong> &amp; <strong style="color:#ffc2a9;">#Gamathon4</strong>. The post with the <strong style="color:#ffffff;">most likes</strong> wins a chance to play <strong style="color:#ffffff;">any Gamathon game of their choice 100% FREE!</strong></p>
-    <div style="margin-top:18px;">
-      ${buttonHtml(statusUrl, "Create Your Framed Post", { bg: theme.accent, fg: "#ffffff" })}
-    </div>
-  </div>`;
+function socialChallengeHtml(statusUrl: string, t: EmailTheme): string {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:28px;border-collapse:separate;background:#2b1d7a;background:linear-gradient(135deg,#2b1d7a 0%,#1a114d 100%);border:1px solid rgba(255,46,136,0.45);border-radius:16px;"><tr><td style="padding:24px 24px 14px;">
+    <span style="display:inline-block;padding:6px 12px;border-radius:999px;background:#ff2e88;font-family:${FONT_SANS};font-size:11px;font-weight:700;letter-spacing:1.2px;line-height:14px;text-transform:uppercase;color:#ffffff;">Win free games all day</span>
+    <div style="margin-top:16px;">${panelHeading("Upload your pic & flex your official Gamathon 4.0 frame!", "#ffc2a9", 30)}</div>
+    <p style="margin:14px 0 0;font-family:${FONT_SANS};font-size:14px;line-height:23px;color:#d4cdf4;">Your pass is verified, which unlocks our custom <strong style="color:#ffffff;">Gamathon 4.0 Photo Frame</strong>. Drop your photo into the frame, download it, and post it on <strong style="color:#ffffff;">LinkedIn</strong> or a <strong style="color:#ffffff;">public Instagram account</strong> tagging <strong style="color:#ffc2a9;">@acmuetnewcampus</strong> &amp; <strong style="color:#ffc2a9;">#Gamathon4</strong>. The post with the <strong style="color:#ffffff;">most likes</strong> wins <strong style="color:#ffffff;">FREE games all day at Gamathon 4.0!</strong></p>
+    <div style="margin-top:20px;">${button(statusUrl, "Create your framed post", "primary", t)}</div>
+  </td></tr></table>`;
 }
 
 function socialChallengeText(statusUrl: string): string[] {
   return [
     "",
-    "WIN A FREE GAME OF YOUR CHOICE!",
+    "WIN FREE GAMES ALL DAY!",
     "Your verified pass unlocks the official Gamathon 4.0 Photo Frame.",
     "Upload your photo, download your framed card, and post it on LinkedIn or a public Instagram account tagging @acmuetnewcampus & #Gamathon4.",
-    "The post with the most likes gets a chance to play ANY Gamathon game of their choice 100% FREE!",
+    "The post with the most likes wins FREE games all day at Gamathon 4.0!",
     `Create your frame & check pass status: ${statusUrl}`,
   ];
 }
@@ -234,47 +155,48 @@ export function buildAttendeeReceivedEmail(
   reg: RegistrationView,
   origin: string
 ): BuiltEmail {
-  const theme = themeFor(reg.category);
+  const t = themeForCategory(reg.category);
   const paid = reg.paymentStatus === "PROOF_SUBMITTED_PENDING_VERIFY";
   const name = firstName(reg.fullName);
   const statusUrl = buildPassStatusUrl(reg, origin);
 
+  const tidRow: Row[] =
+    paid && reg.paymentTid ? [{ label: "Payment TID", value: reg.paymentTid, mono: true }] : [];
   const rows: Row[] = [
     ...eventRows(reg),
     ...participantRows(reg, { forManager: false }),
-    ...(paid && reg.paymentTid
-      ? [{ label: "Payment TID", value: reg.paymentTid, mono: true } as Row]
-      : []),
+    ...tidRow,
   ];
 
   const lead = paid
-    ? `Thanks for registering for <strong style="color:${C.ink};">${esc(eventLabel(reg))}</strong>. Your payment screenshot has been sent to our team for verification. We&rsquo;ll email you again as soon as it&rsquo;s checked.`
-    : `Thanks for registering for <strong style="color:${C.ink};">${esc(eventLabel(reg))}</strong>. Your spot is confirmed &mdash; keep your pass code handy for check-in.`;
+    ? `Thanks for registering for ${strong(eventLabel(reg), t)}. Your payment screenshot has been sent to our team for verification. We&rsquo;ll email you again as soon as it&rsquo;s checked.`
+    : `Thanks for registering for ${strong(eventLabel(reg), t)}. Your spot is confirmed &mdash; keep your pass code handy for check-in.`;
 
   const statusAction = paid
-    ? `<div style="margin-top:22px;">${buttonHtml(statusUrl, "Check Pass Status", { bg: "transparent", fg: C.ink, border: "rgba(255,255,255,0.3)" })}</div>`
-    : socialChallengeHtml(reg, statusUrl, theme);
+    ? `<div style="margin-top:28px;">${button(statusUrl, "Check pass status", "outline", t)}</div>`
+    : socialChallengeHtml(statusUrl, t);
 
-  const html = shell({
-    origin,
-    category: reg.category,
+  const html = emailShell({
+    theme: t,
     preheader: paid
       ? `Pass ${reg.passCode} — payment verification pending.`
       : `Pass ${reg.passCode} — your registration is confirmed.`,
-    eyebrow: "Event pass",
+    context: "Event pass",
     title: paid ? "We've got your registration." : "You're registered.",
     statusPill: paid
-      ? pillHtml("Pending verification", "amber", theme)
-      : pillHtml("Confirmed", "green", theme),
+      ? pill("Pending verification", "amber", t)
+      : pill("Confirmed", "green", t),
     bodyHtml:
-      paragraph(`Hi ${esc(name)},<br>${lead}`) +
-      rowsHtml(rows) +
+      paragraph(`Hi ${esc(name)},<br>${lead}`, t, { size: 16 }) +
+      passTicket(reg, t) +
+      detailRows([...participantRows(reg, { forManager: false }), ...tidRow], t) +
       paragraph(
         paid
           ? "Keep your pass code ready &mdash; you can check your live verification status anytime below, and once verified you&rsquo;ll also unlock our custom Gamathon 4.0 photo frame challenge."
-          : "Show this pass code at the registration desk on the day."
+          : "Show this pass code at the registration desk on the day.",
+        t
       ) +
-      whatsappGroupHtml() +
+      whatsappGroupHtml(t) +
       statusAction,
   });
 
@@ -316,54 +238,62 @@ export function buildManagerEmail(
     declineUrl: string | null;
   }
 ): BuiltEmail {
-  const theme = themeFor(reg.category);
+  const t = themeForCategory(reg.category);
   const paid = reg.paymentStatus === "PROOF_SUBMITTED_PENDING_VERIFY";
   const canReview = paid && Boolean(opts.verifyUrl && opts.declineUrl);
 
+  const paymentRows: Row[] = paid
+    ? [
+        { label: "Payment TID", value: reg.paymentTid || "N/A", mono: true, strong: true },
+        ...(reg.paymentSender ? [{ label: "Sender", value: reg.paymentSender } as Row] : []),
+        {
+          label: "Screenshot",
+          value: opts.hasProof ? `Attached (${opts.proofFilename})` : "Not received",
+        },
+      ]
+    : [];
+
+  // Plain-text rows keep the full event block; the HTML shows it on the pass.
   const rows: Row[] = [
     ...eventRows(reg),
     ...participantRows(reg, { forManager: true }),
-    ...(paid
-      ? [
-          { label: "Payment TID", value: reg.paymentTid || "N/A", mono: true, strong: true } as Row,
-          ...(reg.paymentSender
-            ? [{ label: "Sender", value: reg.paymentSender } as Row]
-            : []),
-          {
-            label: "Screenshot",
-            value: opts.hasProof ? `Attached (${opts.proofFilename})` : "Not received",
-          } as Row,
-        ]
-      : []),
+    ...paymentRows,
   ];
 
   const actions = canReview
-    ? `<div style="margin-top:28px;">
-        ${buttonHtml(opts.verifyUrl!, "Verify payment", { bg: C.green, fg: C.bg })}
-        <span style="display:inline-block;width:10px;"></span>
-        ${buttonHtml(opts.declineUrl!, "Decline", { bg: "transparent", fg: C.red, border: "rgba(239,68,68,0.6)" })}
+    ? `<div style="margin-top:30px;">
+        ${button(opts.verifyUrl!, "Verify payment", "success", t)}
+        ${button(opts.declineUrl!, "Decline", "danger", t)}
       </div>
-      ${paragraph("Each button opens a confirmation page first. Nothing is sent to the attendee until you confirm there. Links expire in 14 days.", C.muted).replace("font-size:15px", "font-size:12px")}`
+      ${paragraph("Each button opens a confirmation page first. Nothing is sent to the attendee until you confirm there. Links expire in 14 days.", t, { size: 12, marginTop: 4 })}`
     : paid
       ? paragraph(
-          "One-click review links are unavailable (no signing secret configured). Reply to this email to reach the attendee directly."
+          "One-click review links are unavailable (no signing secret configured). Reply to this email to reach the attendee directly.",
+          t,
+          { marginTop: 24 }
         )
-      : paragraph("Free registration &mdash; nothing to verify. The attendee has been sent their confirmation.");
+      : paragraph(
+          "Free registration &mdash; nothing to verify. The attendee has been sent their confirmation.",
+          t,
+          { marginTop: 24 }
+        );
 
-  const html = shell({
-    origin,
-    category: reg.category,
+  const html = emailShell({
+    theme: t,
     preheader: `${reg.fullName} · ${reg.eventName} · ${feeLabelFor(reg)}`,
-    eyebrow: paid ? "Payment review" : "New registration",
+    context: paid ? "Payment review" : "New registration",
     title: paid ? "Verify this payment." : "New registration.",
     statusPill: paid
-      ? pillHtml("Awaiting your decision", "amber", theme)
-      : pillHtml("Free · confirmed", "green", theme),
+      ? pill("Awaiting your decision", "amber", t)
+      : pill("Free · confirmed", "green", t),
     bodyHtml:
       paragraph(
-        `<strong style="color:${C.ink};">${esc(reg.fullName)}</strong> just registered for <strong style="color:${C.ink};">${esc(eventLabel(reg))}</strong>.${paid ? " Check the attached screenshot against the TID below." : ""}`
+        `${strong(reg.fullName, t)} just registered for ${strong(eventLabel(reg), t)}.${paid ? " Check the attached screenshot against the TID below." : ""}`,
+        t,
+        { size: 16 }
       ) +
-      rowsHtml(rows) +
+      passTicket(reg, t) +
+      detailRows([...participantRows(reg, { forManager: true }, t), ...paymentRows], t) +
       actions,
   });
 
@@ -397,38 +327,39 @@ export function buildAttendeeReviewEmail(
   decision: ReviewDecision,
   note: string | null
 ): BuiltEmail {
-  const theme = themeFor(reg.category);
+  const t = themeForCategory(reg.category);
   const name = firstName(reg.fullName);
   const verified = decision === "verify";
   const statusUrl = buildPassStatusUrl(reg, origin);
   const rows = eventRows(reg);
   const noteHtml = note
-    ? `<div style="margin-top:20px;padding:14px 16px;border-radius:12px;background:${C.subtle};border-left:3px solid ${C.redStrong};font-family:${FONT_SANS};font-size:14px;line-height:1.55;color:${C.ink};"><span style="display:block;margin-bottom:4px;font-family:${FONT_MONO};font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:${C.muted};">Note from the team</span>${esc(note).replace(/\n/g, "<br>")}</div>`
+    ? `<div style="margin-top:24px;padding:16px 18px;border-radius:14px;background:${t.subtle};border-left:3px solid #ef4444;font-family:${FONT_SANS};font-size:15px;line-height:23px;color:${t.ink};"><span style="display:block;margin-bottom:4px;font-family:${FONT_SANS};font-size:13px;line-height:18px;color:${t.muted};">Note from the team</span>${nl2br(note)}</div>`
     : "";
 
-  const html = shell({
-    origin,
-    category: reg.category,
+  const html = emailShell({
+    theme: t,
     preheader: verified
-      ? `Payment verified — you're confirmed for ${reg.eventName}! Plus unlock your Gamathon 4.0 frame for a chance to play any game FREE.`
+      ? `Payment verified — you're confirmed for ${reg.eventName}! Plus unlock your Gamathon 4.0 frame — most-liked post gets FREE games all day.`
       : `We couldn't verify your payment for ${reg.eventName}.`,
-    eyebrow: "Payment update",
+    context: "Payment update",
     title: verified ? "Payment verified. You're in." : "We couldn't verify your payment.",
-    statusPill: verified
-      ? pillHtml("Verified", "green", theme)
-      : pillHtml("Declined", "red", theme),
+    statusPill: verified ? pill("Verified", "green", t) : pill("Declined", "red", t),
     bodyHtml:
       paragraph(
         verified
-          ? `Hi ${esc(name)},<br>Good news &mdash; we&rsquo;ve verified your payment and your spot at <strong style="color:${C.ink};">${esc(eventLabel(reg))}</strong> is confirmed. Bring your pass code to check-in.`
-          : `Hi ${esc(name)},<br>We weren&rsquo;t able to verify the payment you submitted for <strong style="color:${C.ink};">${esc(eventLabel(reg))}</strong>, so your registration isn&rsquo;t confirmed yet.`
+          ? `Hi ${esc(name)},<br>Good news &mdash; we&rsquo;ve verified your payment and your spot at ${strong(eventLabel(reg), t)} is confirmed. Bring your pass code to check-in.`
+          : `Hi ${esc(name)},<br>We weren&rsquo;t able to verify the payment you submitted for ${strong(eventLabel(reg), t)}, so your registration isn&rsquo;t confirmed yet.`,
+        t,
+        { size: 16 }
       ) +
       noteHtml +
-      rowsHtml(rows) +
+      passTicket(reg, t) +
       (verified
-        ? whatsappGroupHtml() + socialChallengeHtml(reg, statusUrl, theme)
+        ? whatsappGroupHtml(t) + socialChallengeHtml(statusUrl, t)
         : paragraph(
-            `To fix this, reply to this email (or write to <a href="mailto:${CHAPTER_INFO_EMAIL}" style="color:${theme.accent};text-decoration:none;">${CHAPTER_INFO_EMAIL}</a>) with a clear screenshot of your receipt and the correct transaction ID, quoting pass code <strong style="color:${C.ink};">${esc(reg.passCode)}</strong>. We&rsquo;ll take another look.`
+            `To fix this, reply to this email (or write to ${link(`mailto:${CHAPTER_INFO_EMAIL}`, CHAPTER_INFO_EMAIL, t)}) with a clear screenshot of your receipt and the correct transaction ID, quoting pass code ${strong(reg.passCode, t)}. We&rsquo;ll take another look.`,
+            t,
+            { marginTop: 26 }
           )),
   });
 

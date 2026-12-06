@@ -206,8 +206,8 @@ export function GamathonRegistrationForm({
           </h3>
           <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/80 sm:text-base">
             {issuedPass.paymentStatus === "FREE_CONFIRMED"
-              ? "Your slot is confirmed. Keep your pass serial below and carry your university student ID for check-in."
-              : "Your NayaPay TID and receipt screenshot have been queued for chapter treasury verification. Bring your pass code on match day."}
+              ? "Your slot is confirmed. Keep your pass serial below, unlock your Verified Photo Frame, and post it on LinkedIn or public Instagram — the most-liked post gets free games all day!"
+              : "Your NayaPay TID and receipt screenshot have been queued for chapter treasury verification. Once verified, unlock your Gamathon 4.0 photo frame — the most-liked LinkedIn or public Instagram post gets free games all day!"}
           </p>
 
           {/* Official WhatsApp Group Join Banner */}
