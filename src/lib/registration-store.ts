@@ -33,7 +33,7 @@ export interface StoredRegistrationRecord {
   reviewNote?: string | null;
 }
 
-/** Backend-agnostic view of a registration, used by the review flow. */
+/** Backend-agnostic view of a registration, used by the review & status flows. */
 export interface RegistrationView {
   passCode: string;
   submittedAt: string;
@@ -53,6 +53,10 @@ export interface RegistrationView {
   gameTag: string | null;
   paymentTid: string | null;
   paymentSender: string | null;
+  hasProof?: boolean;
+  verifiedBy?: string | null;
+  verifiedAt?: string | null;
+  adminNotes?: string | null;
 }
 
 export async function readLocalRecords(): Promise<StoredRegistrationRecord[]> {
@@ -75,13 +79,16 @@ export async function writeLocalRecords(
 export async function findRegistration(
   passCode: string
 ): Promise<RegistrationView | null> {
+  const normalized = passCode.trim().toUpperCase();
+  if (!normalized) return null;
+
   const supabase = getSupabaseAdmin();
 
   if (supabase) {
     const { data, error } = await supabase
       .from("event_registrations")
       .select("*")
-      .eq("pass_code", passCode)
+      .eq("pass_code", normalized)
       .maybeSingle();
 
     if (error) {
@@ -109,10 +116,16 @@ export async function findRegistration(
       gameTag: data.game_tag,
       paymentTid: data.jazzcash_tid,
       paymentSender: data.jazzcash_sender,
+      hasProof: Boolean(data.proof_storage_bucket && data.proof_storage_path),
+      verifiedBy: data.verified_by,
+      verifiedAt: data.verified_at,
+      adminNotes: data.admin_notes,
     };
   }
 
-  const record = (await readLocalRecords()).find((r) => r.passCode === passCode);
+  const record = (await readLocalRecords()).find(
+    (r) => r.passCode.toUpperCase() === normalized
+  );
   if (!record) return null;
 
   return {
@@ -134,7 +147,85 @@ export async function findRegistration(
     gameTag: record.gameTag,
     paymentTid: record.paymentTid,
     paymentSender: record.paymentSender,
+    hasProof: Boolean(record.proofFilePath),
+    verifiedBy: null,
+    verifiedAt: record.reviewedAt ?? null,
+    adminNotes: record.reviewNote ?? null,
   };
+}
+
+/** Lists all registrations newest-first for the /admin dashboard. */
+export async function listAllRegistrations(): Promise<{
+  registrations: RegistrationView[];
+  storageBackend: "supabase" | "local";
+}> {
+  const supabase = getSupabaseAdmin();
+
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("event_registrations")
+      .select("*")
+      .order("submitted_at", { ascending: false });
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    const registrations: RegistrationView[] = (data ?? []).map((row) => ({
+      passCode: row.pass_code,
+      submittedAt: row.submitted_at,
+      eventId: row.event_id,
+      eventName: row.event_name,
+      category: row.category,
+      trackLabel: row.track_label,
+      feePkr: row.fee_pkr,
+      paymentStatus: row.payment_status,
+      fullName: row.full_name,
+      email: row.email,
+      phone: row.phone,
+      university: row.university,
+      rollNumber: row.roll_number,
+      teamName: row.team_name,
+      teammates: row.teammates ?? [],
+      gameTag: row.game_tag,
+      paymentTid: row.jazzcash_tid,
+      paymentSender: row.jazzcash_sender,
+      hasProof: Boolean(row.proof_storage_bucket && row.proof_storage_path),
+      verifiedBy: row.verified_by,
+      verifiedAt: row.verified_at,
+      adminNotes: row.admin_notes,
+    }));
+
+    return { registrations, storageBackend: "supabase" };
+  }
+
+  const records = await readLocalRecords();
+  const registrations: RegistrationView[] = records.map((record) => ({
+    passCode: record.passCode,
+    submittedAt: record.submittedAt,
+    eventId: record.eventId,
+    eventName: record.eventName,
+    category: record.category,
+    trackLabel: record.trackLabel,
+    feePkr: record.feePkr,
+    paymentStatus: record.paymentStatus,
+    fullName: record.fullName,
+    email: record.email,
+    phone: record.phone,
+    university: record.university,
+    rollNumber: record.rollNumber,
+    teamName: record.teamName,
+    teammates: record.teammates,
+    gameTag: record.gameTag,
+    paymentTid: record.paymentTid,
+    paymentSender: record.paymentSender,
+    hasProof: Boolean(record.proofFilePath),
+    verifiedBy: null,
+    verifiedAt: record.reviewedAt ?? null,
+    adminNotes: record.reviewNote ?? null,
+  }));
+
+  return { registrations, storageBackend: "local" };
 }
 
 /** Short-lived link to the (private) payment screenshot, Supabase backend only. */
@@ -162,32 +253,43 @@ export async function getProofSignedUrl(
 export type ReviewDecision = "verify" | "decline";
 
 /**
- * Moves a registration from "pending" to verified / rejected.
- * The update is conditional on the current status so two managers clicking at
- * the same time cannot both succeed (and the attendee is only emailed once).
+ * Moves a registration to verified / rejected.
+ * By default the update is conditional on "pending" so two managers clicking
+ * email links at the same time cannot both succeed. Admin dashboard calls can
+ * pass `allowStatusChange: true` to re-verify/re-decline a registration.
  */
 export async function applyReviewDecision(
   passCode: string,
   decision: ReviewDecision,
-  note: string | null
+  note: string | null,
+  opts?: { verifiedBy?: string; allowStatusChange?: boolean }
 ): Promise<"updated" | "already-reviewed" | "not-found" | "error"> {
+  const normalized = passCode.trim().toUpperCase();
   const nextStatus: PaymentStatus =
     decision === "verify" ? "PAYMENT_VERIFIED" : "PAYMENT_REJECTED";
   const reviewedAt = new Date().toISOString();
+  const verifiedBy = opts?.verifiedBy ?? "manager-email-link";
+  const allowStatusChange = Boolean(opts?.allowStatusChange);
   const supabase = getSupabaseAdmin();
 
   if (supabase) {
-    const { data, error } = await supabase
+    let query = supabase
       .from("event_registrations")
       .update({
         payment_status: nextStatus,
-        verified_by: "manager-email-link",
+        verified_by: verifiedBy,
         verified_at: reviewedAt,
         admin_notes: note,
       })
-      .eq("pass_code", passCode)
-      .eq("payment_status", "PROOF_SUBMITTED_PENDING_VERIFY")
-      .select("pass_code");
+      .eq("pass_code", normalized);
+
+    if (allowStatusChange) {
+      query = query.neq("payment_status", nextStatus);
+    } else {
+      query = query.eq("payment_status", "PROOF_SUBMITTED_PENDING_VERIFY");
+    }
+
+    const { data, error } = await query.select("pass_code");
 
     if (error) {
       console.error("[registration-store] Supabase review update failed:", error);
@@ -195,14 +297,18 @@ export async function applyReviewDecision(
     }
     if (data && data.length > 0) return "updated";
 
-    const existing = await findRegistration(passCode);
+    const existing = await findRegistration(normalized);
     return existing ? "already-reviewed" : "not-found";
   }
 
   const records = await readLocalRecords();
-  const index = records.findIndex((r) => r.passCode === passCode);
+  const index = records.findIndex(
+    (r) => r.passCode.toUpperCase() === normalized
+  );
   if (index === -1) return "not-found";
-  if (records[index].paymentStatus !== "PROOF_SUBMITTED_PENDING_VERIFY") {
+  if (allowStatusChange) {
+    if (records[index].paymentStatus === nextStatus) return "already-reviewed";
+  } else if (records[index].paymentStatus !== "PROOF_SUBMITTED_PENDING_VERIFY") {
     return "already-reviewed";
   }
 

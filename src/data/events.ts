@@ -35,6 +35,7 @@ export interface ChapterEvent {
   feeNote: string;
   feeIsConfigurablePlaceholder: boolean;
   feeIsTbd?: boolean;
+  sponsored?: boolean;
   interUniversity: boolean;
   eligibilityLabel: string;
   prizePoolOrPerks: string;
@@ -55,6 +56,7 @@ export const GAMATHON_EVENT_INFO = {
   shortDateLabel: "22 DEC · 9:00 AM",
   venue: "Dept. of Computer Science · UET New Campus",
   shortVenue: "Dept. of CS · UET-NC",
+  whatsappGroupUrl: "https://chat.whatsapp.com/Blap6WMqrlrACwQ04UlSzB",
 } as const;
 
 export const PAYMENT_TREASURY: PaymentTreasuryConfig = {
@@ -86,6 +88,7 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
     feePkr: 0,
     feeNote: "Free — Open Inter-University Entry (No payment required)",
     feeIsConfigurablePlaceholder: false,
+    sponsored: true,
     interUniversity: true,
     eligibilityLabel: "Open Inter-University",
     prizePoolOrPerks: "Up to $100 + Championship Trophy & Certificates",

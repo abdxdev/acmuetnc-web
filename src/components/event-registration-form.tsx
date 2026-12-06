@@ -13,6 +13,7 @@ import {
   Hash,
   Loader2,
   Mail,
+  MessageCircle,
   Phone,
   Printer,
   QrCode,
@@ -31,9 +32,11 @@ import {
   type FormEvent,
 } from "react";
 import {
+  GAMATHON_EVENT_INFO,
   PAYMENT_TREASURY,
   type ChapterEvent,
 } from "@/data/events";
+import { downloadPassImage, printPassImage } from "@/lib/pass-image";
 import { formatPkr } from "@/lib/utils";
 import { AcmLogo } from "./acm-logo";
 import { OchiButton } from "./ochi/rounded-button";
@@ -232,19 +235,6 @@ export function EventRegistrationForm({
     }
   };
 
-  const downloadPassJson = () => {
-    if (!issuedPass) return;
-    const blob = new Blob([JSON.stringify(issuedPass, null, 2)], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${issuedPass.passCode}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
   const resetForAnother = () => {
     setIssuedPass(null);
     setFullName("");
@@ -263,6 +253,12 @@ export function EventRegistrationForm({
 
   // --- ISSUED PASS CONFIRMATION TICKET ---
   if (issuedPass) {
+    const passImage = {
+      pass: issuedPass,
+      eventImage: event.image,
+      theme: isOchi ? ("ochi" as const) : ("arena" as const),
+      isTbd,
+    };
     return (
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-center">
         <div>
@@ -284,19 +280,39 @@ export function EventRegistrationForm({
               : "Your NayaPay TID and receipt screenshot have been queued for chapter treasury verification. Bring your pass code on match day."}
           </p>
 
+          <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-[#25D366]/40 bg-[#25D366]/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#34d399]">
+                Official Participants Group
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-white/85">
+                Join our WhatsApp group for schedules, room IDs &amp; updates.
+              </p>
+            </div>
+            <a
+              href={GAMATHON_EVENT_INFO.whatsappGroupUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-[#081c10] transition-opacity hover:opacity-90"
+            >
+              <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Join WhatsApp</span>
+            </a>
+          </div>
+
           <div className="mt-7 flex flex-wrap gap-3">
             {isOchi ? (
               <>
                 <OchiButton
-                  onClick={() => window.print()}
+                  onClick={() => void printPassImage(passImage)}
                   title="Print Pass"
                   variant="light"
                   size="sm"
                   icon={<Printer size={14} aria-hidden="true" />}
                 />
                 <OchiButton
-                  onClick={downloadPassJson}
-                  title="Download Receipt"
+                  onClick={() => void downloadPassImage(passImage)}
+                  title="Download Image"
                   variant="outline"
                   size="sm"
                   icon={<Download size={14} aria-hidden="true" />}
@@ -312,7 +328,7 @@ export function EventRegistrationForm({
               <>
                 <button
                   type="button"
-                  onClick={() => window.print()}
+                  onClick={() => void printPassImage(passImage)}
                   className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-xs font-bold uppercase tracking-wider text-[#140d3b] hover:opacity-90 cursor-pointer"
                 >
                   <Printer className="h-3.5 w-3.5" aria-hidden="true" />
@@ -320,11 +336,11 @@ export function EventRegistrationForm({
                 </button>
                 <button
                   type="button"
-                  onClick={downloadPassJson}
+                  onClick={() => void downloadPassImage(passImage)}
                   className="inline-flex h-11 items-center gap-2 rounded-full border border-white/25 bg-[#1a114d] px-5 text-xs font-bold uppercase tracking-wider text-white hover:border-[#FF2E88] cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  Download Receipt
+                  Download Image
                 </button>
                 <button
                   type="button"

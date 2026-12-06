@@ -15,9 +15,12 @@ interface TransitionState {
 }
 
 const ROUTE_LABELS: Record<string, string> = {
-  "/": "Home",
+  "/": "ACM UET NC",
   "/events": "Events",
   "/gamathon": "Gamathon 4.0",
+  "/gamathon/status": "Pass Status",
+  "/status": "Pass Status",
+  "/admin": "Admin",
   "/hierarchy": "Hierarchy",
   "/gallery": "Gallery",
   "/logo": "Brand Kit",
@@ -44,6 +47,9 @@ function getRouteLabel(pathname: string): string {
   if (onGamathonSubdomain) {
     if (pathname === "/" || pathname === "/gamathon") {
       return "Gamathon 4.0";
+    }
+    if (pathname === "/status" || pathname === "/gamathon/status") {
+      return "Pass Status";
     }
     const slug = pathname.replace(/^\/gamathon\//, "/").slice(1).split("/")[0];
     return TOURNAMENT_LABELS[slug] ?? formatSlug(slug);

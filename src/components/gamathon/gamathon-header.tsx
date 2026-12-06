@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Search } from "lucide-react";
-import { AcmLogo } from "@/components/acm-logo";
 
 export function GamathonHeader() {
   const router = useRouter();
@@ -44,6 +43,12 @@ export function GamathonHeader() {
             className="hover:text-[#FFD6B8] transition-colors"
           >
             Brackets
+          </Link>
+          <Link
+            href="/gamathon/status"
+            className="hover:text-[#FFD6B8] transition-colors"
+          >
+            Pass Status
           </Link>
           <Link
             href="/events"

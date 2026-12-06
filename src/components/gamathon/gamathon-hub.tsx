@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
-import { ArrowUpRight, Calendar, Globe, Mail, MapPin, Search, Trophy } from "lucide-react";
+import { ArrowUpRight, Calendar, Globe, Mail, MapPin, Search, Sparkles, Trophy } from "lucide-react";
 import {
   GAMATHON_EVENT_INFO,
   GAMATHON_TOURNAMENTS,
@@ -101,6 +101,12 @@ function BracketsExplorer() {
                 <span className="absolute top-3 right-3 rounded-full bg-[#18104a]/95 border border-white/25 px-3 py-1 font-mono text-xs font-bold text-white tabular-data">
                   {feeBadge}
                 </span>
+                {game.sponsored && (
+                  <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-[#FDB913]/60 bg-[#18104a]/92 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#FDB913] shadow-sm">
+                    <Sparkles className="h-3 w-3" aria-hidden="true" />
+                    Sponsored
+                  </span>
+                )}
                 {game.feeIsTbd && (
                   <span className="absolute bottom-3 left-3 rounded-full border border-white/15 bg-[#18104a]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white/55">
                     Details coming soon
@@ -344,12 +350,20 @@ export function GamathonHub() {
               </span>
             </div>
 
-            <a
-              href="#brackets"
-              className="gamathon-climate uppercase text-lg sm:text-2xl text-[#24196b] underline decoration-[3px] underline-offset-4 hover:text-[#FF2E88] transition-colors"
-            >
-              REGISTER HERE
-            </a>
+            <div className="flex flex-wrap items-center gap-5">
+              <Link
+                href="/gamathon/status"
+                className="rounded-full border-2 border-[#24196b] px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#24196b] hover:bg-[#24196b] hover:text-white transition-colors"
+              >
+                Check Pass Status
+              </Link>
+              <a
+                href="#brackets"
+                className="gamathon-climate uppercase text-lg sm:text-2xl text-[#24196b] underline decoration-[3px] underline-offset-4 hover:text-[#FF2E88] transition-colors"
+              >
+                REGISTER HERE
+              </a>
+            </div>
           </div>
         </div>
       </section>

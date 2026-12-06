@@ -14,6 +14,7 @@ const MAIN_SITE_PREFIXES = [
   "/logo",
   "/join",
   "/contact",
+  "/admin",
 ];
 
 function isMainSiteRoute(pathname: string): boolean {

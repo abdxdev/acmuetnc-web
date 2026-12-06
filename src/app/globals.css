@@ -377,6 +377,23 @@ body::-webkit-scrollbar {
   border-radius: 12px;
 }
 
+/* Gamathon pass ticket: punches real notches where the stub tears off (desktop).
+   Keep --stub in step with the 288px stub column (+2px gradient border). */
+@media (min-width: 1024px) {
+  .gamathon-ticket {
+    --stub: 290px;
+    --notch: 15px;
+    -webkit-mask:
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 97%, #000),
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 97%, #000);
+    -webkit-mask-composite: source-in;
+    mask:
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 97%, #000),
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 97%, #000);
+    mask-composite: intersect;
+  }
+}
+
 .acm-prism-strip {
   background: linear-gradient(
     90deg,

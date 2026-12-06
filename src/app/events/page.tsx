@@ -142,6 +142,11 @@ export default function EventsDirectoryPage() {
                         aria-hidden="true"
                         className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent"
                       />
+                      {game.sponsored && (
+                        <span className="absolute top-1.5 right-1.5 rounded-full border border-[#FDB913]/60 bg-[#18104a]/92 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#FDB913]">
+                          Sponsored
+                        </span>
+                      )}
                       <span className="absolute bottom-1.5 left-2 right-2 truncate font-neue text-[11px] font-semibold uppercase tracking-wide text-white">
                         {game.shortName}
                       </span>

@@ -7,6 +7,7 @@ import {
   type FormEvent,
 } from "react";
 import { PAYMENT_TREASURY, type ChapterEvent } from "@/data/events";
+import type { PaymentStatus } from "@/lib/supabase/types";
 
 export interface IssuedPass {
   passCode: string;
@@ -15,7 +16,7 @@ export interface IssuedPass {
   eventName: string;
   trackLabel: string | null;
   feePkr: number;
-  paymentStatus: "FREE_CONFIRMED" | "PROOF_SUBMITTED_PENDING_VERIFY";
+  paymentStatus: PaymentStatus;
   fullName: string;
   university: string;
   teamName: string | null;
@@ -193,19 +194,6 @@ export function useEventRegistration(
     }
   };
 
-  const downloadPassJson = () => {
-    if (!issuedPass) return;
-    const blob = new Blob([JSON.stringify(issuedPass, null, 2)], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${issuedPass.passCode}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
   const resetForAnother = () => {
     setIssuedPass(null);
     setFullName("");
@@ -268,7 +256,6 @@ export function useEventRegistration(
     errorMsg,
     issuedPass,
     handleSubmit,
-    downloadPassJson,
     resetForAnother,
   };
 }
