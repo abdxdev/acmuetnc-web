@@ -37,12 +37,10 @@ const CHEVRON_PATH = "M230.3 442.314L232.685 439.929H343.896L285.906 497.918C262
 
 export function AcmLogo({
   variant = "color-light-text",
-  markOnly = false,
   className = "h-10 w-auto",
   ariaLabel = "ACM Student Chapter — UET New Campus",
 }: {
   variant?: AcmLogoVariant;
-  markOnly?: boolean;
   className?: string;
   ariaLabel?: string;
 }) {
@@ -55,7 +53,7 @@ export function AcmLogo({
 
   return (
     <svg
-      viewBox={markOnly ? "180 250 490 580" : "180 250 720 580"}
+      viewBox="180 250 720 580"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
@@ -81,10 +79,9 @@ export function AcmLogo({
         </defs>
       )}
       <path d={CHEVRON_PATH} fill={chevronFill} />
-      {!markOnly &&
-        WORDMARK_PATHS.map((d, idx) => (
-          <path key={idx} d={d} fill={textFill} />
-        ))}
+      {WORDMARK_PATHS.map((d, idx) => (
+        <path key={idx} d={d} fill={textFill} />
+      ))}
     </svg>
   );
 }

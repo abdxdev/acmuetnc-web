@@ -6,7 +6,12 @@ import * as THREE from "three";
 import "./Lanyard.css";
 
 export type LanyardOrientation = "portrait" | "landscape";
-export type LanyardFinish = "glossy" | "matte" | "holographic" | "metallic";
+export type LanyardFinish =
+  | "glossy"
+  | "matte"
+  | "satin"
+  | "holographic"
+  | "metallic";
 export type LanyardAnchor = "left" | "center" | "right";
 export type LanyardMetal = "silver" | "gold" | "graphite";
 export type LanyardImageFit = "cover" | "contain";
@@ -19,6 +24,10 @@ export interface LanyardProps {
   orientation?: LanyardOrientation;
   finish?: LanyardFinish;
   cornerRadius?: number;
+  /** Cuts the top-right corner at 45° (fraction of card width), like the site's desk cards. */
+  chamfer?: number;
+  /** Colour of the card's rim / bevel. Defaults to a shade of cardColor. */
+  edgeColor?: string;
   size?: number;
   anchor?: LanyardAnchor;
   strapLength?: number;
@@ -47,6 +56,8 @@ interface LanyardSettings {
   orientation: LanyardOrientation;
   finish: LanyardFinish;
   cornerRadius: number;
+  chamfer: number;
+  edgeColor?: string;
   size: number;
   anchor: LanyardAnchor;
   strapLength: number;
@@ -66,6 +77,7 @@ interface CardLayout {
   width: number;
   height: number;
   radius: number;
+  chamfer: number;
   slot: { width: number; height: number; y: number };
   ringY: number;
   hangY: number;
@@ -175,6 +187,16 @@ const FINISHES: Record<
     metalness: 0,
     clearcoat: 0,
     clearcoatRoughness: 0.6,
+    foil: 0,
+    anisotropy: 0,
+  },
+  // Soft-touch laminate: low gloss, a faint coat of sheen, no foil. Keeps dark
+  // artwork and small type crisp instead of breaking it up with glitter.
+  satin: {
+    roughness: 0.62,
+    metalness: 0,
+    clearcoat: 0.45,
+    clearcoatRoughness: 0.32,
     foil: 0,
     anisotropy: 0,
   },
@@ -395,6 +417,34 @@ const traceRoundedRect = (
   path.bezierCurveTo(x, y + k, x + k, y, x + r, y);
 };
 
+/** Rounded rectangle with an optional 45° cut on the top-right corner. */
+const traceCardOutline = (
+  path: THREE.Path,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number,
+  chamfer: number
+) => {
+  if (chamfer <= 0.0001) {
+    traceRoundedRect(path, x, y, width, height, radius);
+    return;
+  }
+  const r = Math.max(0, Math.min(radius, width / 2, height / 2));
+  const k = r * 0.4477;
+  const c = Math.min(chamfer, width / 2, height / 2);
+  path.moveTo(x + r, y);
+  path.lineTo(x + width - r, y);
+  path.bezierCurveTo(x + width - k, y, x + width, y + k, x + width, y + r);
+  path.lineTo(x + width, y + height - c);
+  path.lineTo(x + width - c, y + height);
+  path.lineTo(x + r, y + height);
+  path.bezierCurveTo(x + k, y + height, x, y + height - k, x, y + height - r);
+  path.lineTo(x, y + r);
+  path.bezierCurveTo(x, y + k, x + k, y, x + r, y);
+};
+
 const loadImage = (
   cache: Map<string, Promise<HTMLImageElement | null>>,
   url?: string
@@ -416,7 +466,8 @@ const loadImage = (
 
 const cardLayout = (
   orientation: LanyardOrientation,
-  cornerRadius: number
+  cornerRadius: number,
+  chamfer = 0
 ): CardLayout => {
   const [width, height] = CARD_SIZES[orientation] || CARD_SIZES.portrait;
   const radius = mix(
@@ -426,19 +477,29 @@ const cardLayout = (
   );
   const slot = { width: 0.34, height: 0.07, y: height / 2 - 0.13 };
   const ringY = height / 2 - 0.055;
-  return { width, height, radius, slot, ringY, hangY: ringY + RING_RADIUS };
+  const cut = Math.min(width, height) * clamp(chamfer, 0, 0.4);
+  return {
+    width,
+    height,
+    radius,
+    chamfer: cut,
+    slot,
+    ringY,
+    hangY: ringY + RING_RADIUS,
+  };
 };
 
 const buildCardGeometry = (layout: CardLayout) => {
   const { width, height, radius, slot } = layout;
   const outline = new THREE.Shape();
-  traceRoundedRect(
+  traceCardOutline(
     outline,
     -width / 2 + BEVEL,
     -height / 2 + BEVEL,
     width - BEVEL * 2,
     height - BEVEL * 2,
-    Math.max(radius - BEVEL, 0.005)
+    Math.max(radius - BEVEL, 0.005),
+    Math.max(layout.chamfer - BEVEL, 0)
   );
   const hole = new THREE.Path();
   traceRoundedRect(
@@ -1045,6 +1106,8 @@ const Lanyard = ({
   orientation = "portrait",
   finish = "glossy",
   cornerRadius = 0.3,
+  chamfer = 0,
+  edgeColor,
   size = 0.6,
   anchor = "center",
   strapLength = 0.5,
@@ -1073,6 +1136,8 @@ const Lanyard = ({
     orientation: orientation === "landscape" ? "landscape" : "portrait",
     finish,
     cornerRadius,
+    chamfer,
+    edgeColor,
     size,
     anchor,
     strapLength,
@@ -1105,6 +1170,8 @@ const Lanyard = ({
       orientation: orientation === "landscape" ? "landscape" : "portrait",
       finish,
       cornerRadius,
+      chamfer,
+      edgeColor,
       size,
       anchor,
       strapLength,
@@ -1128,6 +1195,8 @@ const Lanyard = ({
     orientation,
     finish,
     cornerRadius,
+    chamfer,
+    edgeColor,
     size,
     anchor,
     strapLength,
@@ -1575,9 +1644,9 @@ const Lanyard = ({
 
     const apply = () => {
       const s = settingsRef.current;
-      const layoutKey = `${s.orientation}|${s.cornerRadius}`;
+      const layoutKey = `${s.orientation}|${s.cornerRadius}|${s.chamfer}`;
       if (layoutKey !== applied.layoutKey) {
-        layout = cardLayout(s.orientation, s.cornerRadius);
+        layout = cardLayout(s.orientation, s.cornerRadius, s.chamfer);
         const geometry = buildCardGeometry(layout);
         bodyMesh.geometry.dispose();
         frontMesh.geometry.dispose();
@@ -1633,10 +1702,13 @@ const Lanyard = ({
       });
       foilUniforms.foilStrength.value = finishSpec.foil;
       foilUniforms.foilAspect.value = layout.height / layout.width;
+      const edge = s.edgeColor
+        ? parseColor(s.edgeColor, [card[0], card[1], card[2]])
+        : [card[0] * 0.92, card[1] * 0.92, card[2] * 0.92];
       edgeMaterial.color.setRGB(
-        card[0] * 0.92,
-        card[1] * 0.92,
-        card[2] * 0.92,
+        edge[0],
+        edge[1],
+        edge[2],
         THREE.SRGBColorSpace
       );
       edgeMaterial.roughness = Math.min(finishSpec.roughness, 0.35);

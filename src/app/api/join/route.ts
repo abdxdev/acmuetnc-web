@@ -129,7 +129,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Please share a brief note (at least 10 characters) on what you want to build or lead in ACM UET-NC.",
+            "Please share a brief note (at least 10 characters) on what you want to build or lead in ACM UET NC.",
         },
         { status: 400 }
       );

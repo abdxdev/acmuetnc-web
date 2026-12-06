@@ -175,23 +175,21 @@ function StatusStepper({
             {i > 0 && (
               <span
                 aria-hidden="true"
-                className={`absolute right-1/2 top-[15px] h-0.5 w-full ${
-                  filled
+                className={`absolute right-1/2 top-[15px] h-0.5 w-full ${filled
                     ? "bg-gradient-to-r from-[#FF2E88] to-[#FF8B9A]"
                     : "bg-white/15"
-                }`}
+                  }`}
               />
             )}
             <span
-              className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-bold ${
-                step.state === "done"
+              className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-bold ${step.state === "done"
                   ? "border-[#FF2E88] bg-[#FF2E88] text-white"
                   : step.state === "error"
                     ? "border-[#fca5a5] bg-[#fca5a5] text-[#3b0d0d]"
                     : step.state === "current"
                       ? "bg-[#18104a]"
                       : "border-white/25 bg-[#18104a] text-white/45"
-              }`}
+                }`}
               style={
                 step.state === "current"
                   ? { borderColor: color, color }
@@ -212,9 +210,8 @@ function StatusStepper({
               )}
             </span>
             <span
-              className={`mt-2 font-mono text-[10px] font-bold uppercase tracking-wider sm:text-[11px] ${
-                step.state === "upcoming" ? "text-white/45" : "text-white/85"
-              }`}
+              className={`mt-2 font-mono text-[10px] font-bold uppercase tracking-wider sm:text-[11px] ${step.state === "upcoming" ? "text-white/45" : "text-white/85"
+                }`}
             >
               {step.label}
               {step.state === "error" ? " · Declined" : ""}
@@ -409,28 +406,28 @@ export function PassStatusClient() {
 
   const passImageOpts = result
     ? {
-        pass: {
-          passCode: result.passCode,
-          submittedAt: result.submittedAt,
-          eventId: result.eventId,
-          eventName: result.eventName,
-          trackLabel: result.trackLabel,
-          feePkr: result.feePkr,
-          paymentStatus: result.paymentStatus,
-          fullName: result.fullName,
-          university: result.university,
-          teamName: result.teamName,
-          gameTag: result.gameTag,
-          paymentTid: null,
-          hasProofUpload: result.feePkr > 0,
-        },
-        eventImage: result.eventImage,
-        theme:
-          result.category === "gamathon"
-            ? ("arena" as const)
-            : ("ochi" as const),
-        isTbd: result.isTbd,
-      }
+      pass: {
+        passCode: result.passCode,
+        submittedAt: result.submittedAt,
+        eventId: result.eventId,
+        eventName: result.eventName,
+        trackLabel: result.trackLabel,
+        feePkr: result.feePkr,
+        paymentStatus: result.paymentStatus,
+        fullName: result.fullName,
+        university: result.university,
+        teamName: result.teamName,
+        gameTag: result.gameTag,
+        paymentTid: null,
+        hasProofUpload: result.feePkr > 0,
+      },
+      eventImage: result.eventImage,
+      theme:
+        result.category === "gamathon"
+          ? ("arena" as const)
+          : ("ochi" as const),
+      isTbd: result.isTbd,
+    }
     : null;
 
   const meta = result ? getStatusMeta(result) : null;
@@ -488,25 +485,23 @@ export function PassStatusClient() {
         />
 
         <div
-          className={`relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-10 ${
-            compact
+          className={`relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-10 ${compact
               ? "py-10 sm:py-12 lg:py-14"
               : "py-12 sm:py-16 lg:py-20"
-          }`}
+            }`}
         >
           <div className="lg:col-span-7">
             <p className="mb-2 text-sm font-semibold italic tracking-wide text-[#FFD6B8] sm:text-base">
-              ACM UET-NC Presents
+              ACM UET NC Presents
             </p>
 
             <div className="relative inline-block">
               <h1
                 aria-live="polite"
-                className={`gamathon-climate gamathon-sunset-text uppercase tracking-tight ${
-                  compact
+                className={`gamathon-climate gamathon-sunset-text uppercase tracking-tight ${compact
                     ? "text-[44px] leading-[42px] sm:text-[60px] sm:leading-[56px] xl:text-[72px] xl:leading-[66px]"
                     : "text-[56px] leading-[52px] sm:text-[84px] sm:leading-[76px] xl:text-[104px] xl:leading-[94px]"
-                }`}
+                  }`}
               >
                 <span className="block">{headline[0]}</span>
                 <span className="block">{headline[1]}</span>
@@ -514,11 +509,10 @@ export function PassStatusClient() {
 
               <div
                 aria-hidden="true"
-                className={`absolute hidden rotate-[-8deg] items-center justify-center drop-shadow-[0_12px_20px_rgba(0,0,0,0.45)] sm:flex ${
-                  compact
+                className={`absolute hidden rotate-[-8deg] items-center justify-center drop-shadow-[0_12px_20px_rgba(0,0,0,0.45)] sm:flex ${compact
                     ? "-right-[88px] -top-5 h-24 w-24"
                     : "-right-[100px] -top-4 h-28 w-28 md:-right-[120px] md:h-32 md:w-32"
-                }`}
+                  }`}
               >
                 <Image
                   src="/gamathon/sticker-burst.png"
@@ -623,9 +617,8 @@ export function PassStatusClient() {
           <div className="relative hidden items-center justify-center lg:col-span-5 lg:flex">
             <div
               aria-hidden="true"
-              className={`absolute rounded-full bg-[#FF2E88]/30 blur-3xl ${
-                compact ? "h-56 w-56" : "h-72 w-72"
-              }`}
+              className={`absolute rounded-full bg-[#FF2E88]/30 blur-3xl ${compact ? "h-56 w-56" : "h-72 w-72"
+                }`}
             />
             <Image
               src="/gamathon/controller-blue.png"
@@ -634,9 +627,8 @@ export function PassStatusClient() {
               width={600}
               height={482}
               priority
-              className={`relative z-10 h-auto w-full -rotate-6 object-contain drop-shadow-[0_24px_38px_rgba(12,6,48,0.65)] ${
-                compact ? "max-w-[300px]" : "max-w-[430px]"
-              }`}
+              className={`relative z-10 h-auto w-full -rotate-6 object-contain drop-shadow-[0_24px_38px_rgba(12,6,48,0.65)] ${compact ? "max-w-[300px]" : "max-w-[430px]"
+                }`}
             />
           </div>
         </div>

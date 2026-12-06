@@ -34,7 +34,7 @@ const FAQ_ITEMS = [
   },
   {
     id: 5,
-    question: "Where do sponsors and clubs download the official ACM UET-NC logo?",
+    question: "Where do sponsors and clubs download the official ACM UET NC logo?",
     leftTitle: "Brand & Press Assets",
     description:
       "All 10 official PNG, monochrome, social plate, and SVG files plus the full .zip kit live on /logo, alongside contrast rules for dark, indigo, orange, and light placements.",
@@ -57,8 +57,8 @@ export function OchiContactFaq() {
             <div
               key={item.id}
               className={`w-full flex flex-col py-3 ${idx === 0
-                  ? "border-y border-[rgba(241,241,241,0.22)]"
-                  : "border-b border-[rgba(241,241,241,0.22)]"
+                ? "border-y border-[rgba(241,241,241,0.22)]"
+                : "border-b border-[rgba(241,241,241,0.22)]"
                 }`}
             >
               <div className="w-full flex flex-col lg:flex-row lg:items-center justify-between py-2.5 ochi-px gap-3">
@@ -82,8 +82,8 @@ export function OchiContactFaq() {
                     type="button"
                     onClick={() => setOpenId(isOpen ? null : item.id)}
                     className={`ochi-small font-neue uppercase shrink-0 ${isOpen
-                        ? "text-[#FF6B1A]"
-                        : "text-[#A3A3A3] hover:text-[#F1F1F1]"
+                      ? "text-[#FF6B1A]"
+                      : "text-[#A3A3A3] hover:text-[#F1F1F1]"
                       }`}
                   >
                     {isOpen ? "less" : "more"}

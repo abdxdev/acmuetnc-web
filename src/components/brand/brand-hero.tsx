@@ -69,7 +69,7 @@ export function BrandHero() {
           <a
             href={BRAND_ARCHIVE_DOWNLOAD.href}
             download={BRAND_ARCHIVE_DOWNLOAD.filename}
-            aria-label="Download complete ACM UET-NC Brand Kit zip archive"
+            aria-label="Download complete ACM UET NC Brand Kit zip archive"
             className="hidden md:flex shrink-0 flex-col items-center justify-between w-[48px] bg-[#FF6B1A] text-[#111111] py-4 px-2 gap-6 hover:bg-[#ff7f38] transition-colors"
           >
             <span className="font-founders uppercase font-bold text-lg tracking-wider leading-none">
@@ -132,10 +132,10 @@ export function BrandHero() {
                 prefersReducedMotion
                   ? undefined
                   : {
-                      duration: 1.8,
-                      repeat: Infinity,
-                      ease: [0.3, 0.86, 0.36, 0.95],
-                    }
+                    duration: 1.8,
+                    repeat: Infinity,
+                    ease: [0.3, 0.86, 0.36, 0.95],
+                  }
               }
               className="ochi-small font-neue text-[#F1F1F1]"
             >
@@ -272,9 +272,8 @@ export function BrandManifesto() {
 
         {/* Clearspace plate: drawn to scale from the vector artwork */}
         <div
-          className={`w-full lg:w-[54%] rounded-[15px] bg-logo-ground text-[#F1F1F1] p-5 sm:p-8 transition-transform duration-1000 ease-[cubic-bezier(0.215,0.61,0.355,1)] ${
-            hovered ? "scale-[0.97]" : "scale-100"
-          }`}
+          className={`w-full lg:w-[54%] rounded-[15px] bg-logo-ground text-[#F1F1F1] p-5 sm:p-8 transition-transform duration-1000 ease-[cubic-bezier(0.215,0.61,0.355,1)] ${hovered ? "scale-[0.97]" : "scale-100"
+            }`}
         >
           <LogoArtwork
             showGuides

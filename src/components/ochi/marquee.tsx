@@ -3,7 +3,7 @@
 import { TextMarquee } from "./animations";
 
 export function OchiMarquee({
-  title = "we are acm uet-nc",
+  title = "we are acm uet nc",
   className = "",
 }: {
   title?: string;

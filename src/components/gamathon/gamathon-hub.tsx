@@ -80,11 +80,10 @@ function BracketsExplorer() {
           return (
             <article
               key={game.id}
-              className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-[#18104a]/90 transition-all ${
-                game.feeIsTbd
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-[#18104a]/90 transition-all ${game.feeIsTbd
                   ? "border-white/10 opacity-60 grayscale-[0.35]"
                   : "border-white/20 hover:border-[#FF2E88] hover:-translate-y-1"
-              }`}
+                }`}
             >
               <div className="relative h-48 w-full overflow-hidden bg-[#120b38]">
                 <Image
@@ -251,7 +250,7 @@ export function GamathonHub() {
           {/* Left Hero Column: Climate Crisis Wordmark + Starburst Sticker + Bottom Info */}
           <div className="lg:col-span-6 relative z-10">
             <p className="italic font-semibold text-sm sm:text-base text-[#FFD6B8] tracking-wide mb-2">
-              ACM UET-NC Presents
+              ACM UET NC Presents
             </p>
 
             <div className="relative inline-block">
@@ -326,14 +325,14 @@ export function GamathonHub() {
                 href={hierarchyData.meta.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="ACM UET-NC Instagram"
+                aria-label="ACM UET NC Instagram"
                 className="w-9 h-9 rounded-full bg-[#24196b] text-white flex items-center justify-center hover:bg-[#FF2E88] transition-colors"
               >
                 <InstagramIcon className="h-4 w-4" aria-hidden="true" />
               </a>
               <a
                 href={`mailto:${CHAPTER_CONTACT_EMAIL}`}
-                aria-label="Email ACM UET-NC"
+                aria-label="Email ACM UET NC"
                 className="w-9 h-9 rounded-full bg-[#24196b] text-white flex items-center justify-center hover:bg-[#FF2E88] transition-colors"
               >
                 <Mail className="h-4 w-4" aria-hidden="true" />

@@ -1,6 +1,6 @@
 import { Resend } from "resend";
 
-export const DEFAULT_FROM_EMAIL = "ACM UET-NC <no-reply@acmuetnc.tech>";
+export const DEFAULT_FROM_EMAIL = "ACM UET NC <no-reply@acmuetnc.tech>";
 export const DEFAULT_PRESIDENT_EMAIL = "acmuetnewcampus@gmail.com";
 
 export function getSenderEmail(): string {
@@ -118,11 +118,11 @@ export async function sendChapterEmail({
       html,
       attachments: attachments?.length
         ? attachments.map((a) => ({
-            filename: a.filename,
-            content: a.content,
-            contentType: a.contentType,
-            contentId: a.contentId,
-          }))
+          filename: a.filename,
+          content: a.content,
+          contentType: a.contentType,
+          contentId: a.contentId,
+        }))
         : undefined,
     });
 

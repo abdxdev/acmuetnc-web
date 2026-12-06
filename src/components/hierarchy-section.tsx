@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { AcmLogo } from "./acm-logo";
 import { InstagramIcon } from "./instagram-icon";
-import Lanyard, { type LanyardMetal } from "./lanyard/Lanyard";
+import Lanyard from "./lanyard/Lanyard";
 import { OchiButton, OchiFilterPill } from "./ochi/rounded-button";
 import {
   generateAcmStrapTexture,
@@ -198,13 +198,6 @@ function HierarchyContent() {
     setWebglFailed(true);
   }, []);
 
-  const officerMetal: LanyardMetal =
-    selectedOfficer.rank === 1
-      ? "gold"
-      : selectedOfficer.rank <= 3
-        ? "silver"
-        : "graphite";
-
   const prevOfficer = selectedOfficer.precededBy
     ? positionsById[selectedOfficer.precededBy]
     : null;
@@ -268,7 +261,7 @@ function HierarchyContent() {
               <div className="flex items-end justify-between pb-10 sm:pb-12">
                 <p className="font-founders uppercase font-bold text-[10vw] lg:text-[6.2vw] leading-[0.86] tracking-[-0.02em] text-white/[0.035] max-w-[90%]">
                   {selectedOfficer.tier.toLowerCase() ===
-                  selectedOfficer.shortTitle.toLowerCase()
+                    selectedOfficer.shortTitle.toLowerCase()
                     ? "Executive Council"
                     : `${selectedOfficer.tier} · ${selectedOfficer.shortTitle}`}
                 </p>
@@ -286,8 +279,9 @@ function HierarchyContent() {
                 cardColor="#12131A"
                 strapColor="#1B0E2A"
                 orientation="portrait"
-                finish="holographic"
-                metal={officerMetal}
+                finish="glossy"
+                metal="silver"
+                edgeColor="#FF6B1A"
                 cornerRadius={0.28}
                 size={0.64}
                 anchor="center"
@@ -322,12 +316,11 @@ function HierarchyContent() {
             <div className="space-y-2">
               <div className="flex items-center gap-2.5">
                 <AcmLogo
-                  markOnly
                   variant="color-light-text"
-                  className="h-4 w-auto"
+                  className="h-6 w-auto"
                 />
                 <span className="font-mono text-[11px] uppercase tracking-widest text-[#A3A3A3]">
-                  ACM UET-NC · Term {hierarchyData.meta.term}
+                  Term {hierarchyData.meta.term}
                 </span>
               </div>
 
@@ -346,11 +339,10 @@ function HierarchyContent() {
                       <button
                         type="button"
                         onClick={() => selectOfficer(node.id)}
-                        className={`rounded-full px-2.5 py-0.5 font-neue text-[11px] uppercase tracking-wider transition-colors cursor-pointer ${
-                          active
+                        className={`rounded-full px-2.5 py-0.5 font-neue text-[11px] uppercase tracking-wider transition-colors cursor-pointer ${active
                             ? "bg-[#FF6B1A] font-semibold text-[#111111]"
                             : "border border-[rgba(241,241,241,0.18)] bg-[#111111]/75 text-[#D4D4D4] backdrop-blur-sm hover:border-[#FF6B1A] hover:text-[#F1F1F1]"
-                        }`}
+                          }`}
                       >
                         {node.shortTitle}
                       </button>
@@ -478,14 +470,6 @@ function HierarchyContent() {
                   Chapter Roster · {hierarchyData.meta.totalPositions} Seats
                 </h1>
               </div>
-              <a
-                href="https://acm-uet-nc.vercel.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-mono text-[11px] text-[#787878] hover:text-[#FF6B1A] transition-colors"
-              >
-                synced
-              </a>
             </div>
 
             {/* Wing Filter Pills using OchiFilterPill */}
@@ -589,9 +573,8 @@ function HierarchyContent() {
                       return (
                         <div
                           key={officer.id}
-                          className={`relative transition-colors duration-300 ${
-                            isSelected ? "bg-logo-ground" : "bg-[#111111]"
-                          }`}
+                          className={`relative transition-colors duration-300 ${isSelected ? "bg-logo-ground" : "bg-[#111111]"
+                            }`}
                         >
                           {/* Active left accent bar */}
                           {isSelected && (
@@ -605,26 +588,23 @@ function HierarchyContent() {
                             type="button"
                             onClick={() => selectOfficer(officer.id)}
                             aria-pressed={isSelected}
-                            className={`group flex w-full cursor-pointer items-center gap-3.5 px-5 py-3.5 text-left transition-colors duration-300 ${
-                              isSelected ? "" : "hover:bg-[#171717]"
-                            }`}
+                            className={`group flex w-full cursor-pointer items-center gap-3.5 px-5 py-3.5 text-left transition-colors duration-300 ${isSelected ? "" : "hover:bg-[#171717]"
+                              }`}
                           >
                             <span
-                              className={`w-6 shrink-0 font-mono text-xs tabular-data transition-colors ${
-                                isSelected
+                              className={`w-6 shrink-0 font-mono text-xs tabular-data transition-colors ${isSelected
                                   ? "font-bold text-[#FF6B1A]"
                                   : "text-[#787878] group-hover:text-[#A3A3A3]"
-                              }`}
+                                }`}
                             >
                               {String(officer.precedence).padStart(2, "0")}
                             </span>
 
                             <div
-                              className={`relative h-[58px] w-[46px] shrink-0 overflow-hidden rounded-[10px] border bg-[#181818] transition-colors duration-300 ${
-                                isSelected
+                              className={`relative h-[58px] w-[46px] shrink-0 overflow-hidden rounded-[10px] border bg-[#181818] transition-colors duration-300 ${isSelected
                                   ? "border-[#FF6B1A]"
                                   : "border-white/15 group-hover:border-white/40"
-                              }`}
+                                }`}
                             >
                               <Image
                                 src={officer.picture}
@@ -646,11 +626,10 @@ function HierarchyContent() {
                                   aria-hidden="true"
                                 />
                                 <p
-                                  className={`truncate font-neue text-xs ${
-                                    isSelected
+                                  className={`truncate font-neue text-xs ${isSelected
                                       ? "font-medium text-[#FF6B1A]"
                                       : "text-[#A3A3A3] group-hover:text-[#D4D4D4]"
-                                  }`}
+                                    }`}
                                 >
                                   {officer.shortTitle}
                                 </p>
@@ -659,11 +638,10 @@ function HierarchyContent() {
 
                             <span
                               aria-hidden="true"
-                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 ${
-                                isSelected
+                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 ${isSelected
                                   ? "border-[#FF6B1A] bg-[#FF6B1A] text-[#111111]"
                                   : "border-white/25 text-[#A3A3A3] group-hover:border-[#FF6B1A] group-hover:bg-[#FF6B1A] group-hover:text-[#111111]"
-                              }`}
+                                }`}
                             >
                               <ArrowUpRight size={15} strokeWidth={1.5} />
                             </span>

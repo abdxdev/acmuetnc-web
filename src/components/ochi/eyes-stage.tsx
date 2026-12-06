@@ -189,7 +189,7 @@ export function OchiEyesStage() {
   return (
     <section
       ref={container}
-      aria-label="Interactive ACM UET-NC multi-image auto-playing showcase carousel"
+      aria-label="Interactive ACM UET NC multi-image auto-playing showcase carousel"
       className="relative z-10 w-full bg-[#E5E5E5] overflow-hidden"
     >
       <div
@@ -216,11 +216,10 @@ export function OchiEyesStage() {
           {/* Zoomed-Out 3x3 16:9 Video-Ratio Wall on Light Gray Ground */}
           <div
             ref={zoomFrameRef}
-            className={`absolute inset-0 flex items-center justify-center p-3 sm:p-4 lg:p-6 will-change-transform origin-center transition-[filter,opacity] duration-700 ${
-              isPlaying
+            className={`absolute inset-0 flex items-center justify-center p-3 sm:p-4 lg:p-6 will-change-transform origin-center transition-[filter,opacity] duration-700 ${isPlaying
                 ? "opacity-100"
                 : "opacity-55 brightness-90 saturate-50"
-            }`}
+              }`}
           >
             <div className="grid w-full grid-cols-3 grid-rows-3 gap-2 sm:gap-3 lg:gap-4">
               {tiles.map((tile, idx) => (
@@ -274,9 +273,8 @@ export function OchiEyesStage() {
         {/* Centered Counter-Scrolling Cursor-Tracking Eyes (PAUSE / PLAY) */}
         <motion.div
           style={{ y: eyesParallaxY }}
-          className={`w-full absolute top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-10 will-change-transform transition-opacity duration-300 ${
-            isPlaying ? "opacity-85 group-hover:opacity-100" : "opacity-100"
-          }`}
+          className={`w-full absolute top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-10 will-change-transform transition-opacity duration-300 ${isPlaying ? "opacity-85 group-hover:opacity-100" : "opacity-100"
+            }`}
         >
           <Eyes
             sizeClass={

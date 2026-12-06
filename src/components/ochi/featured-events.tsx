@@ -10,7 +10,7 @@ const FEATURED_EVENT_CARDS: OchiProjectItem[] = [
     label: "GAMATHON 4.0 ARENA",
     href: "/gamathon",
     image: "/gallery/Gamathon_20.webp",
-    alt: "ACM UET-NC Gamathon participants competing at Gamathon 4.0",
+    alt: "ACM UET NC Gamathon participants competing at Gamathon 4.0",
     align: "left",
     tags: [
       { title: "gamathon 4.0", href: "/gamathon" },
@@ -24,7 +24,7 @@ const FEATURED_EVENT_CARDS: OchiProjectItem[] = [
     label: "CODEFEST HACKATHON",
     href: "/gallery",
     image: "/gallery/Codek_07.webp",
-    alt: "ACM UET-NC hackathon participants and winners",
+    alt: "ACM UET NC hackathon participants and winners",
     align: "right",
     tags: [
       { title: "hackathon", href: "/gallery" },
@@ -37,7 +37,7 @@ const FEATURED_EVENT_CARDS: OchiProjectItem[] = [
     label: "OPEN-SOURCE HACK DAY",
     href: "/gallery",
     image: "/gallery/Hacktoberfest_03.webp",
-    alt: "ACM UET-NC Hacktoberfest open-source hack day highlights",
+    alt: "ACM UET NC Hacktoberfest open-source hack day highlights",
     align: "left",
     tags: [
       { title: "open source", href: "/gallery" },
@@ -50,7 +50,7 @@ const FEATURED_EVENT_CARDS: OchiProjectItem[] = [
     label: "CHAPTER FIELD TRIPS",
     href: "/gallery",
     image: "/gallery/IndustryVisit_01.webp",
-    alt: "ACM UET-NC students during an industry visit",
+    alt: "ACM UET NC students during an industry visit",
     align: "right",
     tags: [
       { title: "gallery", href: "/gallery" },

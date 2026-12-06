@@ -8,51 +8,129 @@
         "role": "neutral",
         "displayName": "Obsidian Darkroom",
         "canonical": "#090a0f",
-        "tonalRamp": ["#050609", "#090a0f", "#11131c", "#171a26", "#272c3f", "#565e78", "#a6adc0", "#f4f5f8"]
+        "tonalRamp": [
+          "#050609",
+          "#090a0f",
+          "#11131c",
+          "#171a26",
+          "#272c3f",
+          "#565e78",
+          "#a6adc0",
+          "#f4f5f8"
+        ]
       },
       "alabaster-ground": {
         "role": "neutral",
         "displayName": "Drafting-Paper Alabaster",
         "canonical": "#f6f5f1",
-        "tonalRamp": ["#0e1118", "#2d3240", "#4b5263", "#697082", "#9ca2b0", "#d5d3cb", "#eceae3", "#f6f5f1"]
+        "tonalRamp": [
+          "#0e1118",
+          "#2d3240",
+          "#4b5263",
+          "#697082",
+          "#9ca2b0",
+          "#d5d3cb",
+          "#eceae3",
+          "#f6f5f1"
+        ]
       },
       "prism-orange": {
         "role": "primary",
         "displayName": "Prism Signal Orange",
         "canonical": "#f95700",
-        "tonalRamp": ["#4a1700", "#7c2800", "#b83d00", "#e04d00", "#f95700", "#ff7c38", "#ffaa7d", "#ffe3d4"]
+        "tonalRamp": [
+          "#4a1700",
+          "#7c2800",
+          "#b83d00",
+          "#e04d00",
+          "#f95700",
+          "#ff7c38",
+          "#ffaa7d",
+          "#ffe3d4"
+        ]
       },
       "prism-violet": {
         "role": "secondary",
         "displayName": "Spectral Violet",
         "canonical": "#8b3dff",
-        "tonalRamp": ["#260b52", "#42158c", "#6222cc", "#762ae8", "#8b3dff", "#a96eff", "#cba6ff", "#efe5ff"]
+        "tonalRamp": [
+          "#260b52",
+          "#42158c",
+          "#6222cc",
+          "#762ae8",
+          "#8b3dff",
+          "#a96eff",
+          "#cba6ff",
+          "#efe5ff"
+        ]
       },
       "prism-cobalt": {
         "role": "tertiary",
         "displayName": "Chapter Cobalt",
         "canonical": "#1452d6",
-        "tonalRamp": ["#061945", "#0b2c75", "#1045b8", "#1452d6", "#3772f0", "#6c98f8", "#a9c4fc", "#e3ecff"]
+        "tonalRamp": [
+          "#061945",
+          "#0b2c75",
+          "#1045b8",
+          "#1452d6",
+          "#3772f0",
+          "#6c98f8",
+          "#a9c4fc",
+          "#e3ecff"
+        ]
       },
       "free-ink-dark": {
         "role": "semantic",
         "displayName": "Inter-Uni Free Emerald",
         "canonical": "#34d399",
-        "tonalRamp": ["#022c22", "#064e3b", "#065f46", "#047857", "#10b981", "#34d399", "#6ee7b7", "#d1fae5"]
+        "tonalRamp": [
+          "#022c22",
+          "#064e3b",
+          "#065f46",
+          "#047857",
+          "#10b981",
+          "#34d399",
+          "#6ee7b7",
+          "#d1fae5"
+        ]
       },
       "jazzcash-red": {
         "role": "semantic",
         "displayName": "JazzCash Signal Red",
         "canonical": "#c60c30",
-        "tonalRamp": ["#450410", "#75071c", "#9c0a26", "#c60c30", "#e0284b", "#f2637e", "#f9a4b4", "#fde2e7"]
+        "tonalRamp": [
+          "#450410",
+          "#75071c",
+          "#9c0a26",
+          "#c60c30",
+          "#e0284b",
+          "#f2637e",
+          "#f9a4b4",
+          "#fde2e7"
+        ]
       }
     },
     "typographyMeta": {
-      "display": { "displayName": "Archivo Display", "purpose": "Monumental WebGL wordmarks and section headlines." },
-      "headline": { "displayName": "Archivo Headline", "purpose": "Hero H1 and active tournament titles." },
-      "title": { "displayName": "Archivo Title", "purpose": "Officer names, event card titles, and credential headers." },
-      "body": { "displayName": "Manrope Body", "purpose": "All UI copy, forms, rules, navigation, and labels." },
-      "data": { "displayName": "JetBrains Mono Data", "purpose": "Strictly tabular PKR fees, serial pass IDs, counts, and numeric inputs." }
+      "display": {
+        "displayName": "Archivo Display",
+        "purpose": "Monumental WebGL wordmarks and section headlines."
+      },
+      "headline": {
+        "displayName": "Archivo Headline",
+        "purpose": "Hero H1 and active tournament titles."
+      },
+      "title": {
+        "displayName": "Archivo Title",
+        "purpose": "Officer names, event card titles, and credential headers."
+      },
+      "body": {
+        "displayName": "Manrope Body",
+        "purpose": "All UI copy, forms, rules, navigation, and labels."
+      },
+      "data": {
+        "displayName": "JetBrains Mono Data",
+        "purpose": "Strictly tabular PKR fees, serial pass IDs, counts, and numeric inputs."
+      }
     },
     "shadows": [
       {
@@ -74,10 +152,22 @@
       }
     ],
     "breakpoints": [
-      { "name": "sm", "value": "640px" },
-      { "name": "md", "value": "768px" },
-      { "name": "lg", "value": "1024px" },
-      { "name": "xl", "value": "1280px" }
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
     ]
   },
   "components": [
@@ -125,7 +215,7 @@
       "name": "Top Navigation Bar",
       "kind": "nav",
       "description": "Fixed frosted header topped with the 2px ACM spectral ribbon.",
-      "html": "<header class=\"ds-nav\"><div class=\"ds-nav-strip\"></div><div class=\"ds-nav-inner\"><span class=\"ds-nav-brand\">ACM UET-NC</span><nav class=\"ds-nav-links\"><a href=\"#gamathon\">Gamathon '26</a><a href=\"#events\">Events &amp; Forms</a><a href=\"#hierarchy\">Hierarchy 26-27</a><a href=\"#gallery\">Gallery</a></nav><span class=\"ds-nav-cta\">Register Now</span></div></header>",
+      "html": "<header class=\"ds-nav\"><div class=\"ds-nav-strip\"></div><div class=\"ds-nav-inner\"><span class=\"ds-nav-brand\">ACM UET NC</span><nav class=\"ds-nav-links\"><a href=\"#gamathon\">Gamathon '26</a><a href=\"#events\">Events &amp; Forms</a><a href=\"#hierarchy\">Hierarchy 26-27</a><a href=\"#gallery\">Gallery</a></nav><span class=\"ds-nav-cta\">Register Now</span></div></header>",
       "css": ".ds-nav { width: 100%; border-bottom: 1px solid var(--line, rgba(244,245,248,0.12)); background: rgba(9,10,15,0.88); backdrop-filter: blur(12px); color: var(--ink, #f4f5f8); font-family: var(--font-sans, sans-serif); } .ds-nav-strip { height: 2px; background: linear-gradient(90deg, #f95700 0%, #8b3dff 52%, #1452d6 100%); } .ds-nav-inner { display: flex; align-items: center; justify-content: space-between; height: 60px; padding: 0 20px; } .ds-nav-brand { font-family: var(--font-display, sans-serif); font-weight: 800; font-size: 14px; } .ds-nav-links { display: flex; gap: 20px; font-size: 13px; font-weight: 600; } .ds-nav-links a { color: var(--ink-muted, #a6adc0); text-decoration: none; } .ds-nav-links a:hover { color: var(--ink, #f4f5f8); } .ds-nav-cta { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 9999px; background: var(--prism-orange, #f95700); color: #ffffff; font-size: 12px; font-weight: 700; }"
     }
   ],

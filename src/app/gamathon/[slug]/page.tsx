@@ -31,10 +31,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const game = getGamathonBySlug(slug);
   if (!game) {
-    return { title: "Tournament Not Found | ACM UET-NC" };
+    return { title: "Tournament Not Found | ACM UET NC" };
   }
   return {
-    title: `${game.name} Registration | Gamathon 4.0 — ACM UET-NC`,
+    title: `${game.name} Registration | Gamathon 4.0 — ACM UET NC`,
     description: `${game.subtitle}. Official Gamathon 4.0 tournament registration form.`,
   };
 }
@@ -85,11 +85,10 @@ export default async function GamathonBracketPage({
                 key={item.id}
                 href={getEventRegistrationHref(item)}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex h-9 shrink-0 items-center rounded-full border px-4 text-xs font-bold uppercase tracking-wide transition-all ${
-                  active
+                className={`inline-flex h-9 shrink-0 items-center rounded-full border px-4 text-xs font-bold uppercase tracking-wide transition-all ${active
                     ? "border-[#FF2E88] bg-[#FF2E88] text-white shadow-[0_4px_16px_rgba(255,46,136,0.4)]"
                     : "border-white/18 bg-[#160f42]/80 text-white/75 hover:border-[#FF8B9A] hover:text-white"
-                }`}
+                  }`}
               >
                 {item.shortName}
               </Link>
@@ -230,18 +229,17 @@ export default async function GamathonBracketPage({
             </div>
 
             <span
-            className={`inline-flex w-fit shrink-0 items-center gap-2 rounded-full border px-4 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider ${
-              isTbd
-                ? "border-white/15 bg-white/[0.04] text-white/45"
-                : "border-[#FF2E88]/45 bg-[#1b0e2a] text-[#FFC2A9]"
-            }`}
-          >
-            <span
-              className={`h-2 w-2 rounded-full ${isTbd ? "bg-white/30" : "bg-[#34d399]"}`}
-              aria-hidden="true"
-            />
-            {isTbd ? "Registration Opens Soon" : "Registration Open"}
-          </span>
+              className={`inline-flex w-fit shrink-0 items-center gap-2 rounded-full border px-4 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider ${isTbd
+                  ? "border-white/15 bg-white/[0.04] text-white/45"
+                  : "border-[#FF2E88]/45 bg-[#1b0e2a] text-[#FFC2A9]"
+                }`}
+            >
+              <span
+                className={`h-2 w-2 rounded-full ${isTbd ? "bg-white/30" : "bg-[#34d399]"}`}
+                aria-hidden="true"
+              />
+              {isTbd ? "Registration Opens Soon" : "Registration Open"}
+            </span>
           </div>
 
           <GamathonRegistrationForm key={game.id} event={game} showPassPreview />

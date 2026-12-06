@@ -107,62 +107,62 @@ export function GallerySection() {
             className="overflow-hidden"
           >
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div>
-              <h1 id="gallery-heading" className="ochi-heading text-[#F1F1F1]">
-                <span className="flex items-center gap-2 sm:gap-3.5 flex-wrap">
-                  <motion.span
-                    key={heroImage}
-                    initial={
-                      prefersReducedMotion ? { width: "auto" } : { width: 0 }
-                    }
-                    animate={{ width: "auto" }}
-                    transition={{
-                      ease: [0.86, 0, 0.07, 0.995],
-                      duration: 1,
-                      delay: 0.2,
-                    }}
-                    className="inline-flex overflow-hidden shrink-0 rounded-[8px] sm:rounded-[10px]"
-                  >
-                    <Image
-                      src={heroImage}
-                      alt={
-                        selectedEvent
-                          ? `${selectedEvent.name} cover photograph`
-                          : "ACM UET-NC Gamathon winners on stage"
+              <div>
+                <h1 id="gallery-heading" className="ochi-heading text-[#F1F1F1]">
+                  <span className="flex items-center gap-2 sm:gap-3.5 flex-wrap">
+                    <motion.span
+                      key={heroImage}
+                      initial={
+                        prefersReducedMotion ? { width: "auto" } : { width: 0 }
                       }
-                      width={180}
-                      height={112}
-                      loading="eager"
-                      className="w-[74px] h-[46px] sm:w-[106px] sm:h-[66px] md:w-[132px] md:h-[82px] lg:w-[154px] lg:h-[94px] object-cover"
-                    />
-                  </motion.span>
-                  <span>{selectedEvent ? selectedEvent.name : "events"}</span>
-                </span>
-                <span className="block">gallery</span>
-              </h1>
-              <p className="mt-5 max-w-xl ochi-paragraph text-[#A3A3A3]">
-                {selectedEvent
-                  ? `${selectedEvent.images.length} official photographs from ${selectedEvent.name}. Select any frame for full screen.`
-                  : `Official event-wise photo archive of ACM Student Chapter — UET New Campus (${TOTAL_GALLERY_PHOTOS} photographs across ${EVENT_GALLERIES.length} folders).`}
-              </p>
-            </div>
+                      animate={{ width: "auto" }}
+                      transition={{
+                        ease: [0.86, 0, 0.07, 0.995],
+                        duration: 1,
+                        delay: 0.2,
+                      }}
+                      className="inline-flex overflow-hidden shrink-0 rounded-[8px] sm:rounded-[10px]"
+                    >
+                      <Image
+                        src={heroImage}
+                        alt={
+                          selectedEvent
+                            ? `${selectedEvent.name} cover photograph`
+                            : "ACM UET NC Gamathon winners on stage"
+                        }
+                        width={180}
+                        height={112}
+                        loading="eager"
+                        className="w-[74px] h-[46px] sm:w-[106px] sm:h-[66px] md:w-[132px] md:h-[82px] lg:w-[154px] lg:h-[94px] object-cover"
+                      />
+                    </motion.span>
+                    <span>{selectedEvent ? selectedEvent.name : "events"}</span>
+                  </span>
+                  <span className="block">gallery</span>
+                </h1>
+                <p className="mt-5 max-w-xl ochi-paragraph text-[#A3A3A3]">
+                  {selectedEvent
+                    ? `${selectedEvent.images.length} official photographs from ${selectedEvent.name}. Select any frame for full screen.`
+                    : `Official event-wise photo archive of ACM Student Chapter — UET New Campus (${TOTAL_GALLERY_PHOTOS} photographs across ${EVENT_GALLERIES.length} folders).`}
+                </p>
+              </div>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <CopyLinkButton path="/gallery" label="Copy Gallery Link" />
-              <span className="inline-flex h-10 items-center gap-2 rounded-full border border-[rgba(241,241,241,0.3)] bg-[#181818] px-4 text-xs font-bold text-[#F1F1F1]">
-                <Camera
-                  className="h-3.5 w-3.5 text-[#FF6B1A]"
-                  aria-hidden="true"
-                />
-                <span>
-                  <span className="font-mono tabular-data">
-                    {visiblePhotoCount}
-                  </span>{" "}
-                  photos
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <CopyLinkButton path="/gallery" label="Copy Gallery Link" />
+                <span className="inline-flex h-10 items-center gap-2 rounded-full border border-[rgba(241,241,241,0.3)] bg-[#181818] px-4 text-xs font-bold text-[#F1F1F1]">
+                  <Camera
+                    className="h-3.5 w-3.5 text-[#FF6B1A]"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    <span className="font-mono tabular-data">
+                      {visiblePhotoCount}
+                    </span>{" "}
+                    photos
+                  </span>
                 </span>
-              </span>
+              </div>
             </div>
-          </div>
           </OchiParallax>
 
           <div
@@ -334,11 +334,11 @@ export function GallerySection() {
                       setLightbox((prev) =>
                         prev
                           ? {
-                              ...prev,
-                              index:
-                                (prev.index - 1 + prev.event.images.length) %
-                                prev.event.images.length,
-                            }
+                            ...prev,
+                            index:
+                              (prev.index - 1 + prev.event.images.length) %
+                              prev.event.images.length,
+                          }
                           : null
                       )
                     }
@@ -353,10 +353,10 @@ export function GallerySection() {
                       setLightbox((prev) =>
                         prev
                           ? {
-                              ...prev,
-                              index:
-                                (prev.index + 1) % prev.event.images.length,
-                            }
+                            ...prev,
+                            index:
+                              (prev.index + 1) % prev.event.images.length,
+                          }
                           : null
                       )
                     }

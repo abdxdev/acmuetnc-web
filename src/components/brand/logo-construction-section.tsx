@@ -23,7 +23,7 @@ export function LogoConstructionSection() {
               Logo construction
             </h2>
             <p className="mt-4 ochi-paragraph text-[#A3A3A3] leading-relaxed">
-              Every curve, break, and alignment of the ACM UET-NC emblem derives
+              Every curve, break, and alignment of the ACM UET NC emblem derives
               from a single module <span className="font-mono text-[#F1F1F1]">x</span>{" "}
               on a 45° grid, measured on the vector paths. Hover or click a
               rule to isolate that construction layer.

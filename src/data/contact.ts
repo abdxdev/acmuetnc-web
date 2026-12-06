@@ -61,7 +61,7 @@ export const CONTACT_TOPICS: ContactTopicMeta[] = [
     routedDesk: "Brand & Visual Design Desk (Ashna Sami Butt)",
     officerId: "head-brand-visual-design",
     scopeSummary:
-      "Co-branded sponsor banners, press photography, and official ACM UET-NC logo clearance.",
+      "Co-branded sponsor banners, press photography, and official ACM UET NC logo clearance.",
     responseNote: "Pairs directly with assets on the Brand Kit page.",
   },
 ];

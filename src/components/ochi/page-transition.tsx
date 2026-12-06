@@ -68,7 +68,7 @@ function getRouteLabel(pathname: string): string {
   }
 
   const segment = pathname.split("/").filter(Boolean).pop();
-  return segment ? formatSlug(segment) : "ACM UET-NC";
+  return segment ? formatSlug(segment) : "ACM UET NC";
 }
 
 const OCHI_CURVE_EASE = [0.76, 0, 0.24, 1] as const;
@@ -276,23 +276,23 @@ export function OchiPageTransition() {
         animate={
           isCovering
             ? {
-                opacity: 1,
-                top: "40%",
-                transition: {
-                  duration: 0.45,
-                  delay: 0.2,
-                  ease: [0.33, 1, 0.68, 1],
-                },
-              }
+              opacity: 1,
+              top: "40%",
+              transition: {
+                duration: 0.45,
+                delay: 0.2,
+                ease: [0.33, 1, 0.68, 1],
+              },
+            }
             : {
-                opacity: 0,
-                top: -100,
-                transition: {
-                  duration: 0.75,
-                  delay: 0.35,
-                  ease: OCHI_CURVE_EASE,
-                },
-              }
+              opacity: 0,
+              top: -100,
+              transition: {
+                duration: 0.75,
+                delay: 0.35,
+                ease: OCHI_CURVE_EASE,
+              },
+            }
         }
         className="fixed left-1/2 -translate-x-1/2 z-[100] font-founders uppercase font-semibold tracking-[-0.02em] text-[#111111] text-[44px] sm:text-[58px] lg:text-[72px] leading-none text-center whitespace-nowrap select-none"
       >
@@ -310,20 +310,20 @@ export function OchiPageTransition() {
           animate={
             isCovering
               ? {
-                  top: -curveDepth,
-                  transition: {
-                    duration: 0.65,
-                    ease: OCHI_CURVE_EASE,
-                  },
-                }
+                top: -curveDepth,
+                transition: {
+                  duration: 0.65,
+                  ease: OCHI_CURVE_EASE,
+                },
+              }
               : {
-                  top: -(height + curveDepth * 2),
-                  transition: {
-                    duration: 0.75,
-                    delay: 0.35,
-                    ease: OCHI_CURVE_EASE,
-                  },
-                }
+                top: -(height + curveDepth * 2),
+                transition: {
+                  duration: 0.75,
+                  delay: 0.35,
+                  ease: OCHI_CURVE_EASE,
+                },
+              }
           }
           onAnimationComplete={handleSvgComplete}
           className="fixed left-0 w-full z-[95] pointer-events-none"
@@ -335,20 +335,20 @@ export function OchiPageTransition() {
             animate={
               isCovering
                 ? {
-                    d: curvedPath,
-                    transition: {
-                      duration: 0.65,
-                      ease: OCHI_CURVE_EASE,
-                    },
-                  }
+                  d: curvedPath,
+                  transition: {
+                    duration: 0.65,
+                    ease: OCHI_CURVE_EASE,
+                  },
+                }
                 : {
-                    d: flatBottomPath,
-                    transition: {
-                      duration: 0.75,
-                      delay: 0.35,
-                      ease: OCHI_CURVE_EASE,
-                    },
-                  }
+                  d: flatBottomPath,
+                  transition: {
+                    duration: 0.75,
+                    delay: 0.35,
+                    ease: OCHI_CURVE_EASE,
+                  },
+                }
             }
           />
         </motion.svg>

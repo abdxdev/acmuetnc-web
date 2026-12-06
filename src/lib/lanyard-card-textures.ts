@@ -1,5 +1,6 @@
 "use client";
 
+import { MARK_PATH, WORDMARK_PATHS } from "@/components/brand/acm-logo-data";
 import type { HierarchyPosition, WingId } from "@/data/hierarchy";
 
 export interface OfficerCardTextures {
@@ -9,9 +10,6 @@ export interface OfficerCardTextures {
 
 const CARD_WIDTH = 1024;
 const CARD_HEIGHT = 1440;
-
-const CHEVRON_PATH =
-  "M230.3 442.314L232.685 439.929H343.896L285.906 497.918C262.864 520.96 262.864 558.285 285.906 581.326L343.896 639.317H232.685L230.3 636.931C176.567 583.198 176.567 496.047 230.3 442.314ZM272.004 400.61H383.214L424.918 358.906C447.96 335.864 485.285 335.864 508.326 358.906L550.03 400.61H661.241L563.931 303.3C510.198 249.567 423.047 249.567 369.314 303.3L272.004 400.61ZM563.931 775.945L661.241 678.635H550.03L508.326 720.339C485.285 743.38 447.96 743.38 424.918 720.339L383.214 678.635H272.004L369.314 775.945C423.047 829.678 510.198 829.678 563.931 775.945Z";
 
 const cardTextureCache = new Map<string, OfficerCardTextures>();
 const pendingCardCache = new Map<string, Promise<OfficerCardTextures>>();
@@ -83,31 +81,34 @@ function drawRoundedRectPath(
   ctx.closePath();
 }
 
-function drawAcmChevron(
+function drawAcmLogo(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
-  size: number,
+  height: number,
   monochromeLight = false
 ) {
-  const path = new Path2D(CHEVRON_PATH);
-  const scale = size / 562;
+  const scale = height / 553.25;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
-  ctx.translate(-190, -260);
+  ctx.translate(-190, -263);
   if (monochromeLight) {
     ctx.fillStyle = "rgba(241, 241, 241, 0.92)";
   } else {
-    const grad = ctx.createLinearGradient(580, 260, 260, 820);
+    const grad = ctx.createLinearGradient(590, 305, 450, 785);
     grad.addColorStop(0, "#F95700");
-    grad.addColorStop(0.28, "#C45758");
-    grad.addColorStop(0.54, "#9A46FF");
-    grad.addColorStop(0.78, "#4B50C2");
+    grad.addColorStop(0.32, "#C45758");
+    grad.addColorStop(0.56, "#9A46FF");
+    grad.addColorStop(0.8, "#4B50C2");
     grad.addColorStop(1, "#1850CD");
     ctx.fillStyle = grad;
   }
-  ctx.fill(path);
+  ctx.fill(new Path2D(MARK_PATH));
+  ctx.fillStyle = "#F1F1F1";
+  for (const d of WORDMARK_PATHS) {
+    ctx.fill(new Path2D(d));
+  }
   ctx.restore();
 }
 
@@ -174,6 +175,203 @@ function drawCoverTopBiased(
   ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
 }
 
+/* ------------------------------------------------------------------ */
+/*  Credential card — "Ochi editorial" design                          */
+/*                                                                     */
+/*  Mirrors the site: #111 ground, giant stacked Founders Grotesk,     */
+/*  the orange vertical tab, outlined pills + circular arrow buttons,  */
+/*  hairlines, and the Prism Plum sheet.                               */
+/*                                                                     */
+/*  The 1024px face is shown at roughly 0.4x on screen, so anything    */
+/*  meant to be read is 30px+ and headlines are 100px+.                */
+/* ------------------------------------------------------------------ */
+
+const CARD_MARGIN = 72;
+const INK = "#F1F1F1";
+const INK_MUTED = "rgba(241, 241, 241, 0.66)";
+const HAIRLINE = "rgba(241, 241, 241, 0.22)";
+const ORANGE = "#FF6B1A";
+const PLUM = "#1B0E2A";
+const TAB_WIDTH = 92;
+
+function termLabel(): string {
+  return "2026–27";
+}
+
+function setSpacing(ctx: CanvasRenderingContext2D, px: number) {
+  ctx.letterSpacing = `${px}px`;
+}
+
+interface PillStyle {
+  font: string;
+  color: string;
+  fill?: string;
+  stroke?: string;
+  dot?: string;
+  spacing?: number;
+  padX?: number;
+}
+
+function measurePill(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  style: PillStyle
+): number {
+  ctx.font = style.font;
+  setSpacing(ctx, style.spacing ?? 0);
+  const width =
+    ctx.measureText(text).width +
+    (style.padX ?? 28) * 2 +
+    (style.dot ? 34 : 0);
+  setSpacing(ctx, 0);
+  return width;
+}
+
+/** Outlined Ochi pill. `x` is the left edge, or the right edge with align="right". */
+function drawPill(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  h: number,
+  text: string,
+  style: PillStyle,
+  align: "left" | "right" = "left"
+): number {
+  const w = measurePill(ctx, text, style);
+  const left = align === "right" ? x - w : x;
+  const padX = style.padX ?? 28;
+
+  drawRoundedRectPath(ctx, left, y, w, h, h / 2);
+  if (style.fill) {
+    ctx.fillStyle = style.fill;
+    ctx.fill();
+  }
+  if (style.stroke) {
+    ctx.strokeStyle = style.stroke;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  let textX = left + padX;
+  if (style.dot) {
+    ctx.fillStyle = style.dot;
+    ctx.beginPath();
+    ctx.arc(left + padX + 8, y + h / 2, 8, 0, Math.PI * 2);
+    ctx.fill();
+    textX += 34;
+  }
+
+  ctx.font = style.font;
+  setSpacing(ctx, style.spacing ?? 0);
+  ctx.fillStyle = style.color;
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, textX, y + h / 2 + 1);
+  ctx.textBaseline = "top";
+  setSpacing(ctx, 0);
+  return w;
+}
+
+/** Circular arrow button, as used on "Explore events" and the roster rows. */
+function drawArrowCircle(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number
+) {
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.stroke();
+
+  const r = radius * 0.32;
+  ctx.lineWidth = 4;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(cx - r, cy + r);
+  ctx.lineTo(cx + r, cy - r);
+  ctx.moveTo(cx - r * 0.1, cy - r);
+  ctx.lineTo(cx + r, cy - r);
+  ctx.lineTo(cx + r, cy + r * 0.1);
+  ctx.stroke();
+}
+
+/**
+ * Stacked uppercase name, like the site's hero: one word per line (the last
+ * word on its own line for 3+ words), as large as the card allows.
+ */
+function layoutStackedName(
+  ctx: CanvasRenderingContext2D,
+  name: string,
+  family: string,
+  maxSize: number,
+  minSize: number,
+  maxWidth: number
+): { lines: string[]; size: number; lineHeight: number } {
+  const words = name.toUpperCase().trim().split(/\s+/);
+  const lines =
+    words.length <= 2
+      ? words
+      : [words.slice(0, -1).join(" "), words[words.length - 1]];
+  for (let size = maxSize; size >= minSize; size -= 2) {
+    ctx.font = `700 ${size}px ${family}`;
+    if (lines.every((l) => ctx.measureText(l).width <= maxWidth)) {
+      return { lines, size, lineHeight: size * 0.86 };
+    }
+  }
+  ctx.font = `700 ${minSize}px ${family}`;
+  return {
+    lines: lines.map((l) => wrapTextLines(ctx, l, maxWidth, 1)[0] ?? l),
+    size: minSize,
+    lineHeight: minSize * 0.86,
+  };
+}
+
+/** Largest size at which `text` wraps into <= maxLines without truncation. */
+function fitWrapped(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  family: string,
+  maxSize: number,
+  minSize: number,
+  maxWidth: number,
+  maxLines: number
+): { lines: string[]; size: number; lineHeight: number } {
+  for (let size = maxSize; size >= minSize; size -= 2) {
+    ctx.font = `700 ${size}px ${family}`;
+    const lines = wrapTextLines(ctx, text, maxWidth, maxLines);
+    const clean =
+      !lines.some((l) => l.endsWith("…")) &&
+      lines.every((l) => ctx.measureText(l).width <= maxWidth);
+    if (clean) return { lines, size, lineHeight: size * 0.86 };
+  }
+  ctx.font = `700 ${minSize}px ${family}`;
+  return {
+    lines: wrapTextLines(ctx, text, maxWidth, maxLines),
+    size: minSize,
+    lineHeight: minSize * 0.86,
+  };
+}
+
+function drawCardGround(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = "#111111";
+  ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
+
+  const bloom = ctx.createRadialGradient(
+    CARD_WIDTH * 0.88,
+    140,
+    10,
+    CARD_WIDTH * 0.8,
+    420,
+    CARD_WIDTH * 0.95
+  );
+  bloom.addColorStop(0, "rgba(58, 29, 92, 0.6)");
+  bloom.addColorStop(1, "rgba(17, 17, 17, 0)");
+  ctx.fillStyle = bloom;
+  ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
+}
+
 function renderFrontCanvas(
   officer: HierarchyPosition,
   totalPositions: number,
@@ -186,180 +384,214 @@ function renderFrontCanvas(
   const ctx = canvas.getContext("2d");
   if (!ctx) return "";
 
+  const M = CARD_MARGIN;
+  const innerW = CARD_WIDTH - M * 2;
   const wingColor = getWingAccent(officer.wing);
-  const precedenceLabel = `#${String(officer.precedence).padStart(2, "0")} / ${totalPositions}`;
-  const serialCode = `ACM26-${String(officer.precedence).padStart(2, "0")}`;
+  const seat = String(officer.precedence).padStart(2, "0");
 
-  // Ochi dark card base with subtle plum glow
-  ctx.fillStyle = "#12131A";
-  ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
-
-  const bgGlow = ctx.createRadialGradient(
-    CARD_WIDTH * 0.85,
-    180,
-    40,
-    CARD_WIDTH * 0.6,
-    560,
-    CARD_WIDTH
-  );
-  bgGlow.addColorStop(0, "rgba(58, 29, 92, 0.72)");
-  bgGlow.addColorStop(0.6, "rgba(17, 17, 17, 0.25)");
-  bgGlow.addColorStop(1, "rgba(17, 17, 17, 0)");
-  ctx.fillStyle = bgGlow;
-  ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
-
-  // Subtle inset perimeter frame leaving top 0..160 clear for lanyard slot punch
-  ctx.strokeStyle = "rgba(241, 241, 241, 0.14)";
-  ctx.lineWidth = 2;
-  drawRoundedRectPath(ctx, 28, 28, CARD_WIDTH - 56, CARD_HEIGHT - 56, 36);
-  ctx.stroke();
-
-  // Top Header Row (y = 172..246) safely below lanyard slot hole
-  drawAcmChevron(ctx, 78, 176, 54);
-
-  ctx.fillStyle = "#F1F1F1";
-  ctx.font = `700 32px ${fonts.founders}`;
   ctx.textBaseline = "top";
-  ctx.fillText("ACM UET-NC", 150, 176);
+  ctx.textAlign = "left";
+  drawCardGround(ctx);
 
-  ctx.fillStyle = "rgba(241, 241, 241, 0.58)";
-  ctx.font = `500 18px ${fonts.mono}`;
-  ctx.fillText("STUDENT CHAPTER", 150, 212);
+  // ── Header (clear of the lanyard slot) ─────────────────────────────
+  drawAcmLogo(ctx, M, 154, 110);
+  ctx.fillStyle = INK_MUTED;
+  ctx.font = `500 28px ${fonts.mono}`;
+  ctx.fillText(`TERM ${termLabel()}`, M + 164, 194);
 
-  // Precedence badge pill on right
-  ctx.font = `600 22px ${fonts.mono}`;
-  const badgeTextWidth = ctx.measureText(precedenceLabel).width;
-  const badgeW = badgeTextWidth + 36;
-  const badgeX = CARD_WIDTH - 78 - badgeW;
-  drawRoundedRectPath(ctx, badgeX, 178, badgeW, 46, 23);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
-  ctx.fill();
-  ctx.strokeStyle = wingColor;
+  drawPill(
+    ctx,
+    CARD_WIDTH - M,
+    176,
+    64,
+    `${seat} / ${totalPositions}`,
+    {
+      font: `600 34px ${fonts.mono}`,
+      color: INK,
+      stroke: "rgba(241, 241, 241, 0.34)",
+      padX: 26,
+    },
+    "right"
+  );
+
+  ctx.strokeStyle = HAIRLINE;
   ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(M, 290);
+  ctx.lineTo(CARD_WIDTH - M, 290);
   ctx.stroke();
 
-  ctx.fillStyle = "#F1F1F1";
-  ctx.fillText(precedenceLabel, badgeX + 18, 189);
+  // ── Bottom block is laid out first; the portrait takes what is left ─
+  const footerH = 68;
+  const footerY = CARD_HEIGHT - 76 - footerH;
 
-  // Wing spectrum accent stripe
-  const stripeGrad = ctx.createLinearGradient(78, 0, CARD_WIDTH - 78, 0);
-  stripeGrad.addColorStop(0, wingColor);
-  stripeGrad.addColorStop(0.65, "#9A46FF");
-  stripeGrad.addColorStop(1, "#1850CD");
-  ctx.fillStyle = stripeGrad;
-  drawRoundedRectPath(ctx, 78, 246, CARD_WIDTH - 156, 5, 3);
-  ctx.fill();
+  ctx.font = `600 44px ${fonts.neue}`;
+  const roleLines = wrapTextLines(ctx, officer.title, innerW, 2);
+  const roleLH = 54;
+  const roleH = roleLines.length * roleLH;
 
-  // Portrait Box
-  const photoX = 78;
-  const photoY = 276;
-  const photoW = CARD_WIDTH - 156;
-  const photoH = 700;
-
-  ctx.save();
-  drawRoundedRectPath(ctx, photoX, photoY, photoW, photoH, 26);
-  ctx.clip();
-
-  ctx.fillStyle = "#181B26";
-  ctx.fillRect(photoX, photoY, photoW, photoH);
-
-  if (portrait) {
-    drawCoverTopBiased(ctx, portrait, photoX, photoY, photoW, photoH, 0.08);
-  }
-
-  const photoFade = ctx.createLinearGradient(
-    0,
-    photoY + photoH - 180,
-    0,
-    photoY + photoH
+  const name = layoutStackedName(
+    ctx,
+    officer.name,
+    fonts.founders,
+    176,
+    110,
+    innerW
   );
-  photoFade.addColorStop(0, "rgba(18, 19, 26, 0)");
-  photoFade.addColorStop(1, "rgba(18, 19, 26, 0.72)");
-  ctx.fillStyle = photoFade;
-  ctx.fillRect(photoX, photoY + photoH - 180, photoW, 180);
+  const nameH = name.lines.length * name.lineHeight;
+
+  const roleTop = footerY - 34 - roleH;
+  const nameTop = roleTop - 16 - nameH;
+  const panelTop = nameTop - 48;
+
+  const photoX = M;
+  const photoY = 318;
+  const photoW = CARD_WIDTH - TAB_WIDTH - 28 - M;
+  const photoH = Math.max(420, panelTop - 28 - photoY);
+
+  // ── Portrait ───────────────────────────────────────────────────────
+  ctx.save();
+  drawRoundedRectPath(ctx, photoX, photoY, photoW, photoH, 36);
+  ctx.clip();
+  ctx.fillStyle = "#181818";
+  ctx.fillRect(photoX, photoY, photoW, photoH);
+  if (portrait) {
+    drawCoverTopBiased(ctx, portrait, photoX, photoY, photoW, photoH, 0.06);
+  }
   ctx.restore();
 
-  ctx.strokeStyle = "rgba(241, 241, 241, 0.22)";
-  ctx.lineWidth = 2;
-  drawRoundedRectPath(ctx, photoX, photoY, photoW, photoH, 26);
-  ctx.stroke();
-
-  // Bottom-left tier pill floating inside portrait
-  const tierLabel = `TIER ${officer.rank} · ${officer.tier.toUpperCase()}`;
-  ctx.font = `600 20px ${fonts.mono}`;
-  const tierW = ctx.measureText(tierLabel).width + 32;
-  drawRoundedRectPath(ctx, photoX + 24, photoY + photoH - 64, tierW, 40, 20);
-  ctx.fillStyle = "rgba(17, 17, 17, 0.84)";
-  ctx.fill();
-  ctx.strokeStyle = "rgba(241, 241, 241, 0.24)";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  ctx.fillStyle = "#FF6B1A";
-  ctx.beginPath();
-  ctx.arc(photoX + 44, photoY + photoH - 44, 5, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#F1F1F1";
-  ctx.fillText(tierLabel, photoX + 58, photoY + photoH - 54);
-
-  // Officer Name (Monumental Uppercase Founders Grotesk)
-  const upperName = officer.name.toUpperCase();
-  let nameSize = 86;
-  ctx.font = `700 ${nameSize}px ${fonts.founders}`;
-  while (
-    nameSize > 58 &&
-    ctx.measureText(upperName).width > CARD_WIDTH - 160
-  ) {
-    nameSize -= 4;
-    ctx.font = `700 ${nameSize}px ${fonts.founders}`;
-  }
-  const nameLines = wrapTextLines(ctx, upperName, CARD_WIDTH - 160, 2);
-  let textCursorY = 1008;
-  ctx.fillStyle = "#F1F1F1";
-  for (const line of nameLines) {
-    ctx.fillText(line, 78, textCursorY);
-    textCursorY += nameSize * 0.88;
-  }
-
-  // Officer Role Title
-  textCursorY += 12;
-  ctx.fillStyle = wingColor;
-  ctx.font = `600 32px ${fonts.neue}`;
-  const titleLines = wrapTextLines(ctx, officer.title, CARD_WIDTH - 160, 2);
-  for (const line of titleLines) {
-    ctx.fillText(line, 78, textCursorY);
-    textCursorY += 38;
-  }
-
-  // Wing / Department Line
-  textCursorY += 10;
-  ctx.fillStyle = "rgba(241, 241, 241, 0.72)";
-  ctx.font = `500 22px ${fonts.mono}`;
-  const deptText = officer.department
-    ? `${getWingLabel(officer.wing)} · ${officer.department.toUpperCase()}`
-    : getWingLabel(officer.wing);
-  const deptLines = wrapTextLines(ctx, deptText, CARD_WIDTH - 160, 1);
-  ctx.fillText(deptLines[0] ?? getWingLabel(officer.wing), 78, textCursorY);
-
-  // Footer Hairline & Flip Prompt
   ctx.strokeStyle = "rgba(241, 241, 241, 0.2)";
   ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(78, 1322);
-  ctx.lineTo(CARD_WIDTH - 78, 1322);
+  drawRoundedRectPath(ctx, photoX, photoY, photoW, photoH, 36);
   ctx.stroke();
 
-  ctx.fillStyle = "rgba(241, 241, 241, 0.72)";
-  ctx.font = `500 20px ${fonts.mono}`;
-  ctx.fillText("UET NEW CAMPUS · TERM 2026–27", 78, 1352);
+  // ── Orange vertical tab (the site's "ACM / GAMATHON 4.0" tab) ──────
+  const tabX = CARD_WIDTH - TAB_WIDTH;
+  ctx.fillStyle = ORANGE;
+  ctx.beginPath();
+  ctx.roundRect(tabX, photoY, TAB_WIDTH, photoH, [32, 0, 0, 32]);
+  ctx.fill();
 
-  ctx.fillStyle = "#FF6B1A";
-  ctx.textAlign = "right";
-  ctx.fillText(`CLICK TO FLIP ↻ · ${serialCode}`, CARD_WIDTH - 78, 1352);
+  ctx.fillStyle = "#111111";
+  ctx.textAlign = "center";
+  ctx.font = `700 52px ${fonts.founders}`;
+  ctx.fillText("ACM", tabX + TAB_WIDTH / 2, photoY + 26);
   ctx.textAlign = "left";
 
+  const tierText = officer.tier.toUpperCase();
+  const tabTextRoom = photoH - 120 - 30;
+  let tabFont = 36;
+  setSpacing(ctx, 3);
+  ctx.font = `600 ${tabFont}px ${fonts.neue}`;
+  while (tabFont > 26 && ctx.measureText(tierText).width > tabTextRoom) {
+    tabFont -= 2;
+    ctx.font = `600 ${tabFont}px ${fonts.neue}`;
+  }
+  ctx.save();
+  ctx.translate(tabX + TAB_WIDTH / 2, photoY + 112);
+  ctx.rotate(Math.PI / 2);
+  ctx.textBaseline = "middle";
+  ctx.fillText(tierText, 0, 0);
+  ctx.restore();
+  setSpacing(ctx, 0);
+  ctx.textBaseline = "top";
+
+  // ── Prism Plum sheet holding the monumental name ───────────────────
+  const sheet = ctx.createLinearGradient(0, panelTop, 0, CARD_HEIGHT);
+  sheet.addColorStop(0, "#241338");
+  sheet.addColorStop(1, "#150A22");
+  ctx.fillStyle = sheet;
+  ctx.beginPath();
+  ctx.roundRect(0, panelTop, CARD_WIDTH, CARD_HEIGHT - panelTop + 80, [
+    56, 56, 0, 0,
+  ]);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(241, 241, 241, 0.12)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Name
+  ctx.fillStyle = INK;
+  ctx.font = `700 ${name.size}px ${fonts.founders}`;
+  let cursorY = nameTop;
+  for (const line of name.lines) {
+    ctx.fillText(line, M, cursorY);
+    cursorY += name.lineHeight;
+  }
+
+  // Role
+  ctx.fillStyle = ORANGE;
+  ctx.font = `600 44px ${fonts.neue}`;
+  cursorY = roleTop;
+  for (const line of roleLines) {
+    ctx.fillText(line, M, cursorY);
+    cursorY += roleLH;
+  }
+
+  // ── Footer: wing pill + arrow circle ───────────────────────────────
+  const wingLabel = getWingLabel(officer.wing);
+  const fullWing = officer.department
+    ? `${wingLabel} · ${officer.department.toUpperCase()}`
+    : wingLabel;
+  const pillStyle: PillStyle = {
+    font: `500 30px ${fonts.neue}`,
+    color: INK,
+    stroke: "rgba(241, 241, 241, 0.34)",
+    dot: wingColor,
+    spacing: 2,
+    padX: 28,
+  };
+  const pillMax = innerW - footerH - 24;
+  const wingText =
+    measurePill(ctx, fullWing, pillStyle) <= pillMax ? fullWing : wingLabel;
+  drawPill(ctx, M, footerY, footerH, wingText, pillStyle);
+
+  drawArrowCircle(
+    ctx,
+    CARD_WIDTH - M - footerH / 2,
+    footerY + footerH / 2,
+    footerH / 2
+  );
+
   return canvas.toDataURL("image/png");
+}
+
+interface ChainPill {
+  x: number;
+  w: number;
+  text: string;
+  active: boolean;
+}
+
+/** Wraps chain-of-command breadcrumbs into at most two rows of pills. */
+function layoutChainPills(
+  ctx: CanvasRenderingContext2D,
+  labels: string[],
+  maxWidth: number,
+  gap: number,
+  font: string
+): ChainPill[][] {
+  ctx.font = font;
+  let items = labels.slice();
+  for (; ;) {
+    const rows: ChainPill[][] = [];
+    let current: ChainPill[] = [];
+    let x = 0;
+    items.forEach((text, i) => {
+      const w = ctx.measureText(text).width + 52;
+      if (current.length && x + gap + w > maxWidth) {
+        rows.push(current);
+        current = [];
+        x = 0;
+      }
+      const px = current.length ? x + gap : 0;
+      current.push({ x: px, w, text, active: i === items.length - 1 });
+      x = px + w;
+    });
+    rows.push(current);
+    if (rows.length <= 2 || items.length <= 1) return rows;
+    items = items.slice(1);
+  }
 }
 
 function renderBackCanvas(
@@ -375,212 +607,201 @@ function renderBackCanvas(
   const ctx = canvas.getContext("2d");
   if (!ctx) return "";
 
-  const wingColor = getWingAccent(officer.wing);
+  const M = CARD_MARGIN;
+  const innerW = CARD_WIDTH - M * 2;
+  const seat = String(officer.precedence).padStart(2, "0");
 
-  // Prism Plum back face
-  const bg = ctx.createLinearGradient(0, 0, CARD_WIDTH, CARD_HEIGHT);
-  bg.addColorStop(0, "#1B0E2A");
-  bg.addColorStop(1, "#0F0818");
+  ctx.textBaseline = "top";
+  ctx.textAlign = "left";
+
+  // Prism Plum ground with an orange bloom, like the site footer
+  const bg = ctx.createLinearGradient(0, 0, 0, CARD_HEIGHT);
+  bg.addColorStop(0, "#241338");
+  bg.addColorStop(1, PLUM);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
+  const bloom = ctx.createRadialGradient(
+    CARD_WIDTH,
+    CARD_HEIGHT,
+    10,
+    CARD_WIDTH,
+    CARD_HEIGHT,
+    CARD_WIDTH * 0.95
+  );
+  bloom.addColorStop(0, "rgba(255, 107, 26, 0.2)");
+  bloom.addColorStop(1, "rgba(255, 107, 26, 0)");
+  ctx.fillStyle = bloom;
+  ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
 
-  ctx.strokeStyle = "rgba(241, 241, 241, 0.18)";
+  // ── Header: pulsing-dot label (as on the site) + seat pill ─────────
+  ctx.fillStyle = ORANGE;
+  ctx.beginPath();
+  ctx.arc(M + 10, 198, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = INK;
+  ctx.font = `500 32px ${fonts.neue}`;
+  setSpacing(ctx, 3);
+  ctx.fillText("CHAPTER CREDENTIAL", M + 36, 180);
+  setSpacing(ctx, 0);
+
+  drawPill(
+    ctx,
+    CARD_WIDTH - M,
+    166,
+    64,
+    `${seat} / ${totalPositions}`,
+    {
+      font: `600 34px ${fonts.mono}`,
+      color: INK,
+      stroke: "rgba(241, 241, 241, 0.34)",
+      padX: 26,
+    },
+    "right"
+  );
+
+  ctx.strokeStyle = HAIRLINE;
   ctx.lineWidth = 2;
-  drawRoundedRectPath(ctx, 28, 28, CARD_WIDTH - 56, CARD_HEIGHT - 56, 36);
+  ctx.beginPath();
+  ctx.moveTo(M, 252);
+  ctx.lineTo(CARD_WIDTH - M, 252);
   ctx.stroke();
 
-  // Header below lanyard cutout
-  drawAcmChevron(ctx, 78, 174, 50, true);
-  ctx.fillStyle = "#FF6B1A";
-  ctx.textBaseline = "top";
-  ctx.font = `600 21px ${fonts.mono}`;
-  ctx.fillText("OFFICIAL CHAPTER CREDENTIAL", 146, 178);
-
-  ctx.fillStyle = "rgba(241, 241, 241, 0.72)";
-  ctx.font = `500 19px ${fonts.mono}`;
-  ctx.fillText("TERM 2026–27 · UET NEW CAMPUS (KSK)", 146, 208);
-
-  // Officer heading block
-  ctx.fillStyle = "#F1F1F1";
-  ctx.font = `700 58px ${fonts.founders}`;
-  const nameLines = wrapTextLines(
-    ctx,
-    officer.name.toUpperCase(),
-    CARD_WIDTH - 156,
-    2
-  );
-  let cursorY = 262;
-  for (const line of nameLines) {
-    ctx.fillText(line, 78, cursorY);
-    cursorY += 54;
+  // ── Role as the hero, name beneath ─────────────────────────────────
+  let hero = fitWrapped(ctx, officer.title.toUpperCase(), fonts.founders, 120, 76, innerW, 2);
+  if (hero.lines.length > 2 || hero.lines.some((l) => l.endsWith("…"))) {
+    hero = fitWrapped(ctx, officer.title.toUpperCase(), fonts.founders, 90, 60, innerW, 3);
+  }
+  ctx.fillStyle = INK;
+  ctx.font = `700 ${hero.size}px ${fonts.founders}`;
+  let cursorY = 282;
+  for (const line of hero.lines) {
+    ctx.fillText(line, M, cursorY);
+    cursorY += hero.lineHeight;
   }
 
-  ctx.fillStyle = "#FF6B1A";
-  ctx.font = `600 26px ${fonts.neue}`;
-  const titleLines = wrapTextLines(ctx, officer.title, CARD_WIDTH - 156, 1);
-  ctx.fillText(titleLines[0] ?? officer.title, 78, cursorY + 4);
+  cursorY += 14;
+  ctx.fillStyle = ORANGE;
+  ctx.font = `600 44px ${fonts.neue}`;
+  ctx.fillText(officer.name, M, cursorY);
+  cursorY += 66;
+
+  ctx.strokeStyle = HAIRLINE;
+  ctx.beginPath();
+  ctx.moveTo(M, cursorY);
+  ctx.lineTo(CARD_WIDTH - M, cursorY);
+  ctx.stroke();
+  cursorY += 26;
+
+  // ── Mandate ────────────────────────────────────────────────────────
+  ctx.fillStyle = "rgba(241, 241, 241, 0.94)";
+  ctx.font = `400 36px ${fonts.neue}`;
+  const descLines = wrapTextLines(ctx, officer.description, innerW, 3);
+  for (const line of descLines) {
+    ctx.fillText(line, M, cursorY);
+    cursorY += 48;
+  }
+  cursorY += 22;
+
+  // ── Chain of command (bottom-anchored) ─────────────────────────────
+  const pillFont = `500 30px ${fonts.neue}`;
+  const pillH = 56;
+  const pillGap = 34;
+  const chainRows = layoutChainPills(ctx, chainLabels, innerW, pillGap, pillFont);
+  const chainBlockH = 38 + chainRows.length * pillH + (chainRows.length - 1) * 12;
+  const contactY = CARD_HEIGHT - 76 - 76;
+  const chainTop = contactY - 36 - chainBlockH;
+
+  // ── Responsibilities: numbered hairline rows ───────────────────────
+  ctx.fillStyle = INK_MUTED;
+  ctx.font = `500 28px ${fonts.neue}`;
+  setSpacing(ctx, 3);
+  ctx.fillText("RESPONSIBILITIES", M, cursorY);
+  setSpacing(ctx, 0);
   cursorY += 40;
 
-  ctx.fillStyle = "rgba(241, 241, 241, 0.68)";
-  ctx.font = `500 19px ${fonts.mono}`;
-  const deptTag = officer.department
-    ? `${getWingLabel(officer.wing)} · ${officer.department.toUpperCase()}`
-    : getWingLabel(officer.wing);
-  ctx.fillText(deptTag, 78, cursorY + 4);
-  cursorY += 38;
+  const rowsCeiling = chainTop - 20;
+  let rowNumber = 1;
+  for (const duty of officer.duties.slice(0, 4)) {
+    ctx.font = `400 34px ${fonts.neue}`;
+    const dutyLines = wrapTextLines(ctx, duty, innerW - 84, 2);
+    const rowH = 20 + dutyLines.length * 42 + 20;
+    if (cursorY + rowH > rowsCeiling) break;
 
-  ctx.strokeStyle = "rgba(241, 241, 241, 0.2)";
-  ctx.beginPath();
-  ctx.moveTo(78, cursorY);
-  ctx.lineTo(CARD_WIDTH - 78, cursorY);
-  ctx.stroke();
-
-  // Mandate Summary
-  cursorY += 22;
-  ctx.fillStyle = "rgba(241, 241, 241, 0.6)";
-  ctx.font = `600 19px ${fonts.mono}`;
-  ctx.fillText("MANDATE & PORTFOLIO", 78, cursorY);
-  cursorY += 32;
-
-  ctx.fillStyle = "rgba(241, 241, 241, 0.92)";
-  ctx.font = `400 24px ${fonts.neue}`;
-  const descLines = wrapTextLines(
-    ctx,
-    officer.description,
-    CARD_WIDTH - 156,
-    3
-  );
-  for (const line of descLines) {
-    ctx.fillText(line, 78, cursorY);
-    cursorY += 32;
-  }
-
-  // Key Responsibilities
-  cursorY += 18;
-  ctx.fillStyle = "rgba(241, 241, 241, 0.6)";
-  ctx.font = `600 19px ${fonts.mono}`;
-  ctx.fillText("KEY RESPONSIBILITIES", 78, cursorY);
-  cursorY += 32;
-
-  const hasDirectReports = directReportLabels.length > 0;
-  const dutiesCeilingY = hasDirectReports ? 992 : 1126;
-  const maxDuties = hasDirectReports ? 3 : 4;
-
-  for (const duty of officer.duties.slice(0, maxDuties)) {
-    if (cursorY > dutiesCeilingY) break;
-    ctx.fillStyle = wingColor;
+    ctx.strokeStyle = "rgba(241, 241, 241, 0.16)";
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(88, cursorY + 13, 5.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "rgba(241, 241, 241, 0.88)";
-    ctx.font = `400 22px ${fonts.neue}`;
-    const dutyLines = wrapTextLines(ctx, duty, CARD_WIDTH - 196, 2);
-    for (const dLine of dutyLines) {
-      if (cursorY > dutiesCeilingY + 26) break;
-      ctx.fillText(dLine, 114, cursorY);
-      cursorY += 28;
-    }
-    cursorY += 10;
-  }
-
-  // Direct Reports strip when officer leads seats
-  if (hasDirectReports) {
-    const repBoxY = 1020;
-    drawRoundedRectPath(ctx, 78, repBoxY, CARD_WIDTH - 156, 122, 20);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(241, 241, 241, 0.14)";
-    ctx.lineWidth = 1.5;
+    ctx.moveTo(M, cursorY);
+    ctx.lineTo(CARD_WIDTH - M, cursorY);
     ctx.stroke();
 
-    ctx.fillStyle = "#FF6B1A";
-    ctx.font = `600 18px ${fonts.mono}`;
-    ctx.fillText(
-      `DIRECT REPORTS (${directReportLabels.length})`,
-      104,
-      repBoxY + 18
-    );
+    ctx.fillStyle = ORANGE;
+    ctx.font = `600 30px ${fonts.mono}`;
+    ctx.fillText(String(rowNumber).padStart(2, "0"), M, cursorY + 26);
 
-    ctx.fillStyle = "rgba(241, 241, 241, 0.9)";
-    ctx.font = `400 21px ${fonts.neue}`;
-    const repLines = wrapTextLines(
-      ctx,
-      directReportLabels.join("  ·  "),
-      CARD_WIDTH - 208,
-      2
-    );
-    let ry = repBoxY + 48;
-    for (const line of repLines) {
-      ctx.fillText(line, 104, ry);
-      ry += 28;
+    ctx.fillStyle = "rgba(241, 241, 241, 0.92)";
+    ctx.font = `400 34px ${fonts.neue}`;
+    let ty = cursorY + 20;
+    for (const line of dutyLines) {
+      ctx.fillText(line, M + 84, ty);
+      ty += 42;
     }
+    cursorY += rowH;
+    rowNumber += 1;
   }
 
-  // Chain of command card strip
-  const chainBoxY = 1164;
-  drawRoundedRectPath(ctx, 78, chainBoxY, CARD_WIDTH - 156, 122, 20);
-  ctx.fillStyle = "rgba(17, 17, 17, 0.48)";
-  ctx.fill();
-  ctx.strokeStyle = "rgba(241, 241, 241, 0.16)";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  ctx.fillStyle = "#FF6B1A";
-  ctx.font = `600 18px ${fonts.mono}`;
+  // ── Chain pills ────────────────────────────────────────────────────
+  ctx.fillStyle = INK_MUTED;
+  ctx.font = `500 28px ${fonts.neue}`;
+  setSpacing(ctx, 3);
   ctx.fillText(
-    `CHAIN OF COMMAND · TIER ${officer.rank} · #${officer.precedence}/${totalPositions}`,
-    104,
-    chainBoxY + 20
+    directReportLabels.length
+      ? `CHAIN OF COMMAND · LEADS ${directReportLabels.length}`
+      : "CHAIN OF COMMAND",
+    M,
+    chainTop
   );
+  setSpacing(ctx, 0);
 
-  ctx.fillStyle = "#F1F1F1";
-  ctx.font = `500 23px ${fonts.neue}`;
-  const chainText = chainLabels.join("  →  ");
-  const chainLines = wrapTextLines(ctx, chainText, CARD_WIDTH - 208, 2);
-  let cy = chainBoxY + 52;
-  for (const line of chainLines) {
-    ctx.fillText(line, 104, cy);
-    cy += 28;
-  }
+  chainRows.forEach((row, r) => {
+    const py = chainTop + 38 + r * (pillH + 12);
+    row.forEach((item, i) => {
+      drawPill(ctx, M + item.x, py, pillH, item.text, {
+        font: pillFont,
+        color: item.active ? "#111111" : INK,
+        fill: item.active ? ORANGE : undefined,
+        stroke: item.active ? ORANGE : "rgba(241, 241, 241, 0.34)",
+        padX: 26,
+      });
+      if (i < row.length - 1) {
+        const cx = M + item.x + item.w + pillGap / 2;
+        const cy = py + pillH / 2;
+        ctx.strokeStyle = INK_MUTED;
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(cx - 5, cy - 9);
+        ctx.lineTo(cx + 5, cy);
+        ctx.lineTo(cx - 5, cy + 9);
+        ctx.stroke();
+      }
+    });
+  });
 
-  // Footer Handle & Minimal Barcode Bars
-  let barX = 78;
-  const barWidths = [6, 3, 10, 4, 8, 3, 5, 11, 4, 7, 3, 9, 5, 4, 8, 3, 6];
-  ctx.fillStyle = "rgba(241, 241, 241, 0.72)";
-  for (const w of barWidths) {
-    ctx.fillRect(barX, 1326, w, 42);
-    barX += w + 5;
+  // ── Footer: contact + arrow circle ─────────────────────────────────
+  const handle = "@acmuetnewcampus";
+  let fy = contactY;
+  if (officer.contact.phone) {
+    ctx.fillStyle = ORANGE;
+    ctx.font = `600 32px ${fonts.mono}`;
+    ctx.fillText(officer.contact.phone, M, fy);
+    fy += 42;
   }
+  ctx.fillStyle = INK;
+  ctx.font = `500 30px ${fonts.mono}`;
+  ctx.fillText(officer.contact.email || handle, M, officer.contact.phone ? fy : fy + 20);
 
-  ctx.textAlign = "right";
-  if (officer.contact.phone && officer.contact.email) {
-    ctx.fillStyle = "#FF6B1A";
-    ctx.font = `600 20px ${fonts.mono}`;
-    ctx.fillText(officer.contact.phone, CARD_WIDTH - 78, 1318);
-    ctx.fillStyle = "rgba(241, 241, 241, 0.85)";
-    ctx.font = `500 18px ${fonts.mono}`;
-    ctx.fillText(officer.contact.email, CARD_WIDTH - 78, 1346);
-  } else if (officer.contact.phone) {
-    ctx.fillStyle = "#FF6B1A";
-    ctx.font = `600 22px ${fonts.mono}`;
-    ctx.fillText(officer.contact.phone, CARD_WIDTH - 78, 1320);
-    ctx.fillStyle = "rgba(241, 241, 241, 0.72)";
-    ctx.font = `500 18px ${fonts.mono}`;
-    ctx.fillText("@acmuetnewcampus", CARD_WIDTH - 78, 1348);
-  } else if (officer.contact.email) {
-    ctx.fillStyle = "rgba(241, 241, 241, 0.9)";
-    ctx.font = `600 19px ${fonts.mono}`;
-    ctx.fillText(officer.contact.email, CARD_WIDTH - 78, 1320);
-    ctx.fillStyle = "rgba(241, 241, 241, 0.68)";
-    ctx.font = `500 18px ${fonts.mono}`;
-    ctx.fillText("@acmuetnewcampus", CARD_WIDTH - 78, 1348);
-  } else {
-    ctx.fillStyle = "rgba(241, 241, 241, 0.85)";
-    ctx.font = `600 22px ${fonts.mono}`;
-    ctx.fillText("@acmuetnewcampus", CARD_WIDTH - 78, 1336);
-  }
-  ctx.textAlign = "left";
+  drawArrowCircle(ctx, CARD_WIDTH - M - 34, contactY + 38, 34);
 
   return canvas.toDataURL("image/png");
 }
@@ -652,7 +873,7 @@ export async function generateAcmStrapTexture(): Promise<string> {
     ctx.textBaseline = "middle";
     ctx.font = `700 44px ${fonts.founders}`;
     ctx.fillStyle = "#F1F1F1";
-    ctx.fillText("ACM UET-NC", 48, height / 2 + 2);
+    ctx.fillText("ACM UET NC", 48, height / 2 + 2);
 
     ctx.fillStyle = "#FF6B1A";
     ctx.beginPath();

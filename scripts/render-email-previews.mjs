@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Renders every ACM UET-NC email to .data/email-previews/ using the real
+ * Renders every ACM UET NC email to .data/email-previews/ using the real
  * template code in src/lib (no copies, no extra dependencies).
  *
  *   pnpm email:preview        then open .data/email-previews/index.html
@@ -364,7 +364,7 @@ const index = `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Email previews — ACM UET-NC</title>
+<title>Email previews — ACM UET NC</title>
 <style>${CSS}</style>
 </head><body>
 <div class="bar"><div class="bar-in">

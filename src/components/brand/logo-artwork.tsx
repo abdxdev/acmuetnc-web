@@ -3,7 +3,7 @@ import type { AcmLogoVariant } from "@/components/acm-logo";
 import { MARK_PATH, WORDMARK_PATHS } from "./acm-logo-data";
 
 /* Every number here is read from the vector paths. No file canvas, padding or raster. */
-export const ARTWORK = { x: 190, y: 263, width: 700, markWidth: 471.24, height: 553.25 };
+export const ARTWORK = { x: 190, y: 263, width: 700, height: 553.25 };
 
 /** Clearspace unit: the width of the letter A (first wordmark path) */
 export const A_WIDTH = 152.45;
@@ -11,7 +11,6 @@ const A_CENTRE = { x: 466.93, y: 507.79 };
 
 type Props = {
   variant?: AcmLogoVariant;
-  markOnly?: boolean;
   /** "tight" crops to the artwork, "clearspace" leaves one A on every side */
   frame?: "tight" | "clearspace";
   showGuides?: boolean;
@@ -23,7 +22,6 @@ type Props = {
 
 export function LogoArtwork({
   variant = "color-light-text",
-  markOnly = false,
   frame = "clearspace",
   showGuides = false,
   guideColor = "#FF6B1A",
@@ -35,8 +33,7 @@ export function LogoArtwork({
   const ink = variant === "color-light-text" || variant === "mono-white" ? "#F1F1F1" : "#111111";
   const isMono = variant === "mono-white" || variant === "mono-dark";
 
-  const { x, y, height } = ARTWORK;
-  const width = markOnly ? ARTWORK.markWidth : ARTWORK.width;
+  const { x, y, width, height } = ARTWORK;
   const pad = frame === "clearspace" ? A_WIDTH : 0;
   const edge = frame === "clearspace" ? 3 : 0;
 
@@ -101,7 +98,7 @@ export function LogoArtwork({
       )}
 
       <path d={MARK_PATH} fill={isMono ? ink : `url(#${gradientId})`} />
-      {!markOnly && WORDMARK_PATHS.map((d) => <path key={d} d={d} fill={ink} />)}
+      {WORDMARK_PATHS.map((d) => <path key={d} d={d} fill={ink} />)}
     </svg>
   );
 }

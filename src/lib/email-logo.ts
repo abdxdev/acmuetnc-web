@@ -1,7 +1,7 @@
 import type { EmailAttachment } from "@/lib/mailer";
 
 /**
- * The ACM UET-NC logo (public/brand/color-transparent-bg-white-text.png, trimmed
+ * The ACM UET NC logo (public/brand/color-transparent-bg-white-text.png, trimmed
  * and resized to 360px wide) embedded in code and sent as an inline CID image.
  * It renders in every email client regardless of SITE_URL / localhost / "load
  * remote images" settings, because it travels inside the email itself.

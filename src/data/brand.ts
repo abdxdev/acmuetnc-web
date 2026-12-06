@@ -219,7 +219,7 @@ export const BRAND_COLORS: BrandColorSwatch[] = [
     rgb: "249, 87, 0",
     cmyk: "0, 65, 100, 2",
     role: "Chevron Upper Stop · Executive",
-    usage: "Warm top stroke of the official ACM UET-NC optical chevron gradient.",
+    usage: "Warm top stroke of the official ACM UET NC optical chevron gradient.",
     darkTextOnSwatch: true,
   },
   {

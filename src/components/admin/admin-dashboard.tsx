@@ -248,10 +248,10 @@ export function AdminDashboard() {
         setProofModal((prev) =>
           prev
             ? {
-                ...prev,
-                loading: false,
-                error: data.error || "Could not load receipt image.",
-              }
+              ...prev,
+              loading: false,
+              error: data.error || "Could not load receipt image.",
+            }
             : null
         );
         return;
@@ -263,10 +263,10 @@ export function AdminDashboard() {
       setProofModal((prev) =>
         prev
           ? {
-              ...prev,
-              loading: false,
-              error: "Network error loading payment proof.",
-            }
+            ...prev,
+            loading: false,
+            error: "Network error loading payment proof.",
+          }
           : null
       );
     }
@@ -310,9 +310,8 @@ export function AdminDashboard() {
 
       setBanner({
         tone: "ok",
-        text: `${reg.passCode} (${reg.fullName}) marked ${
-          decision === "verify" ? "VERIFIED" : "DECLINED"
-        }. ${emailMsg}`,
+        text: `${reg.passCode} (${reg.fullName}) marked ${decision === "verify" ? "VERIFIED" : "DECLINED"
+          }. ${emailMsg}`,
       });
 
       setDeclineModal(null);
@@ -396,7 +395,7 @@ export function AdminDashboard() {
               Admin Console
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-[#A3A3A3]">
-              Sign in with your ACM UET-NC Supabase core-member account to
+              Sign in with your ACM UET NC Supabase core-member account to
               review registrations and verify or decline payments.
             </p>
 
@@ -481,7 +480,7 @@ export function AdminDashboard() {
                 href="/"
                 className="text-xs font-medium text-[#A3A3A3] hover:text-[#FF6B1A]"
               >
-                &larr; Return to ACM UET-NC Website
+                &larr; Return to ACM UET NC Website
               </Link>
             </div>
           </div>
@@ -546,11 +545,10 @@ export function AdminDashboard() {
         {banner && (
           <div
             role="status"
-            className={`mb-6 flex items-center justify-between gap-4 rounded-2xl border px-4 py-3 text-sm ${
-              banner.tone === "ok"
+            className={`mb-6 flex items-center justify-between gap-4 rounded-2xl border px-4 py-3 text-sm ${banner.tone === "ok"
                 ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200"
                 : "border-red-400/40 bg-red-500/15 text-red-200"
-            }`}
+              }`}
           >
             <div className="flex items-center gap-2.5">
               {banner.tone === "ok" ? (
@@ -667,11 +665,10 @@ export function AdminDashboard() {
                   key={value}
                   type="button"
                   onClick={() => setStatusFilter(value)}
-                  className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
-                    statusFilter === value
+                  className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${statusFilter === value
                       ? "border-[#FF6B1A] bg-[#FF6B1A] text-[#111111]"
                       : "border-white/15 bg-[#111111] text-[#D4D4D4] hover:border-white/35"
-                  }`}
+                    }`}
                 >
                   {label}
                 </button>

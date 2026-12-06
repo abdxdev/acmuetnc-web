@@ -101,7 +101,7 @@ export default function EventsDirectoryPage() {
                     GAMATHON <span className="text-[#FF2E88]">4.0</span>
                   </h2>
                   <p className="mt-4 max-w-xl text-sm sm:text-base text-white/80 leading-relaxed">
-                    ACM UET-NC&apos;s flagship inter-university gaming arena —{" "}
+                    ACM UET NC&apos;s flagship inter-university gaming arena —{" "}
                     {GAMATHON_TOURNAMENTS.length} tournaments across mobile,
                     console, racing, and campus games.
                   </p>

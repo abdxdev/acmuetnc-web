@@ -98,23 +98,23 @@ const ASSET_FILTERS: {
   label: string;
   count: number;
 }[] = [
-  { id: "all", label: "All Assets", count: BRAND_ASSETS.length },
-  {
-    id: "color",
-    label: "Full Color",
-    count: BRAND_ASSETS.filter((a) => a.group === "color").length,
-  },
-  {
-    id: "mono",
-    label: "Monochrome",
-    count: BRAND_ASSETS.filter((a) => a.group === "mono").length,
-  },
-  {
-    id: "master",
-    label: "Vector & Social",
-    count: BRAND_ASSETS.filter((a) => a.group === "master").length,
-  },
-];
+    { id: "all", label: "All Assets", count: BRAND_ASSETS.length },
+    {
+      id: "color",
+      label: "Full Color",
+      count: BRAND_ASSETS.filter((a) => a.group === "color").length,
+    },
+    {
+      id: "mono",
+      label: "Monochrome",
+      count: BRAND_ASSETS.filter((a) => a.group === "mono").length,
+    },
+    {
+      id: "master",
+      label: "Vector & Social",
+      count: BRAND_ASSETS.filter((a) => a.group === "master").length,
+    },
+  ];
 
 const TYPE_SCALE_ROWS = [
   {
@@ -154,7 +154,6 @@ const TYPE_SCALE_ROWS = [
 export function BrandKitStudio() {
   const [surfaceId, setSurfaceId] = useState<SurfacePresetId>("acm-plum");
   const [markMode, setMarkMode] = useState<"color" | "mono">("color");
-  const [markOnly, setMarkOnly] = useState(false);
   const [showGuides, setShowGuides] = useState(true);
   const [svgCopied, setSvgCopied] = useState(false);
 
@@ -259,8 +258,8 @@ export function BrandKitStudio() {
               </h2>
               <p className="mt-4 ochi-paragraph text-[#A3A3A3] leading-relaxed">
                 Inspect the official vector across every chapter surface, toggle
-                monochrome and mark-only lockups, verify clearspace guides, and
-                grab the exact PNG or raw SVG markup.
+                monochrome mode, verify clearspace guides, and grab the exact
+                PNG or raw SVG markup.
               </p>
             </div>
 
@@ -278,20 +277,14 @@ export function BrandKitStudio() {
                 active={effectiveMarkMode === "mono"}
                 onClick={() => setMarkMode("mono")}
               />
-              <OchiFilterPill
-                label={markOnly ? "Chevron Only" : "Full Lockup"}
-                active={markOnly}
-                onClick={() => setMarkOnly((prev) => !prev)}
-              />
               <button
                 type="button"
                 onClick={() => setShowGuides((prev) => !prev)}
                 aria-pressed={showGuides}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 font-neue text-xs uppercase tracking-wider transition-colors cursor-pointer ${
-                  showGuides
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 font-neue text-xs uppercase tracking-wider transition-colors cursor-pointer ${showGuides
                     ? "border-[#FF6B1A] bg-[#FF6B1A]/15 text-[#FF6B1A]"
                     : "border-[rgba(241,241,241,0.28)] text-[#D4D4D4] hover:border-[#F1F1F1]"
-                }`}
+                  }`}
               >
                 <Grid3X3 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Guides</span>
@@ -309,7 +302,7 @@ export function BrandKitStudio() {
               <div
                 className={`absolute left-5 top-5 flex items-center gap-2 font-mono text-[11px] uppercase tabular-data opacity-75 ${activeSurface.textColorClass}`}
               >
-                <span>{markOnly ? "CHEVRON MARK" : "PRIMARY LOCKUP"}</span>
+                <span>PRIMARY LOCKUP</span>
                 <span>&middot;</span>
                 <span>{effectiveMarkMode === "color" ? "SPECTRUM" : "MONO"}</span>
               </div>
@@ -317,14 +310,13 @@ export function BrandKitStudio() {
               {/* Logo with to-scale clearspace guides */}
               <LogoArtwork
                 variant={activeLogoVariant}
-                markOnly={markOnly}
                 showGuides={showGuides}
                 guideColor={activeSurface.isDarkSurface ? "#FF6B1A" : "#111111"}
                 className="my-6 block h-[280px] w-full sm:h-[360px]"
                 ariaLabel={`${testerAsset.title} SVG preview on ${activeSurface.label}`}
               />
               <div ref={svgStageRef} hidden>
-                <AcmLogo variant={activeLogoVariant} markOnly={markOnly} />
+                <AcmLogo variant={activeLogoVariant} />
               </div>
 
               <div
@@ -357,11 +349,10 @@ export function BrandKitStudio() {
                         type="button"
                         onClick={() => setSurfaceId(preset.id)}
                         aria-pressed={selected}
-                        className={`w-full flex items-center justify-between px-3.5 py-3 text-left transition-colors cursor-pointer ${
-                          selected
+                        className={`w-full flex items-center justify-between px-3.5 py-3 text-left transition-colors cursor-pointer ${selected
                             ? "bg-logo-ground text-[#F1F1F1]"
                             : "bg-transparent hover:bg-[#181818]"
-                        }`}
+                          }`}
                       >
                         <span className="flex items-center gap-3 text-xs sm:text-sm font-medium text-[#F1F1F1]">
                           <span
@@ -372,9 +363,8 @@ export function BrandKitStudio() {
                           <span>{preset.label}</span>
                         </span>
                         <span
-                          className={`font-mono text-xs tabular-data ${
-                            selected ? "text-[#FF6B1A]" : "text-[#A3A3A3]"
-                          }`}
+                          className={`font-mono text-xs tabular-data ${selected ? "text-[#FF6B1A]" : "text-[#A3A3A3]"
+                            }`}
                         >
                           {preset.hexLabel}
                         </span>
@@ -509,9 +499,8 @@ export function BrandKitStudio() {
                       style={{ backgroundColor: plateBg }}
                     >
                       <span
-                        className={`absolute right-3.5 top-3.5 z-10 font-mono text-[11px] tabular-data ${
-                          darkGround ? "text-white/70" : "text-[#111111]/70"
-                        }`}
+                        className={`absolute right-3.5 top-3.5 z-10 font-mono text-[11px] tabular-data ${darkGround ? "text-white/70" : "text-[#111111]/70"
+                          }`}
                       >
                         {asset.dimensions} · {asset.sizeLabel}
                       </span>
@@ -550,9 +539,8 @@ export function BrandKitStudio() {
           {/* Dedicated 2-Column Master Showcase Row (Vector SVG + Social Avatar Plate) */}
           {visibleMasterAssets.length > 0 && (
             <div
-              className={`${
-                visibleRasterAssets.length > 0 ? "mt-10" : "mt-12"
-              } grid grid-cols-1 gap-6 lg:grid-cols-2`}
+              className={`${visibleRasterAssets.length > 0 ? "mt-10" : "mt-12"
+                } grid grid-cols-1 gap-6 lg:grid-cols-2`}
             >
               {visibleMasterAssets.map((asset) => {
                 const darkGround = asset.previewSurface === "dark";
@@ -584,11 +572,10 @@ export function BrandKitStudio() {
                       style={{ backgroundColor: plateBg }}
                     >
                       <span
-                        className={`absolute right-4 top-4 z-10 rounded-full px-2.5 py-0.5 font-mono text-[11px] tabular-data ${
-                          darkGround
+                        className={`absolute right-4 top-4 z-10 rounded-full px-2.5 py-0.5 font-mono text-[11px] tabular-data ${darkGround
                             ? "bg-black/65 text-white/80"
                             : "text-[#111111]/70"
-                        }`}
+                          }`}
                       >
                         {asset.dimensions} · {asset.sizeLabel}
                       </span>
@@ -599,11 +586,10 @@ export function BrandKitStudio() {
                         width={280}
                         height={280}
                         unoptimized={asset.format === "SVG"}
-                        className={`${
-                          asset.fullBleedPreview
+                        className={`${asset.fullBleedPreview
                             ? "h-60 w-60 sm:h-68 sm:w-68"
                             : "h-44 w-44 sm:h-48 sm:w-48"
-                        } object-contain transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-105`}
+                          } object-contain transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-105`}
                       />
 
                       <a
@@ -680,7 +666,7 @@ export function BrandKitStudio() {
                 Color system
               </h2>
               <p className="mt-4 ochi-paragraph text-[#A3A3A3] leading-relaxed">
-                Extracted directly from the ACM UET-NC chevron vector and Dark
+                Extracted directly from the ACM UET NC chevron vector and Dark
                 Ochi chapter architecture. Click any row to copy its hex
                 value.
               </p>
@@ -879,13 +865,12 @@ export function BrandKitStudio() {
                 value={customSpecimenText}
                 onChange={(e) => setCustomSpecimenText(e.target.value)}
                 placeholder={activeType.defaultSample}
-                className={`w-full rounded-[14px] border border-[rgba(241,241,241,0.2)] bg-[#111111] px-5 py-6 text-[#F1F1F1] placeholder:text-[#F1F1F1]/85 focus:border-[#FF6B1A] focus:outline-none ${
-                  activeType.id === "founders"
+                className={`w-full rounded-[14px] border border-[rgba(241,241,241,0.2)] bg-[#111111] px-5 py-6 text-[#F1F1F1] placeholder:text-[#F1F1F1]/85 focus:border-[#FF6B1A] focus:outline-none ${activeType.id === "founders"
                     ? "font-founders uppercase font-semibold text-4xl sm:text-6xl lg:text-7xl tracking-[-0.02em] leading-[0.88]"
                     : activeType.id === "neue"
                       ? "font-neue font-normal text-2xl sm:text-4xl tracking-[-0.015em] leading-snug"
                       : "font-mono font-semibold text-xl sm:text-3xl tabular-data"
-                }`}
+                  }`}
               />
 
               <p
@@ -1087,7 +1072,7 @@ export function BrandKitStudio() {
                 <div className="h-[320px] sm:h-[400px] lg:h-[460px] rounded-[14px] bg-black border border-white/15 relative overflow-hidden flex items-center justify-center p-4 group">
                   <Image
                     src="/brand/social-media.png"
-                    alt="ACM UET-NC official social media profile avatar plate"
+                    alt="ACM UET NC official social media profile avatar plate"
                     width={420}
                     height={420}
                     className="h-full w-full object-contain transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-105"
@@ -1109,7 +1094,7 @@ export function BrandKitStudio() {
                 <div className="h-[320px] sm:h-[400px] lg:h-[460px] rounded-[14px] bg-[#181818] border border-white/15 relative overflow-hidden group">
                   <Image
                     src="/gallery/IndustryVisit_06.webp"
-                    alt="Official ACM UET-NC event photograph demonstrating top-left monochrome watermark placement"
+                    alt="Official ACM UET NC event photograph demonstrating top-left monochrome watermark placement"
                     fill
                     sizes="(max-width: 640px) 100vw, 25vw"
                     className="object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-105"

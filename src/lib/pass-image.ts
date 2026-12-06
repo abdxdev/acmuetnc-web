@@ -367,7 +367,7 @@ export async function renderPassImage(opts: PassImageOptions): Promise<Blob> {
     ctx.font = font(mono, 11, "700");
     setSpacing(ctx, 2.2);
     ctx.fillStyle = "#FFC2A9";
-    ctx.fillText("ACM UET-NC · GAMATHON 4.0 PASS", 26, HERO_H - 72);
+    ctx.fillText("ACM UET NC · GAMATHON 4.0 PASS", 26, HERO_H - 72);
     setSpacing(ctx, 0);
   }
 
@@ -626,11 +626,11 @@ export async function printPassImage(opts: PassImageOptions): Promise<void> {
     doc.open();
     doc.write(
       `<!doctype html><html><head><meta charset="utf-8"><title>${opts.pass.passCode} — Gamathon 4.0 Pass</title>` +
-        `<style>@page{margin:10mm}html,body{margin:0;background:#fff}` +
-        `body{display:flex;justify-content:center;align-items:flex-start}` +
-        `img{display:block;width:100%;max-width:136mm;height:auto;` +
-        `-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head>` +
-        `<body><img id="pass" alt="Event pass ${opts.pass.passCode}" src="${dataUrl}"></body></html>`
+      `<style>@page{margin:10mm}html,body{margin:0;background:#fff}` +
+      `body{display:flex;justify-content:center;align-items:flex-start}` +
+      `img{display:block;width:100%;max-width:136mm;height:auto;` +
+      `-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head>` +
+      `<body><img id="pass" alt="Event pass ${opts.pass.passCode}" src="${dataUrl}"></body></html>`
     );
     doc.close();
 

@@ -41,7 +41,7 @@ function page(opts: {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="color-scheme" content="dark">
-<title>${esc(opts.title)} — ACM UET-NC</title>
+<title>${esc(opts.title)} — ACM UET NC</title>
 <style>
   *{box-sizing:border-box}
   body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#111;color:#f1f1f1;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;caret-color:#ff6b1a}
@@ -95,15 +95,15 @@ function problem(heading: string, message: string, status: number): Response {
 function tokenProblem(reason: "invalid" | "expired"): Response {
   return reason === "expired"
     ? problem(
-        "This link has expired.",
-        "Review links are valid for 14 days. Update the payment status manually from the Supabase dashboard.",
-        410
-      )
+      "This link has expired.",
+      "Review links are valid for 14 days. Update the payment status manually from the Supabase dashboard.",
+      410
+    )
     : problem(
-        "This link isn't valid.",
-        "The review link is incomplete or has been altered. Use the buttons in the original registration email.",
-        400
-      );
+      "This link isn't valid.",
+      "The review link is incomplete or has been altered. Use the buttons in the original registration email.",
+      400
+    );
 }
 
 function detailsHtml(reg: RegistrationView): string {
@@ -155,19 +155,17 @@ export async function GET(request: Request) {
     title: verify ? "Verify payment" : "Decline payment",
     heading: verify ? "Verify this payment?" : "Decline this payment?",
     tone: verify ? "ok" : "bad",
-    bodyHtml: `<p>${
-      verify
+    bodyHtml: `<p>${verify
         ? "Confirming will mark the payment verified and email the attendee that their spot is confirmed."
         : "Confirming will mark the payment declined and email the attendee asking them to resend their receipt."
-    }</p>
+      }</p>
     ${detailsHtml(reg)}
     ${proofUrl ? `<p><a href="${esc(proofUrl)}" target="_blank" rel="noopener noreferrer">Open payment screenshot</a> (link valid for 10 minutes)</p>` : ""}
     <form method="post" action="/api/registrations/review">
       <input type="hidden" name="t" value="${esc(token ?? "")}">
-      ${
-        verify
-          ? ""
-          : `<label for="note">Reason for the attendee (optional)</label>
+      ${verify
+        ? ""
+        : `<label for="note">Reason for the attendee (optional)</label>
              <textarea id="note" name="note" maxlength="${MAX_NOTE_LENGTH}" placeholder="e.g. The TID doesn't match the amount received."></textarea>`
       }
       <button type="submit" class="${verify ? "ok" : "bad"}">${verify ? "Yes, verify and email attendee" : "Yes, decline and email attendee"}</button>
@@ -240,9 +238,8 @@ export async function POST(request: Request) {
   const verified = decision === "verify";
   const emailLine = delivery.sent
     ? `We emailed ${esc(reg.fullName)} at <strong style="color:#f1f1f1">${esc(reg.email)}</strong>.`
-    : `The status was saved, but the email to <strong style="color:#f1f1f1">${esc(reg.email)}</strong> could not be sent${
-        delivery.configured ? "" : " (email delivery isn't configured)"
-      }. Please contact them manually.`;
+    : `The status was saved, but the email to <strong style="color:#f1f1f1">${esc(reg.email)}</strong> could not be sent${delivery.configured ? "" : " (email delivery isn't configured)"
+    }. Please contact them manually.`;
 
   return page({
     title: verified ? "Payment verified" : "Payment declined",

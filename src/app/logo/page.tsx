@@ -19,7 +19,7 @@ export default function LogoBrandKitPage() {
 
       <main className="flex-1">
         <BrandHero />
-        <OchiMarquee title="acm uet-nc brand system" />
+        <OchiMarquee title="acm uet nc brand system" />
         <BrandManifesto />
         <LogoConstructionSection />
         <BrandKitStudio />

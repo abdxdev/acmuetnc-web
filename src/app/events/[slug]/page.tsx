@@ -29,10 +29,10 @@ export async function generateMetadata({
 }: PageProps<"/events/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   if (slug === PLACEHOLDER_SLUG) {
-    return { title: "Event Not Found | ACM UET-NC" };
+    return { title: "Event Not Found | ACM UET NC" };
   }
   const ev = getChapterEventBySlug(slug);
-  if (!ev) return { title: "Event Not Found | ACM UET-NC" };
+  if (!ev) return { title: "Event Not Found | ACM UET NC" };
 
   return {
     title: `${ev.name} Registration | ACM Student Chapter — UET-NC`,
@@ -80,11 +80,10 @@ export default async function EventRegistrationPage({
                   key={item.id}
                   href={getEventRegistrationHref(item)}
                   aria-current={active ? "page" : undefined}
-                  className={`group inline-flex rounded-full border transition-colors duration-300 ${
-                    active
+                  className={`group inline-flex rounded-full border transition-colors duration-300 ${active
                       ? "border-[#FF6B1A] bg-[#FF6B1A] text-[#111111]"
                       : "border-[rgba(241,241,241,0.28)] bg-transparent text-[#D4D4D4] hover:border-[#F1F1F1] hover:text-[#111111]"
-                  }`}
+                    }`}
                 >
                   <Rounded
                     className="py-1.5"

@@ -41,7 +41,7 @@ export interface ContactInquiryEmailInput {
 }
 
 export function buildContactInquiryEmail(input: ContactInquiryEmailInput): BuiltEmail {
-  const subject = `[ACM UET-NC ${input.ticketCode}] ${input.topicLabel} — ${input.fullName}`;
+  const subject = `[ACM UET NC ${input.ticketCode}] ${input.topicLabel} — ${input.fullName}`;
   const rows: Row[] = [
     { label: "Name", value: input.fullName, strong: true },
     { label: "Email", value: input.email, html: link(`mailto:${input.email}`, input.email, theme) },

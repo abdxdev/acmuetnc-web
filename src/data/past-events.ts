@@ -11,7 +11,7 @@ export interface PastEvent {
   image: string;
 }
 
-// Ported from the previous ACM UET-NC website (acmuetnc.vercel.app/events).
+// Ported from the previous ACM UET NC website (acmuetnc.vercel.app/events).
 // The three former "coming soon" entries (Spring Fest, Gamathon 3.0, Codek 3.0)
 // are now past; their exact dates were never published, so they carry a year label.
 export const PAST_EVENTS: PastEvent[] = [

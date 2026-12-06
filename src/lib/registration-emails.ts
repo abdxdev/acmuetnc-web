@@ -23,7 +23,7 @@ import type { RegistrationView, ReviewDecision } from "@/lib/registration-store"
 
 /* ──────────────────────────────────────────────────────────────────────────
  * Email templates for the event registration flow.
- * Shares the same unified ACM UET-NC chapter visual language as society
+ * Shares the same unified ACM UET NC chapter visual language as society
  * applications and contact inquiries (`email-layout.ts`), so every event —
  * Gamathon, hackathons, workshops, or future chapter events — works out of
  * the box. Gamathon-specific perks (pass status link, photo frame challenge)
@@ -241,9 +241,8 @@ export function buildAttendeeReceivedEmail(
   ].join("\n");
 
   return {
-    subject: `[ACM UET-NC ${reg.passCode}] ${
-      paid ? "Registration Received (Pending Verification)" : "Registration Confirmed"
-    } — ${reg.eventName}`,
+    subject: `[ACM UET NC ${reg.passCode}] ${paid ? "Registration Received (Pending Verification)" : "Registration Confirmed"
+      } — ${reg.eventName}`,
     text,
     html,
   };
@@ -266,13 +265,13 @@ export function buildManagerEmail(
 
   const paymentRows: Row[] = paid
     ? [
-        { label: "Payment TID", value: reg.paymentTid || "N/A", mono: true, strong: true },
-        ...(reg.paymentSender ? [{ label: "Sender", value: reg.paymentSender } as Row] : []),
-        {
-          label: "Screenshot",
-          value: opts.hasProof ? `Attached (${opts.proofFilename})` : "Not received",
-        },
-      ]
+      { label: "Payment TID", value: reg.paymentTid || "N/A", mono: true, strong: true },
+      ...(reg.paymentSender ? [{ label: "Sender", value: reg.paymentSender } as Row] : []),
+      {
+        label: "Screenshot",
+        value: opts.hasProof ? `Attached (${opts.proofFilename})` : "Not received",
+      },
+    ]
     : [];
 
   // Plain-text rows keep the full event block; the HTML shows it on the pass.
@@ -290,15 +289,15 @@ export function buildManagerEmail(
       ${paragraph("Each button opens a confirmation page first. Nothing is sent to the attendee until you confirm there. Links expire in 14 days.", t, { size: 12, marginTop: 4 })}`
     : paid
       ? paragraph(
-          "One-click review links are unavailable (no signing secret configured). Reply to this email to reach the attendee directly.",
-          t,
-          { marginTop: 24 }
-        )
+        "One-click review links are unavailable (no signing secret configured). Reply to this email to reach the attendee directly.",
+        t,
+        { marginTop: 24 }
+      )
       : paragraph(
-          "Free registration &mdash; nothing to verify. The attendee has been sent their confirmation.",
-          t,
-          { marginTop: 24 }
-        );
+        "Free registration &mdash; nothing to verify. The attendee has been sent their confirmation.",
+        t,
+        { marginTop: 24 }
+      );
 
   const html = emailShell({
     theme: t,
@@ -326,10 +325,10 @@ export function buildManagerEmail(
     "",
     ...(canReview
       ? [
-          `VERIFY:  ${opts.verifyUrl}`,
-          `DECLINE: ${opts.declineUrl}`,
-          "(Each link opens a confirmation page first. Links expire in 14 days.)",
-        ]
+        `VERIFY:  ${opts.verifyUrl}`,
+        `DECLINE: ${opts.declineUrl}`,
+        "(Each link opens a confirmation page first. Links expire in 14 days.)",
+      ]
       : paid
         ? ["Reply to this email to reach the attendee."]
         : ["Free registration — nothing to verify."]),
@@ -365,8 +364,8 @@ export function buildAttendeeReviewEmail(
     (isGamathon && statusUrl
       ? socialChallengeHtml(statusUrl, t)
       : paragraph("Show this pass code at the registration desk on the day.", t, {
-          marginTop: 26,
-        }));
+        marginTop: 26,
+      }));
 
   const html = emailShell({
     theme: t,
@@ -391,10 +390,10 @@ export function buildAttendeeReviewEmail(
       (verified
         ? verifiedExtrasHtml
         : paragraph(
-            `To fix this, reply to this email (or write to ${link(`mailto:${CHAPTER_INFO_EMAIL}`, CHAPTER_INFO_EMAIL, t)}) with a clear screenshot of your receipt and the correct transaction ID, quoting pass code ${strong(reg.passCode, t)}. We&rsquo;ll take another look.`,
-            t,
-            { marginTop: 26 }
-          )),
+          `To fix this, reply to this email (or write to ${link(`mailto:${CHAPTER_INFO_EMAIL}`, CHAPTER_INFO_EMAIL, t)}) with a clear screenshot of your receipt and the correct transaction ID, quoting pass code ${strong(reg.passCode, t)}. We&rsquo;ll take another look.`,
+          t,
+          { marginTop: 26 }
+        )),
   });
 
   const text = [
@@ -408,23 +407,23 @@ export function buildAttendeeReviewEmail(
     ...plainRows(rows),
     ...(verified
       ? [
-          ...(whatsappUrl ? whatsappGroupText(whatsappUrl, isGamathon) : []),
-          ...(isGamathon && statusUrl
-            ? socialChallengeText(statusUrl)
-            : ["", "Show this pass code at the registration desk on the day."]),
-        ]
+        ...(whatsappUrl ? whatsappGroupText(whatsappUrl, isGamathon) : []),
+        ...(isGamathon && statusUrl
+          ? socialChallengeText(statusUrl)
+          : ["", "Show this pass code at the registration desk on the day."]),
+      ]
       : [
-          "",
-          `To fix this, reply to this email (or write to ${CHAPTER_INFO_EMAIL}) with a clear screenshot of your receipt and the correct transaction ID, quoting pass code ${reg.passCode}.`,
-        ]),
+        "",
+        `To fix this, reply to this email (or write to ${CHAPTER_INFO_EMAIL}) with a clear screenshot of your receipt and the correct transaction ID, quoting pass code ${reg.passCode}.`,
+      ]),
     "",
     "— ACM Student Chapter, UET New Campus",
   ].join("\n");
 
   return {
     subject: verified
-      ? `[ACM UET-NC ${reg.passCode}] Payment Verified — You're Confirmed for ${reg.eventName}`
-      : `[ACM UET-NC ${reg.passCode}] Payment Could Not Be Verified — ${reg.eventName}`,
+      ? `[ACM UET NC ${reg.passCode}] Payment Verified — You're Confirmed for ${reg.eventName}`
+      : `[ACM UET NC ${reg.passCode}] Payment Could Not Be Verified — ${reg.eventName}`,
     text,
     html,
   };

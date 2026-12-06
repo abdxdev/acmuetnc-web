@@ -15,7 +15,7 @@ export default function HomePage() {
 
       <main className="flex-1">
         <OchiHomeHero />
-        <OchiMarquee title="we are acm uet-nc" />
+        <OchiMarquee title="we are acm uet nc" />
         <OchiHomeAbout />
         <OchiEyesStage />
         <OchiFeaturedEvents />

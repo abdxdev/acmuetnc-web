@@ -375,10 +375,10 @@ export function VerifiedPhotoFrame({
       ctx.textAlign = "left";
     }
 
-    /* 5 ─ "ACM UET-NC Presents" + sunset Climate Crisis headline */
+    /* 5 ─ "ACM UET NC Presents" + sunset Climate Crisis headline */
     ctx.font = `italic 600 28px ${sans}`;
     ctx.fillStyle = PEACH_SOFT;
-    ctx.fillText("ACM UET-NC Presents", MX, 168);
+    ctx.fillText("ACM UET NC Presents", MX, 168);
 
     const lines = ["I'M", "PLAYING!"];
     let size = 150;

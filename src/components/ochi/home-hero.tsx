@@ -45,7 +45,7 @@ export function OchiHomeHero() {
                 >
                   <Image
                     src="/gallery/Gamathon_20.webp"
-                    alt="ACM UET-NC Gamathon official winners stage"
+                    alt="ACM UET NC Gamathon official winners stage"
                     width={180}
                     height={112}
                     priority
@@ -123,10 +123,10 @@ export function OchiHomeHero() {
                 prefersReducedMotion
                   ? undefined
                   : {
-                      duration: 1.8,
-                      repeat: Infinity,
-                      ease: [0.3, 0.86, 0.36, 0.95],
-                    }
+                    duration: 1.8,
+                    repeat: Infinity,
+                    ease: [0.3, 0.86, 0.36, 0.95],
+                  }
               }
               className="ochi-small font-neue text-[#F1F1F1]"
             >

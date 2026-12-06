@@ -4,7 +4,7 @@ import { EMAIL_LOGO_SRC } from "@/lib/email-logo";
 import { CHAPTER_INFO_EMAIL } from "@/lib/mailer";
 
 /* ──────────────────────────────────────────────────────────────────────────
- * Shared building blocks for every ACM UET-NC email.
+ * Shared building blocks for every ACM UET NC email.
  *
  * Unified chapter visual language (used by event registrations, society
  * applications, and contact inquiries alike):
@@ -87,7 +87,7 @@ const OCHI: EmailTheme = {
   onAccent: "#111111",
   orb: "#111111",
   onOrb: "#f1f1f1",
-  marquee: "we are acm uet-nc",
+  marquee: "we are acm uet nc",
 };
 
 /** All chapter emails (events, society applications, inquiries) share one theme. */

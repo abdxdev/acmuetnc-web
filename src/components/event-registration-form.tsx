@@ -490,13 +490,12 @@ export function EventRegistrationForm({
                 return (
                   <label
                     key={track.id}
-                    className={`flex cursor-pointer items-start justify-between gap-3 rounded-xl border p-4 transition-all ${
-                      selected
+                    className={`flex cursor-pointer items-start justify-between gap-3 rounded-xl border p-4 transition-all ${selected
                         ? isOchi
                           ? "border-[#FF6B1A] bg-logo-ground"
                           : "border-[#FF2E88] bg-[#FF2E88]/15"
                         : `${subSurface} hover:border-white/35`
-                    }`}
+                      }`}
                   >
                     <div className="flex items-start gap-2.5">
                       <input
@@ -883,7 +882,7 @@ export function EventRegistrationForm({
                       ))}
                       <Image
                         src={PAYMENT_TREASURY.qrImagePath}
-                        alt="ACM UET-NC NayaPay Payment QR Code"
+                        alt="ACM UET NC NayaPay Payment QR Code"
                         width={972}
                         height={1140}
                         sizes="(min-width: 640px) 520px, 92vw"
@@ -1054,11 +1053,10 @@ export function EventRegistrationForm({
                       }}
                       role="button"
                       tabIndex={0}
-                      className={`flex cursor-pointer items-center gap-4 rounded-2xl border-2 border-dashed px-5 py-5 transition-colors ${
-                        isDragging
+                      className={`flex cursor-pointer items-center gap-4 rounded-2xl border-2 border-dashed px-5 py-5 transition-colors ${isDragging
                           ? "border-[#FF2E88] bg-[#FF2E88]/10"
                           : "border-white/25 bg-black/20 hover:border-white/50 hover:bg-black/30"
-                      }`}
+                        }`}
                     >
                       <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10">
                         <Upload className={`h-5 w-5 ${accentText}`} aria-hidden="true" />
@@ -1168,13 +1166,12 @@ export function EventRegistrationForm({
               <div className="absolute top-3.5 left-4 right-4 flex items-center justify-between">
                 <AcmLogo variant="color-light-text" className="h-7 w-auto" />
                 <span
-                  className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold tabular-data ${
-                    isTbd
+                  className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold tabular-data ${isTbd
                       ? "bg-white/15 text-white border border-white/25"
                       : isFree
                         ? "bg-[#10b981]/25 text-[#34d399] border border-[#34d399]/50"
                         : "bg-black/65 text-white border border-white/25"
-                  }`}
+                    }`}
                 >
                   {isTbd
                     ? "TBD"
@@ -1251,11 +1248,10 @@ export function EventRegistrationForm({
               <span className="inline-flex items-center gap-1.5 font-medium text-white/80">
                 <span
                   aria-hidden="true"
-                  className={`h-2 w-2 rounded-full ${
-                    isFree || isTbd || proofFile
+                  className={`h-2 w-2 rounded-full ${isFree || isTbd || proofFile
                       ? "bg-[#34d399]"
                       : "bg-[#FF6B1A]"
-                  }`}
+                    }`}
                 />
                 {isTbd
                   ? "Pre-Reg Open"
