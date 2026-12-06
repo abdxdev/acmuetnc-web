@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Mail, Phone } from "lucide-react";
 import { KEY_CONTACT_OFFICERS } from "@/data/contact";
-import { hierarchyData } from "@/data/hierarchy";
+import { formatPhoneHref, hierarchyData } from "@/data/hierarchy";
 import { OchiNavbar } from "@/components/ochi/navbar";
 import { OchiContactForm } from "@/components/ochi/contact-form";
 import { OchiContactFaq } from "@/components/ochi/contact-faq";
@@ -123,25 +123,55 @@ export default function ContactPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-white/10 pt-3.5 text-xs">
-                    <span className="text-[#787878] font-medium">
-                      {officer.department || "Executive Council"}
-                    </span>
-                    <a
-                      href={handleHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 font-bold text-[#F1F1F1] hover:text-[#FF6B1A]"
-                    >
-                      <InstagramIcon
-                        className="h-3.5 w-3.5 text-[#FF6B1A]"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        {hasPersonalHandle ? "Instagram" : "@acmuetnewcampus"}
+                  <div className="space-y-2.5 border-t border-white/10 pt-3.5 text-xs">
+                    {(officer.contact.email || officer.contact.phone) && (
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                        {officer.contact.email && (
+                          <a
+                            href={`mailto:${officer.contact.email}`}
+                            className="inline-flex items-center gap-1.5 font-mono font-medium text-[#D4D4D4] hover:text-[#FF6B1A] transition-colors break-all"
+                          >
+                            <Mail
+                              className="h-3.5 w-3.5 shrink-0 text-[#FF6B1A]"
+                              aria-hidden="true"
+                            />
+                            <span>{officer.contact.email}</span>
+                          </a>
+                        )}
+                        {officer.contact.phone && (
+                          <a
+                            href={formatPhoneHref(officer.contact.phone)}
+                            className="inline-flex items-center gap-1.5 font-mono font-semibold tabular-data text-[#F1F1F1] hover:text-[#FF6B1A] transition-colors"
+                          >
+                            <Phone
+                              className="h-3.5 w-3.5 shrink-0 text-[#FF6B1A]"
+                              aria-hidden="true"
+                            />
+                            <span>{officer.contact.phone}</span>
+                          </a>
+                        )}
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="text-[#787878] font-medium">
+                        {officer.department || "Executive Council"}
                       </span>
-                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                    </a>
+                      <a
+                        href={handleHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 font-bold text-[#F1F1F1] hover:text-[#FF6B1A]"
+                      >
+                        <InstagramIcon
+                          className="h-3.5 w-3.5 text-[#FF6B1A]"
+                          aria-hidden="true"
+                        />
+                        <span>
+                          {hasPersonalHandle ? "Instagram" : "@acmuetnewcampus"}
+                        </span>
+                        <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    </div>
                   </div>
                 </article>
               );

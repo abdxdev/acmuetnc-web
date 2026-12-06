@@ -45,6 +45,7 @@ export interface HierarchyPosition {
   bio: string;
   contact: {
     email: string;
+    phone: string;
     linkedin: string;
     instagram: string;
   };
@@ -91,4 +92,9 @@ export function getDirectReports(positionId: string): HierarchyPosition[] {
   return pos.directReports
     .map((id) => positionsById[id])
     .filter((item): item is HierarchyPosition => Boolean(item));
+}
+
+export function formatPhoneHref(phone: string): string {
+  const cleaned = phone.replace(/[^\d+]/g, "");
+  return `tel:${cleaned}`;
 }

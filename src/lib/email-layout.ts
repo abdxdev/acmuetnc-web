@@ -6,16 +6,15 @@ import { CHAPTER_INFO_EMAIL } from "@/lib/mailer";
 /* ──────────────────────────────────────────────────────────────────────────
  * Shared building blocks for every ACM UET-NC email.
  *
- * Mirrors the site (globals.css / src/components/ochi):
- *   - #111 ground, #181818 surfaces, hairline borders, ACM Signal Orange.
+ * Unified chapter visual language (used by event registrations, society
+ * applications, and contact inquiries alike):
+ *   - Clean #fff ground, #f6f6f7 surfaces, hairline borders, ACM Signal Orange.
  *   - Plum (#1b0e2a) logo ground for the header band and the "we are acm
  *     uet-nc" marquee band that closes every email, like the site footer.
  *   - Uppercase condensed display headings (Founders Grotesk on the site;
  *     Arial Narrow → Helvetica Neue in email clients that can't load it).
  *   - Uppercase pill buttons with the arrow orb, 20px radii, mono only for
  *     machine data (pass codes, fees, TIDs, ticket IDs).
- *   - Gamathon registrations switch to the arena palette (indigo / pink /
- *     peach), the same way /gamathon does.
  *
  * Everything is table-based with inline styles so it survives email clients.
  * The small <style> block only adds mobile tweaks; the inline defaults are
@@ -40,7 +39,7 @@ export interface BuiltEmail {
 }
 
 export interface EmailTheme {
-  key: "ochi" | "arena";
+  key: "ochi";
   /** Card ground. */
   ground: string;
   /** Panels / ticket cards sitting on the ground. */
@@ -57,6 +56,8 @@ export interface EmailTheme {
   lineStrong: string;
   /** Header + marquee band (the site's logo ground). */
   band: string;
+  /** Muted text placed on top of the dark header/marquee band. */
+  bandMuted: string;
   /** Accent as a fill (primary button, status dot, sticker). */
   accent: string;
   /** Accent as small text (links, pass code), tuned for contrast on ground. */
@@ -71,44 +72,28 @@ export interface EmailTheme {
 
 const OCHI: EmailTheme = {
   key: "ochi",
-  ground: "#111111",
-  surface: "#181818",
-  subtle: "#212121",
-  ink: "#f1f1f1",
-  muted: "#a3a3a3",
-  line: "#3b3b3b",
-  lineSoft: "#2a2a2a",
-  lineStrong: "#5d5d5d",
+  ground: "#ffffff",
+  surface: "#f6f6f7",
+  subtle: "#f0f0f2",
+  ink: "#111111",
+  muted: "#5f5f5f",
+  line: "#dddddd",
+  lineSoft: "#e7e7e7",
+  lineStrong: "#bcbcbc",
   band: "#1b0e2a",
+  bandMuted: "#c7bfd4",
   accent: "#ff6b1a",
-  accentInk: "#ff6b1a",
+  accentInk: "#d4540f",
   onAccent: "#111111",
   orb: "#111111",
   onOrb: "#f1f1f1",
   marquee: "we are acm uet-nc",
 };
 
-const ARENA: EmailTheme = {
-  key: "arena",
-  ground: "#24196b",
-  surface: "#18104a",
-  subtle: "#312388",
-  ink: "#ffffff",
-  muted: "#d4cdf4",
-  line: "#4b4586",
-  lineSoft: "#3a307a",
-  lineStrong: "#71699f",
-  band: "#18104a",
-  accent: "#ff2e88",
-  accentInk: "#ffc2a9",
-  onAccent: "#ffffff",
-  orb: "#24196b",
-  onOrb: "#ffffff",
-  marquee: "gamathon 4.0",
-};
-
-export function themeForCategory(category: string): EmailTheme {
-  return category === "gamathon" ? ARENA : OCHI;
+/** All chapter emails (events, society applications, inquiries) share one theme. */
+export function themeForCategory(_category?: string): EmailTheme {
+  void _category;
+  return OCHI;
 }
 
 export function esc(value: string): string {
@@ -151,11 +136,11 @@ export type Tone = "accent" | "green" | "red" | "amber" | "neutral";
 /** Status pill with a leading dot. */
 export function pill(label: string, tone: Tone, t: EmailTheme): string {
   const tones = {
-    accent: { fg: t.accentInk, bg: "rgba(255,255,255,0.06)", bd: t.accent },
-    green: { fg: "#34d399", bg: "rgba(16,185,129,0.14)", bd: "rgba(16,185,129,0.42)" },
-    red: { fg: "#fca5a5", bg: "rgba(239,68,68,0.14)", bd: "rgba(239,68,68,0.45)" },
-    amber: { fg: "#fdb913", bg: "rgba(253,185,19,0.12)", bd: "rgba(253,185,19,0.4)" },
-    neutral: { fg: t.muted, bg: "rgba(255,255,255,0.05)", bd: t.lineStrong },
+    accent: { fg: t.accentInk, bg: "rgba(255,107,26,0.08)", bd: t.accent },
+    green: { fg: "#059669", bg: "rgba(16,185,129,0.12)", bd: "rgba(16,185,129,0.42)" },
+    red: { fg: "#dc2626", bg: "rgba(239,68,68,0.10)", bd: "rgba(239,68,68,0.35)" },
+    amber: { fg: "#b45309", bg: "rgba(253,185,19,0.14)", bd: "rgba(217,119,6,0.4)" },
+    neutral: { fg: t.muted, bg: "rgba(17,17,17,0.04)", bd: t.lineStrong },
   }[tone];
   return `<span style="display:inline-block;padding:6px 14px 6px 12px;border-radius:999px;background:${tones.bg};border:1px solid ${tones.bd};color:${tones.fg};font-family:${FONT_SANS};font-size:11px;font-weight:700;letter-spacing:1.2px;line-height:14px;text-transform:uppercase;white-space:nowrap;"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${tones.fg};margin-right:8px;vertical-align:middle;font-size:0;line-height:0;">&nbsp;</span><span style="vertical-align:middle;">${esc(label)}</span></span>`;
 }
@@ -179,13 +164,13 @@ export function button(
     primary: { bg: t.accent, fg: t.onAccent, bd: t.accent, orb: t.orb, orbFg: t.onOrb },
     light: { bg: "#f1f1f1", fg: "#111111", bd: "#f1f1f1", orb: "#111111", orbFg: "#f1f1f1" },
     outline: { bg: "transparent", fg: t.ink, bd: t.lineStrong, orb: t.ink, orbFg: t.ground },
-    success: { bg: "#34d399", fg: "#06281d", bd: "#34d399", orb: "#06281d", orbFg: "#34d399" },
+    success: { bg: "#059669", fg: "#ffffff", bd: "#059669", orb: "#022c22", orbFg: "#ffffff" },
     danger: {
       bg: "transparent",
-      fg: "#fca5a5",
-      bd: "rgba(239,68,68,0.6)",
-      orb: "rgba(239,68,68,0.22)",
-      orbFg: "#fca5a5",
+      fg: "#dc2626",
+      bd: "rgba(220,38,38,0.45)",
+      orb: "rgba(220,38,38,0.12)",
+      orbFg: "#dc2626",
     },
     whatsapp: { bg: "#25d366", fg: "#07200f", bd: "#25d366", orb: "#07200f", orbFg: "#25d366" },
   }[variant];
@@ -295,15 +280,8 @@ export function quotePanel(label: string, text: string, t: EmailTheme): string {
 
 /* ── Shell ───────────────────────────────────────────────────────────────── */
 
-function gamathonBadge(): string {
-  return `<span style="display:inline-block;padding:1.5px;border-radius:999px;background:#ff2e88;background:linear-gradient(90deg,#ffc2a9,#ff2e88,#7938b9);"><span style="display:inline-block;padding:7px 14px;border-radius:999px;background:#24196b;font-family:${FONT_SANS};font-size:13px;line-height:16px;font-weight:700;font-style:italic;letter-spacing:-0.2px;color:#ffffff;white-space:nowrap;">Gamathon&nbsp;<span style="display:inline-block;padding:2px 6px;border-radius:999px;background:#ff2e88;font-family:${FONT_MONO};font-size:10px;line-height:12px;font-style:normal;font-weight:600;color:#ffffff;">4.0</span></span></span>`;
-}
-
 function headerBand(t: EmailTheme): string {
-  const right =
-    t.key === "arena"
-      ? gamathonBadge()
-      : `<span style="font-family:${FONT_SANS};font-size:12px;line-height:16px;color:${t.muted};white-space:nowrap;">UET New Campus</span>`;
+  const right = `<span style="font-family:${FONT_SANS};font-size:12px;line-height:16px;color:${t.bandMuted};white-space:nowrap;">UET New Campus</span>`;
   return `<tr><td class="px" bgcolor="${t.band}" style="background:${t.band};padding:18px 32px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
       <td align="left" valign="middle"><img src="${EMAIL_LOGO_SRC}" width="116" alt="ACM Student Chapter — UET-NC" style="display:block;width:116px;max-width:116px;height:auto;border:0;outline:none;font-family:'Arial Black',Helvetica,Arial,sans-serif;font-size:20px;font-weight:900;color:#ffffff;"></td>
@@ -371,13 +349,14 @@ export function emailShell(opts: {
     ? `<div style="margin-top:22px;"><span style="display:inline-block;margin:0 0 8px 0;vertical-align:middle;">${opts.statusPill}</span>${context}</div>`
     : "";
   const padding = "&zwnj;&nbsp;".repeat(40);
+  const colorScheme = "light";
 
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark">
-<meta name="supported-color-schemes" content="dark">
+<meta name="color-scheme" content="${colorScheme}">
+<meta name="supported-color-schemes" content="${colorScheme}">
 <meta name="format-detection" content="telephone=no,date=no,address=no">
 <title>${esc(opts.title)}</title>
 <style>
@@ -391,10 +370,10 @@ export function emailShell(opts: {
   }
 </style>
 </head>
-<body style="margin:0;padding:0;-webkit-text-size-adjust:100%;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#ffffff;">${esc(opts.preheader)}${padding}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-<tr><td align="center" style="padding:28px 12px;">
+<body style="margin:0;padding:0;-webkit-text-size-adjust:100%;background:${t.ground};">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:${t.ground};">${esc(opts.preheader)}${padding}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${t.ground}" style="background:${t.ground};">
+<tr><td align="center" style="padding:28px 12px;background:${t.ground};">
   <table role="presentation" width="600" cellpadding="0" cellspacing="0" bgcolor="${t.ground}" style="width:100%;max-width:600px;background:${t.ground};border:1px solid ${t.line};border-radius:20px;overflow:hidden;">
     <tr><td bgcolor="#9a46ff" style="height:4px;font-size:0;line-height:0;background:${SPECTRUM};">&nbsp;</td></tr>
     ${headerBand(t)}

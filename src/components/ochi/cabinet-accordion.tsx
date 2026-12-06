@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AcmLogo } from "@/components/acm-logo";
-import { positionsById } from "@/data/hierarchy";
-import { OchiActionPill, Rounded } from "./rounded-button";
+import { formatPhoneHref, positionsById } from "@/data/hierarchy";
+import { OchiActionPill, OchiTag, Rounded } from "./rounded-button";
 
 const CABINET_HIGHLIGHT_IDS = [
   "president",
@@ -109,6 +109,19 @@ export function OchiCabinetAndCards() {
                           href="/contact"
                           title="contact desk"
                         />
+                        {officer.contact.email && (
+                          <OchiTag
+                            href={`mailto:${officer.contact.email}`}
+                            title={officer.contact.email}
+                          />
+                        )}
+                        {officer.contact.phone && (
+                          <OchiTag
+                            href={formatPhoneHref(officer.contact.phone)}
+                            title={officer.contact.phone}
+                            mono
+                          />
+                        )}
                       </div>
                       <div className="lg:w-[40%] flex flex-col gap-4">
                         <div className="relative w-[112px] h-[126px] rounded-[10px] overflow-hidden border border-white/15 bg-[#181818]">

@@ -98,6 +98,11 @@ const KEY_CONTACT_SPECS: { id: string; contactScope: string }[] = [
       "Gamathon schedules, match lobbies, and on-ground event logistics.",
   },
   {
+    id: "director-marketing",
+    contactScope:
+      "Marketing campaigns, public relations, and external society outreach.",
+  },
+  {
     id: "head-pr-sponsorship",
     contactScope:
       "Corporate sponsorships, inter-university outreach, and media partners.",

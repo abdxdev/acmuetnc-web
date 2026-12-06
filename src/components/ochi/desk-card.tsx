@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { formatPhoneHref } from "@/data/hierarchy";
 import { OchiTag } from "./rounded-button";
 
 export interface OchiDeskOfficer {
@@ -10,6 +11,10 @@ export interface OchiDeskOfficer {
   name: string;
   shortTitle: string;
   picture: string;
+  contact?: {
+    email?: string;
+    phone?: string;
+  };
 }
 
 /**
@@ -38,6 +43,7 @@ export function OchiDeskCard({
   // The routed officer's name is already shown on the photo, so drop a
   // trailing "(Name)" from the desk title instead of repeating it.
   const deskTitle = officer ? title.replace(/\s*\([^)]*\)\s*$/, "") : title;
+  const resolvedEmail = officer?.contact?.email || email;
 
   return (
     <aside aria-label={ariaLabel} className="xl:sticky xl:top-24 w-full">
@@ -97,8 +103,15 @@ export function OchiDeskCard({
         {summary}
       </p>
 
-      <div className="mt-5">
-        <OchiTag href={`mailto:${email}`} title={email} />
+      <div className="mt-5 flex flex-wrap gap-2">
+        <OchiTag href={`mailto:${resolvedEmail}`} title={resolvedEmail} />
+        {officer?.contact?.phone && (
+          <OchiTag
+            href={formatPhoneHref(officer.contact.phone)}
+            title={officer.contact.phone}
+            mono
+          />
+        )}
       </div>
 
       <p className="mt-6 border-t border-white/10 pt-4 font-neue text-xs leading-relaxed text-[#787878]">

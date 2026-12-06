@@ -9,6 +9,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   ChevronRight,
+  Mail,
+  Phone,
   RotateCw,
   Search,
   Shuffle,
@@ -24,6 +26,7 @@ import {
   type OfficerCardTextures,
 } from "@/lib/lanyard-card-textures";
 import {
+  formatPhoneHref,
   getChainOfCommand,
   getDirectReports,
   hierarchyData,
@@ -416,6 +419,31 @@ function HierarchyContent() {
                 icon={<RotateCw size={13} aria-hidden="true" />}
               />
 
+              {selectedOfficer.contact.phone && (
+                <a
+                  href={formatPhoneHref(selectedOfficer.contact.phone)}
+                  aria-label={`Call ${selectedOfficer.name} at ${selectedOfficer.contact.phone}`}
+                  title={selectedOfficer.contact.phone}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[rgba(241,241,241,0.24)] bg-[#111111]/80 px-3 font-mono text-xs tabular-data text-[#F1F1F1] backdrop-blur-sm transition-colors hover:border-[#FF6B1A] hover:bg-[#FF6B1A] hover:text-[#111111]"
+                >
+                  <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="hidden sm:inline">
+                    {selectedOfficer.contact.phone}
+                  </span>
+                </a>
+              )}
+
+              {selectedOfficer.contact.email && (
+                <a
+                  href={`mailto:${selectedOfficer.contact.email}`}
+                  aria-label={`Email ${selectedOfficer.name} at ${selectedOfficer.contact.email}`}
+                  title={selectedOfficer.contact.email}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(241,241,241,0.24)] bg-[#111111]/80 text-[#F1F1F1] backdrop-blur-sm transition-colors hover:border-[#FF6B1A] hover:bg-[#FF6B1A] hover:text-[#111111]"
+                >
+                  <Mail className="h-4 w-4" aria-hidden="true" />
+                </a>
+              )}
+
               <a
                 href={
                   selectedOfficer.contact.instagram ||
@@ -672,6 +700,32 @@ function HierarchyContent() {
                                       <span className="inline-flex items-center rounded-full border border-[rgba(241,241,241,0.28)] px-3 py-1 font-neue text-[11px] font-medium uppercase tracking-wider text-[#D4D4D4]">
                                         {officer.department}
                                       </span>
+                                    )}
+                                    {officer.contact.phone && (
+                                      <a
+                                        href={formatPhoneHref(
+                                          officer.contact.phone
+                                        )}
+                                        className="inline-flex items-center gap-1.5 rounded-full border border-[#FF6B1A]/50 bg-[#FF6B1A]/10 px-3 py-1 font-mono text-[11px] font-medium tabular-data text-[#F1F1F1] transition-colors hover:border-[#FF6B1A] hover:bg-[#FF6B1A] hover:text-[#111111]"
+                                      >
+                                        <Phone
+                                          className="h-3 w-3 shrink-0"
+                                          aria-hidden="true"
+                                        />
+                                        <span>{officer.contact.phone}</span>
+                                      </a>
+                                    )}
+                                    {officer.contact.email && (
+                                      <a
+                                        href={`mailto:${officer.contact.email}`}
+                                        className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(241,241,241,0.28)] px-3 py-1 font-mono text-[11px] font-medium text-[#D4D4D4] transition-colors hover:border-[#FF6B1A] hover:bg-[#FF6B1A] hover:text-[#111111]"
+                                      >
+                                        <Mail
+                                          className="h-3 w-3 shrink-0"
+                                          aria-hidden="true"
+                                        />
+                                        <span>{officer.contact.email}</span>
+                                      </a>
                                     )}
                                   </div>
                                 </div>

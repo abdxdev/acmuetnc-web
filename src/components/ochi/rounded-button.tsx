@@ -321,20 +321,37 @@ export function OchiFilterPill({
 export function OchiTag({
   href,
   title,
+  mono = false,
 }: {
   href: string;
   title: string;
+  mono?: boolean;
 }) {
+  const className =
+    "group w-fit inline-flex rounded-full border border-[rgba(241,241,241,0.38)] text-[#F1F1F1] hover:text-[#111111] transition-colors duration-300";
+  const inner = (
+    <Rounded className="py-1" backgroundColor="#F1F1F1">
+      <span
+        className={`relative z-10 px-4 py-0.5 text-xs sm:text-sm tracking-wide ${
+          mono ? "font-mono tabular-data" : "font-neue uppercase"
+        }`}
+      >
+        {title}
+      </span>
+    </Rounded>
+  );
+
+  if (href.startsWith("mailto:") || href.startsWith("tel:")) {
+    return (
+      <a href={href} className={className}>
+        {inner}
+      </a>
+    );
+  }
+
   return (
-    <Link
-      href={href}
-      className="group w-fit inline-flex rounded-full border border-[rgba(241,241,241,0.38)] text-[#F1F1F1] hover:text-[#111111] transition-colors duration-300"
-    >
-      <Rounded className="py-1" backgroundColor="#F1F1F1">
-        <span className="relative z-10 px-4 py-0.5 text-xs sm:text-sm font-neue uppercase tracking-wide">
-          {title}
-        </span>
-      </Rounded>
+    <Link href={href} className={className}>
+      {inner}
     </Link>
   );
 }

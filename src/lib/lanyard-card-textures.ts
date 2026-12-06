@@ -553,10 +553,33 @@ function renderBackCanvas(
     barX += w + 5;
   }
 
-  ctx.fillStyle = "rgba(241, 241, 241, 0.85)";
-  ctx.font = `600 22px ${fonts.mono}`;
   ctx.textAlign = "right";
-  ctx.fillText("@acmuetnewcampus", CARD_WIDTH - 78, 1336);
+  if (officer.contact.phone && officer.contact.email) {
+    ctx.fillStyle = "#FF6B1A";
+    ctx.font = `600 20px ${fonts.mono}`;
+    ctx.fillText(officer.contact.phone, CARD_WIDTH - 78, 1318);
+    ctx.fillStyle = "rgba(241, 241, 241, 0.85)";
+    ctx.font = `500 18px ${fonts.mono}`;
+    ctx.fillText(officer.contact.email, CARD_WIDTH - 78, 1346);
+  } else if (officer.contact.phone) {
+    ctx.fillStyle = "#FF6B1A";
+    ctx.font = `600 22px ${fonts.mono}`;
+    ctx.fillText(officer.contact.phone, CARD_WIDTH - 78, 1320);
+    ctx.fillStyle = "rgba(241, 241, 241, 0.72)";
+    ctx.font = `500 18px ${fonts.mono}`;
+    ctx.fillText("@acmuetnewcampus", CARD_WIDTH - 78, 1348);
+  } else if (officer.contact.email) {
+    ctx.fillStyle = "rgba(241, 241, 241, 0.9)";
+    ctx.font = `600 19px ${fonts.mono}`;
+    ctx.fillText(officer.contact.email, CARD_WIDTH - 78, 1320);
+    ctx.fillStyle = "rgba(241, 241, 241, 0.68)";
+    ctx.font = `500 18px ${fonts.mono}`;
+    ctx.fillText("@acmuetnewcampus", CARD_WIDTH - 78, 1348);
+  } else {
+    ctx.fillStyle = "rgba(241, 241, 241, 0.85)";
+    ctx.font = `600 22px ${fonts.mono}`;
+    ctx.fillText("@acmuetnewcampus", CARD_WIDTH - 78, 1336);
+  }
   ctx.textAlign = "left";
 
   return canvas.toDataURL("image/png");

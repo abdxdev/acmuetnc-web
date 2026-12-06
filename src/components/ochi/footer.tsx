@@ -116,54 +116,56 @@ export function OchiFooter() {
           </p>
         </div>
 
-        <div className="pt-6 border-t border-white/10 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-sm text-[#A3A3A3]">
-          <p>
-            Designed &amp; built by{" "}
-            <a
-              href={SITE_DEVELOPER.portfolio.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link-flash text-[#F1F1F1]"
-            >
-              {SITE_DEVELOPER.name}
-            </a>
-          </p>
-          <ul className="flex flex-wrap gap-x-5 gap-y-1.5">
-            {CREDIT_LINKS.map((item) => (
-              <li key={item.href} className="whitespace-nowrap">
+        <div className="pt-6 border-t border-white/10 flex flex-col gap-3 text-sm text-[#A3A3A3]">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <p>
+              Designed &amp; built by{" "}
+              <a
+                href={SITE_DEVELOPER.portfolio.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-flash text-[#F1F1F1]"
+              >
+                {SITE_DEVELOPER.name}
+              </a>
+            </p>
+            <ul className="flex flex-wrap gap-x-5 gap-y-1.5">
+              {CREDIT_LINKS.map((item) => (
+                <li key={item.href} className="whitespace-nowrap">
+                  <LinkHover
+                    title={item.title}
+                    href={item.href}
+                    external={!item.href.startsWith("mailto:")}
+                    className="text-sm text-[#A3A3A3] hover:text-[#F1F1F1]"
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <p>
+              Want to contribute to this website? You&apos;re welcome — open a PR
+              and show your skills on GitHub.
+            </p>
+            <ul className="flex flex-wrap gap-x-5 gap-y-1.5">
+              <li className="whitespace-nowrap">
                 <LinkHover
-                  title={item.title}
-                  href={item.href}
-                  external={!item.href.startsWith("mailto:")}
+                  title={SITE_REPO.label}
+                  href={SITE_REPO.href}
+                  external
                   className="text-sm text-[#A3A3A3] hover:text-[#F1F1F1]"
                 />
               </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="pt-6 border-t border-white/10 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-sm text-[#A3A3A3]">
-          <p>
-            Want to contribute to this website? You&apos;re welcome — open a PR
-            and show your skills on GitHub.
-          </p>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
-            <a
-              href={SITE_REPO.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link-flash font-medium text-[#FF6B1A] w-fit whitespace-nowrap"
-            >
-              {SITE_REPO.label} ↗
-            </a>
-            <a
-              href={SITE_REPO.issues.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link-flash font-medium text-[#FF6B1A] w-fit whitespace-nowrap"
-            >
-              {SITE_REPO.issues.label} ↗
-            </a>
+              <li className="whitespace-nowrap">
+                <LinkHover
+                  title={SITE_REPO.issues.label}
+                  href={SITE_REPO.issues.href}
+                  external
+                  className="text-sm text-[#A3A3A3] hover:text-[#F1F1F1]"
+                />
+              </li>
+            </ul>
           </div>
         </div>
       </div>

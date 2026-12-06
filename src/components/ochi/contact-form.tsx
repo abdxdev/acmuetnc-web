@@ -19,7 +19,7 @@ import {
   CONTACT_TOPICS_BY_ID,
   type ContactTopicId,
 } from "@/data/contact";
-import { positionsById } from "@/data/hierarchy";
+import { formatPhoneHref, positionsById } from "@/data/hierarchy";
 
 interface InquiryReceipt {
   ticketCode: string;
@@ -182,6 +182,33 @@ export function OchiContactForm() {
                   {CHAPTER_CONTACT_EMAIL}
                 </dd>
               </div>
+              {routedOfficer?.contact.email &&
+                routedOfficer.contact.email !== CHAPTER_CONTACT_EMAIL && (
+                  <div>
+                    <dt className="text-[#787878]">Direct Email</dt>
+                    <dd className="font-mono font-semibold text-[#F1F1F1] mt-0.5 break-all">
+                      <a
+                        href={`mailto:${routedOfficer.contact.email}`}
+                        className="hover:text-[#FF6B1A] transition-colors"
+                      >
+                        {routedOfficer.contact.email}
+                      </a>
+                    </dd>
+                  </div>
+                )}
+              {routedOfficer?.contact.phone && (
+                <div>
+                  <dt className="text-[#787878]">Direct Phone</dt>
+                  <dd className="font-mono font-semibold tabular-data text-[#F1F1F1] mt-0.5">
+                    <a
+                      href={formatPhoneHref(routedOfficer.contact.phone)}
+                      className="hover:text-[#FF6B1A] transition-colors"
+                    >
+                      {routedOfficer.contact.phone}
+                    </a>
+                  </dd>
+                </div>
+              )}
               <div>
                 <dt className="text-[#787878]">Sender</dt>
                 <dd className="font-semibold text-[#F1F1F1] mt-0.5">

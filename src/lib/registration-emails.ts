@@ -22,25 +22,34 @@ import { CHAPTER_INFO_EMAIL } from "@/lib/mailer";
 import type { RegistrationView, ReviewDecision } from "@/lib/registration-store";
 
 /* ──────────────────────────────────────────────────────────────────────────
- * Email templates for the registration flow.
- * Visual language lives in `email-layout.ts` (mirrors the site: #111 ground,
- * plum header + marquee band, display-type headings, pill buttons, credential
- * pass card). Gamathon registrations switch to the indigo / pink arena palette.
+ * Email templates for the event registration flow.
+ * Shares the same unified ACM UET-NC chapter visual language as society
+ * applications and contact inquiries (`email-layout.ts`), so every event —
+ * Gamathon, hackathons, workshops, or future chapter events — works out of
+ * the box. Gamathon-specific perks (pass status link, photo frame challenge)
+ * are only attached when `reg.category === "gamathon"`.
  * ────────────────────────────────────────────────────────────────────────── */
 
 export { esc };
 export type { BuiltEmail };
 
+function findEvent(reg: RegistrationView) {
+  return ALL_REGISTERABLE_EVENTS.find((e) => e.id === reg.eventId) ?? null;
+}
+
 function feeLabelFor(reg: RegistrationView): string {
-  return reg.feePkr === 0 ? "Free / TBD" : `PKR ${reg.feePkr}`;
+  if (reg.feePkr > 0) return `PKR ${reg.feePkr}`;
+  return findEvent(reg)?.feeIsTbd ? "TBD" : "Free";
 }
 
 function eventLabel(reg: RegistrationView): string {
   return reg.trackLabel ? `${reg.eventName} — ${reg.trackLabel}` : reg.eventName;
 }
 
-function findEvent(reg: RegistrationView) {
-  return ALL_REGISTERABLE_EVENTS.find((e) => e.id === reg.eventId) ?? null;
+function whatsappGroupUrlFor(reg: RegistrationView): string | null {
+  const event = findEvent(reg);
+  if (event?.whatsappGroupUrl) return event.whatsappGroupUrl;
+  return reg.category === "gamathon" ? GAMATHON_EVENT_INFO.whatsappGroupUrl : null;
 }
 
 /** The pass: event, when/where, pass code and fee. */
@@ -113,28 +122,33 @@ function strong(text: string, t: EmailTheme): string {
   return `<strong style="color:${t.ink};">${esc(text)}</strong>`;
 }
 
-function whatsappGroupHtml(t: EmailTheme): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:28px;border-collapse:separate;background:rgba(37,211,102,0.08);border:1px solid rgba(37,211,102,0.38);border-radius:16px;"><tr><td style="padding:22px 24px 12px;">
+function whatsappGroupHtml(url: string, isGamathon: boolean, t: EmailTheme): string {
+  const copy = isGamathon
+    ? "Join the official WhatsApp group for match schedules, room IDs, bracket announcements, and check-in updates."
+    : "Join the official WhatsApp group for schedules, announcements, and check-in updates.";
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:28px;border-collapse:separate;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:16px;"><tr><td style="padding:22px 24px 12px;">
     ${panelHeading("Official participants group", t.ink, 26)}
-    <p style="margin:12px 0 0;font-family:${FONT_SANS};font-size:14px;line-height:22px;color:${t.ink};">Join the official WhatsApp group for match schedules, room IDs, bracket announcements, and check-in updates.</p>
-    <div style="margin-top:18px;">${button(GAMATHON_EVENT_INFO.whatsappGroupUrl, "Join WhatsApp group", "whatsapp", t)}</div>
+    <p style="margin:12px 0 0;font-family:${FONT_SANS};font-size:14px;line-height:22px;color:#374151;">${copy}</p>
+    <div style="margin-top:18px;">${button(url, "Join WhatsApp group", "whatsapp", t)}</div>
   </td></tr></table>`;
 }
 
-function whatsappGroupText(): string[] {
+function whatsappGroupText(url: string, isGamathon: boolean): string[] {
   return [
     "",
     "OFFICIAL PARTICIPANTS WHATSAPP GROUP:",
-    "Join for match schedules, room IDs, bracket updates, and check-in announcements:",
-    GAMATHON_EVENT_INFO.whatsappGroupUrl,
+    isGamathon
+      ? "Join for match schedules, room IDs, bracket updates, and check-in announcements:"
+      : "Join for schedules, announcements, and check-in updates:",
+    url,
   ];
 }
 
 function socialChallengeHtml(statusUrl: string, t: EmailTheme): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:28px;border-collapse:separate;background:#2b1d7a;background:linear-gradient(135deg,#2b1d7a 0%,#1a114d 100%);border:1px solid rgba(255,46,136,0.45);border-radius:16px;"><tr><td style="padding:24px 24px 14px;">
-    <span style="display:inline-block;padding:6px 12px;border-radius:999px;background:#ff2e88;font-family:${FONT_SANS};font-size:11px;font-weight:700;letter-spacing:1.2px;line-height:14px;text-transform:uppercase;color:#ffffff;">Win free games all day</span>
-    <div style="margin-top:16px;">${panelHeading("Upload your pic & flex your official Gamathon 4.0 frame!", "#ffc2a9", 30)}</div>
-    <p style="margin:14px 0 0;font-family:${FONT_SANS};font-size:14px;line-height:23px;color:#d4cdf4;">Your pass is verified, which unlocks our custom <strong style="color:#ffffff;">Gamathon 4.0 Photo Frame</strong>. Drop your photo into the frame, download it, and post it on <strong style="color:#ffffff;">LinkedIn</strong> or a <strong style="color:#ffffff;">public Instagram account</strong> tagging <strong style="color:#ffc2a9;">@acmuetnewcampus</strong> &amp; <strong style="color:#ffc2a9;">#Gamathon4</strong>. The post with the <strong style="color:#ffffff;">most likes</strong> wins <strong style="color:#ffffff;">FREE games all day at Gamathon 4.0!</strong></p>
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:28px;border-collapse:separate;background:${t.band};border:1px solid #32204a;border-radius:16px;"><tr><td style="padding:24px 24px 14px;">
+    <span style="display:inline-block;padding:6px 12px;border-radius:999px;background:${t.accent};font-family:${FONT_SANS};font-size:11px;font-weight:700;letter-spacing:1.2px;line-height:14px;text-transform:uppercase;color:${t.onAccent};">Win free games all day</span>
+    <div style="margin-top:16px;">${panelHeading("Upload your pic & flex your official Gamathon 4.0 frame!", "#ffffff", 30)}</div>
+    <p style="margin:14px 0 0;font-family:${FONT_SANS};font-size:14px;line-height:23px;color:${t.bandMuted};">Your pass is verified, which unlocks our custom <strong style="color:#ffffff;">Gamathon 4.0 Photo Frame</strong>. Drop your photo into the frame, download it, and post it on <strong style="color:#ffffff;">LinkedIn</strong> or a <strong style="color:#ffffff;">public Instagram account</strong> tagging <strong style="color:#ffb280;">@acmuetnewcampus</strong> &amp; <strong style="color:#ffb280;">#Gamathon4</strong>. The post with the <strong style="color:#ffffff;">most likes</strong> wins <strong style="color:#ffffff;">FREE games all day at Gamathon 4.0!</strong></p>
     <div style="margin-top:20px;">${button(statusUrl, "Create your framed post", "primary", t)}</div>
   </td></tr></table>`;
 }
@@ -156,9 +170,11 @@ export function buildAttendeeReceivedEmail(
   origin: string
 ): BuiltEmail {
   const t = themeForCategory(reg.category);
+  const isGamathon = reg.category === "gamathon";
   const paid = reg.paymentStatus === "PROOF_SUBMITTED_PENDING_VERIFY";
   const name = firstName(reg.fullName);
-  const statusUrl = buildPassStatusUrl(reg, origin);
+  const statusUrl = isGamathon ? buildPassStatusUrl(reg, origin) : null;
+  const whatsappUrl = whatsappGroupUrlFor(reg);
 
   const tidRow: Row[] =
     paid && reg.paymentTid ? [{ label: "Payment TID", value: reg.paymentTid, mono: true }] : [];
@@ -172,9 +188,18 @@ export function buildAttendeeReceivedEmail(
     ? `Thanks for registering for ${strong(eventLabel(reg), t)}. Your payment screenshot has been sent to our team for verification. We&rsquo;ll email you again as soon as it&rsquo;s checked.`
     : `Thanks for registering for ${strong(eventLabel(reg), t)}. Your spot is confirmed &mdash; keep your pass code handy for check-in.`;
 
-  const statusAction = paid
-    ? `<div style="margin-top:28px;">${button(statusUrl, "Check pass status", "outline", t)}</div>`
-    : socialChallengeHtml(statusUrl, t);
+  const statusAction =
+    isGamathon && statusUrl
+      ? paid
+        ? `<div style="margin-top:28px;">${button(statusUrl, "Check pass status", "outline", t)}</div>`
+        : socialChallengeHtml(statusUrl, t)
+      : "";
+
+  const followUpCopy = paid
+    ? isGamathon
+      ? "Keep your pass code ready &mdash; you can check your live verification status anytime below, and once verified you&rsquo;ll also unlock our custom Gamathon 4.0 photo frame challenge."
+      : "Keep your pass code ready &mdash; we&rsquo;ll send your confirmation email as soon as our team verifies your payment."
+    : "Show this pass code at the registration desk on the day.";
 
   const html = emailShell({
     theme: t,
@@ -190,13 +215,8 @@ export function buildAttendeeReceivedEmail(
       paragraph(`Hi ${esc(name)},<br>${lead}`, t, { size: 16 }) +
       passTicket(reg, t) +
       detailRows([...participantRows(reg, { forManager: false }), ...tidRow], t) +
-      paragraph(
-        paid
-          ? "Keep your pass code ready &mdash; you can check your live verification status anytime below, and once verified you&rsquo;ll also unlock our custom Gamathon 4.0 photo frame challenge."
-          : "Show this pass code at the registration desk on the day.",
-        t
-      ) +
-      whatsappGroupHtml(t) +
+      paragraph(followUpCopy, t) +
+      (whatsappUrl ? whatsappGroupHtml(whatsappUrl, isGamathon, t) : "") +
       statusAction,
   });
 
@@ -209,10 +229,12 @@ export function buildAttendeeReceivedEmail(
     "",
     `Status: ${paid ? "Pending verification" : "Confirmed"}`,
     ...plainRows(rows),
-    ...whatsappGroupText(),
-    ...(paid
-      ? ["", `Track your live pass status anytime: ${statusUrl}`]
-      : socialChallengeText(statusUrl)),
+    ...(whatsappUrl ? whatsappGroupText(whatsappUrl, isGamathon) : []),
+    ...(isGamathon && statusUrl
+      ? paid
+        ? ["", `Track your live pass status anytime: ${statusUrl}`]
+        : socialChallengeText(statusUrl)
+      : []),
     "",
     `Questions? Write to ${CHAPTER_INFO_EMAIL}.`,
     "— ACM Student Chapter, UET New Campus",
@@ -328,18 +350,30 @@ export function buildAttendeeReviewEmail(
   note: string | null
 ): BuiltEmail {
   const t = themeForCategory(reg.category);
+  const isGamathon = reg.category === "gamathon";
   const name = firstName(reg.fullName);
   const verified = decision === "verify";
-  const statusUrl = buildPassStatusUrl(reg, origin);
+  const statusUrl = isGamathon ? buildPassStatusUrl(reg, origin) : null;
+  const whatsappUrl = whatsappGroupUrlFor(reg);
   const rows = eventRows(reg);
   const noteHtml = note
-    ? `<div style="margin-top:24px;padding:16px 18px;border-radius:14px;background:${t.subtle};border-left:3px solid #ef4444;font-family:${FONT_SANS};font-size:15px;line-height:23px;color:${t.ink};"><span style="display:block;margin-bottom:4px;font-family:${FONT_SANS};font-size:13px;line-height:18px;color:${t.muted};">Note from the team</span>${nl2br(note)}</div>`
+    ? `<div style="margin-top:24px;padding:16px 18px;border-radius:14px;background:#fef2f2;border:1px solid #fecaca;border-left:3px solid #dc2626;font-family:${FONT_SANS};font-size:15px;line-height:23px;color:${t.ink};"><span style="display:block;margin-bottom:4px;font-family:${FONT_SANS};font-size:13px;line-height:18px;color:#b91c1c;font-weight:600;">Note from the team</span>${nl2br(note)}</div>`
     : "";
+
+  const verifiedExtrasHtml =
+    (whatsappUrl ? whatsappGroupHtml(whatsappUrl, isGamathon, t) : "") +
+    (isGamathon && statusUrl
+      ? socialChallengeHtml(statusUrl, t)
+      : paragraph("Show this pass code at the registration desk on the day.", t, {
+          marginTop: 26,
+        }));
 
   const html = emailShell({
     theme: t,
     preheader: verified
-      ? `Payment verified — you're confirmed for ${reg.eventName}! Plus unlock your Gamathon 4.0 frame — most-liked post gets FREE games all day.`
+      ? isGamathon
+        ? `Payment verified — you're confirmed for ${reg.eventName}! Plus unlock your Gamathon 4.0 frame — most-liked post gets FREE games all day.`
+        : `Payment verified — you're confirmed for ${reg.eventName}!`
       : `We couldn't verify your payment for ${reg.eventName}.`,
     context: "Payment update",
     title: verified ? "Payment verified. You're in." : "We couldn't verify your payment.",
@@ -355,7 +389,7 @@ export function buildAttendeeReviewEmail(
       noteHtml +
       passTicket(reg, t) +
       (verified
-        ? whatsappGroupHtml(t) + socialChallengeHtml(statusUrl, t)
+        ? verifiedExtrasHtml
         : paragraph(
             `To fix this, reply to this email (or write to ${link(`mailto:${CHAPTER_INFO_EMAIL}`, CHAPTER_INFO_EMAIL, t)}) with a clear screenshot of your receipt and the correct transaction ID, quoting pass code ${strong(reg.passCode, t)}. We&rsquo;ll take another look.`,
             t,
@@ -373,7 +407,12 @@ export function buildAttendeeReviewEmail(
     "",
     ...plainRows(rows),
     ...(verified
-      ? [...whatsappGroupText(), ...socialChallengeText(statusUrl)]
+      ? [
+          ...(whatsappUrl ? whatsappGroupText(whatsappUrl, isGamathon) : []),
+          ...(isGamathon && statusUrl
+            ? socialChallengeText(statusUrl)
+            : ["", "Show this pass code at the registration desk on the day."]),
+        ]
       : [
           "",
           `To fix this, reply to this email (or write to ${CHAPTER_INFO_EMAIL}) with a clear screenshot of your receipt and the correct transaction ID, quoting pass code ${reg.passCode}.`,

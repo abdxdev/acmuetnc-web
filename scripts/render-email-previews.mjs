@@ -113,6 +113,28 @@ const pubg = {
   hasProof: false,
 };
 
+const workshop = {
+  passCode: "ACM26-F8C210",
+  submittedAt: "2026-12-06T12:30:00.000Z",
+  eventId: "workshop-ai-agents",
+  eventName: "AI Agents & Tooling Workshop",
+  category: "workshops",
+  trackLabel: "Hands-on Lab",
+  feePkr: 0,
+  paymentStatus: "FREE_CONFIRMED",
+  fullName: "Zainab Tariq",
+  email: "zainab.tariq@example.com",
+  phone: "+92 301 4449812",
+  university: "UET Lahore — New Campus",
+  rollNumber: "2024-CS-031",
+  teamName: null,
+  teammates: [],
+  gameTag: null,
+  paymentTid: null,
+  paymentSender: null,
+  hasProof: false,
+};
+
 const reviewBase = `${MAIN_ORIGIN}/api/registrations/review?token=preview-token`;
 
 const contact = {
@@ -215,6 +237,12 @@ const PREVIEWS = [
     to: "Chapter inbox · reply-to is the applicant",
     fn: "buildJoinApplicationEmail",
     build: () => buildJoinApplicationEmail(join),
+  },
+  {
+    title: "Attendee — any chapter event (workshop)",
+    to: "The registrant",
+    fn: "buildAttendeeReceivedEmail",
+    build: () => buildAttendeeReceivedEmail(workshop, MAIN_ORIGIN),
   },
 ];
 

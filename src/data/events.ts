@@ -45,6 +45,7 @@ export interface ChapterEvent {
   highlights: string[];
   rules: string[];
   tracks?: RegistrationTrackOption[];
+  whatsappGroupUrl?: string;
   requiresGameTag?: boolean;
   gameTagLabel?: string;
   gameTagPlaceholder?: string;
