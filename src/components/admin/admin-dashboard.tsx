@@ -1,92 +1,55 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import {
   AlertCircle,
   CheckCircle2,
-  Clock,
-  ExternalLink,
-  Eye,
+  ChevronDown,
+  Database,
   Loader2,
-  Lock,
   LogOut,
-  Mail,
-  Phone,
   RefreshCw,
   Search,
-  ShieldCheck,
-  Users,
   X,
-  XCircle,
 } from "lucide-react";
 import { AcmLogo } from "@/components/acm-logo";
+import { TextMask } from "@/components/ochi/animations";
+import { OchiFilterPill } from "@/components/ochi/rounded-button";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import type { PaymentStatus } from "@/lib/supabase/types";
 import { formatPkr } from "@/lib/utils";
+import { AdminLogin } from "./admin-login";
+import {
+  DeclineModal,
+  ProofModal,
+  TicketModal,
+  type DeclineModalState,
+  type ProofModalState,
+} from "./admin-modals";
+import { RegistrationRow } from "./registration-row";
+import {
+  CATALOG_BRACKETS,
+  CATALOG_PROGRAM_IDS,
+  getBracketMeta,
+  getProgramMeta,
+  type BracketMeta,
+} from "./event-programs";
+import {
+  HAIRLINE,
+  HAIRLINE_SOFT,
+  STATUS_FILTERS,
+  matchesQuery,
+  tally,
+  type AdminRegistration,
+  type StatusFilter,
+  type StorageBackend,
+  type Tally,
+  type ViewMode,
+} from "./admin-types";
 
-interface AdminRegistration {
-  passCode: string;
-  submittedAt: string;
-  eventId: string;
-  eventName: string;
-  category: string;
-  trackLabel: string | null;
-  feePkr: number;
-  paymentStatus: PaymentStatus;
-  fullName: string;
-  email: string;
-  phone: string;
-  university: string;
-  rollNumber: string;
-  teamName: string | null;
-  teammates: string[];
-  gameTag: string | null;
-  paymentTid: string | null;
-  paymentSender: string | null;
-  hasProof?: boolean;
-  verifiedBy?: string | null;
-  verifiedAt?: string | null;
-  adminNotes?: string | null;
-}
-
-interface AdminStats {
-  total: number;
-  pending: number;
-  verified: number;
-  freeConfirmed: number;
-  declined: number;
-  verifiedRevenuePkr: number;
-}
-
-type StatusFilter = "ALL" | PaymentStatus;
-
-const STATUS_BADGE: Record<
-  PaymentStatus,
-  { label: string; className: string }
-> = {
-  PROOF_SUBMITTED_PENDING_VERIFY: {
-    label: "Pending Review",
-    className:
-      "border-amber-400/45 bg-amber-400/15 text-amber-300",
-  },
-  PAYMENT_VERIFIED: {
-    label: "Verified",
-    className:
-      "border-emerald-400/45 bg-emerald-500/15 text-emerald-300",
-  },
-  FREE_CONFIRMED: {
-    label: "Free · Confirmed",
-    className:
-      "border-sky-400/45 bg-sky-500/15 text-sky-300",
-  },
-  PAYMENT_REJECTED: {
-    label: "Declined",
-    className:
-      "border-red-400/45 bg-red-500/15 text-red-300",
-  },
-};
+const EYEBROW =
+  "font-mono text-[11px] uppercase tracking-[0.18em] text-[#A3A3A3]";
 
 export function AdminDashboard() {
   const supabase = useMemo(() => getSupabaseBrowserClient(), []);
@@ -94,15 +57,10 @@ export function AdminDashboard() {
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(false);
 
-  // Login form state
-  const [emailInput, setEmailInput] = useState("");
-  const [passwordInput, setPasswordInput] = useState("");
-  const [signingIn, setSigningIn] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
-
-  // Dashboard state
   const [registrations, setRegistrations] = useState<AdminRegistration[]>([]);
-  const [stats, setStats] = useState<AdminStats | null>(null);
+  const [storageBackend, setStorageBackend] = useState<StorageBackend | null>(
+    null
+  );
   const [loadingList, setLoadingList] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
   const [banner, setBanner] = useState<{
@@ -110,27 +68,23 @@ export function AdminDashboard() {
     text: string;
   } | null>(null);
 
-  // Filters
+  // Event-wise selection: program (event) -> bracket, plus list layout.
+  // `programChoice === null` means "use the first event that has data".
+  const [programChoice, setProgramChoice] = useState<string | null>(null);
+  const [bracketFilter, setBracketFilter] = useState<string>("ALL");
+  const [viewMode, setViewMode] = useState<ViewMode>("grouped");
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
-  const [eventFilter, setEventFilter] = useState<string>("ALL");
 
-  // Actions
   const [busyPassCode, setBusyPassCode] = useState<string | null>(null);
-  const [proofModal, setProofModal] = useState<{
-    passCode: string;
-    fullName: string;
-    tid: string | null;
-    url: string | null;
-    loading: boolean;
-    error: string | null;
-  } | null>(null);
+  const [proofModal, setProofModal] = useState<ProofModalState | null>(null);
+  const [ticketReg, setTicketReg] = useState<AdminRegistration | null>(null);
+  const [declineModal, setDeclineModal] = useState<DeclineModalState | null>(
+    null
+  );
 
-  const [declineModal, setDeclineModal] = useState<{
-    reg: AdminRegistration;
-    note: string;
-  } | null>(null);
-
+  // --- Auth ----------------------------------------------------------------
   useEffect(() => {
     if (!supabase) {
       const raf = requestAnimationFrame(() => setAuthReady(true));
@@ -157,32 +111,34 @@ export function AdminDashboard() {
     };
   }, [supabase]);
 
-  const fetchRegistrations = useCallback(async (accessToken: string) => {
-    setLoadingList(true);
-    setListError(null);
-    try {
-      const res = await fetch("/api/admin/registrations", {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-        cache: "no-store",
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setListError(data.error || "Could not load registrations.");
-        if (res.status === 401 && supabase) {
-          await supabase.auth.signOut();
+  // --- Data ----------------------------------------------------------------
+  const fetchRegistrations = useCallback(
+    async (accessToken: string) => {
+      setLoadingList(true);
+      setListError(null);
+      try {
+        const res = await fetch("/api/admin/registrations", {
+          headers: { Authorization: `Bearer ${accessToken}` },
+          cache: "no-store",
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setListError(data.error || "Could not load registrations.");
+          if (res.status === 401 && supabase) {
+            await supabase.auth.signOut();
+          }
+          return;
         }
-        return;
+        setRegistrations(data.registrations ?? []);
+        setStorageBackend(data.storageBackend ?? null);
+      } catch {
+        setListError("Network error while loading registrations.");
+      } finally {
+        setLoadingList(false);
       }
-      setRegistrations(data.registrations ?? []);
-      setStats(data.stats ?? null);
-    } catch {
-      setListError("Network error while loading registrations.");
-    } finally {
-      setLoadingList(false);
-    }
-  }, [supabase]);
+    },
+    [supabase]
+  );
 
   useEffect(() => {
     const token = session?.access_token;
@@ -193,26 +149,26 @@ export function AdminDashboard() {
     return () => cancelAnimationFrame(raf);
   }, [session?.access_token, fetchRegistrations]);
 
-  const handleSignIn = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!supabase) return;
+  // Success toasts clear themselves; errors stay until dismissed.
+  useEffect(() => {
+    if (!banner || banner.tone === "error") return;
+    const id = setTimeout(() => setBanner(null), 9000);
+    return () => clearTimeout(id);
+  }, [banner]);
 
-    setSigningIn(true);
-    setAuthError(null);
+  const signIn = async (
+    email: string,
+    password: string
+  ): Promise<string | null> => {
+    if (!supabase) return "Supabase is not configured.";
     try {
       const { error } = await supabase.auth.signInWithPassword({
-        email: emailInput.trim(),
-        password: passwordInput,
+        email,
+        password,
       });
-      if (error) {
-        setAuthError(error.message);
-        return;
-      }
-      setPasswordInput("");
+      return error ? error.message : null;
     } catch {
-      setAuthError("Could not reach Supabase Auth. Please try again.");
-    } finally {
-      setSigningIn(false);
+      return "Could not reach Supabase Auth. Please try again.";
     }
   };
 
@@ -220,7 +176,7 @@ export function AdminDashboard() {
     if (!supabase) return;
     await supabase.auth.signOut();
     setRegistrations([]);
-    setStats(null);
+    setStorageBackend(null);
     setBanner(null);
   };
 
@@ -248,10 +204,10 @@ export function AdminDashboard() {
         setProofModal((prev) =>
           prev
             ? {
-              ...prev,
-              loading: false,
-              error: data.error || "Could not load receipt image.",
-            }
+                ...prev,
+                loading: false,
+                error: data.error || "Could not load receipt image.",
+              }
             : null
         );
         return;
@@ -263,10 +219,10 @@ export function AdminDashboard() {
       setProofModal((prev) =>
         prev
           ? {
-            ...prev,
-            loading: false,
-            error: "Network error loading payment proof.",
-          }
+              ...prev,
+              loading: false,
+              error: "Network error loading payment proof.",
+            }
           : null
       );
     }
@@ -310,8 +266,9 @@ export function AdminDashboard() {
 
       setBanner({
         tone: "ok",
-        text: `${reg.passCode} (${reg.fullName}) marked ${decision === "verify" ? "VERIFIED" : "DECLINED"
-          }. ${emailMsg}`,
+        text: `${reg.passCode} (${reg.fullName}) marked ${
+          decision === "verify" ? "VERIFIED" : "DECLINED"
+        }. ${emailMsg}`,
       });
 
       setDeclineModal(null);
@@ -326,194 +283,203 @@ export function AdminDashboard() {
     }
   };
 
-  const eventOptions = useMemo(() => {
-    const map = new Map<string, string>();
+  // --- Event-wise derived data ----------------------------------------------
+  // Programs = catalog events (so a planned event with 0 registrations still
+  // gets a tab) plus any category found only in the database.
+  const programs = useMemo(() => {
+    const ids = [...CATALOG_PROGRAM_IDS];
     for (const r of registrations) {
-      map.set(r.eventId, r.eventName);
+      if (!ids.includes(r.category)) ids.push(r.category);
     }
-    return Array.from(map.entries()).sort((a, b) => a[1].localeCompare(b[1]));
+    return ids.map((id) => {
+      const t = tally(registrations.filter((r) => r.category === id));
+      return { meta: getProgramMeta(id), total: t.total, pending: t.pending };
+    });
   }, [registrations]);
 
-  const filteredRegistrations = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return registrations.filter((r) => {
-      if (statusFilter !== "ALL" && r.paymentStatus !== statusFilter) {
-        return false;
-      }
-      if (eventFilter !== "ALL" && r.eventId !== eventFilter) {
-        return false;
-      }
-      if (!q) return true;
-      const haystack = [
-        r.passCode,
-        r.fullName,
-        r.email,
-        r.phone,
-        r.university,
-        r.rollNumber,
-        r.eventName,
-        r.trackLabel ?? "",
-        r.teamName ?? "",
-        r.gameTag ?? "",
-        r.paymentTid ?? "",
-        r.paymentSender ?? "",
-        ...r.teammates,
-      ]
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(q);
-    });
-  }, [registrations, searchQuery, statusFilter, eventFilter]);
+  const defaultProgramId =
+    programs.find((p) => p.total > 0)?.meta.id ?? programs[0]?.meta.id ?? "ALL";
+  const activeProgramId = programChoice ?? defaultProgramId;
+  const activeProgram =
+    activeProgramId === "ALL" ? null : getProgramMeta(activeProgramId);
 
+  const programRegs = useMemo(
+    () =>
+      activeProgramId === "ALL"
+        ? registrations
+        : registrations.filter((r) => r.category === activeProgramId),
+    [registrations, activeProgramId]
+  );
+
+  const bracketItems = useMemo(() => {
+    const map = new Map<string, { meta: BracketMeta; regs: AdminRegistration[] }>();
+    for (const b of CATALOG_BRACKETS) {
+      if (activeProgramId === "ALL" || b.programId === activeProgramId) {
+        map.set(b.id, { meta: b, regs: [] });
+      }
+    }
+    for (const r of programRegs) {
+      const entry = map.get(r.eventId) ?? { meta: getBracketMeta(r), regs: [] };
+      entry.regs.push(r);
+      map.set(r.eventId, entry);
+    }
+    return Array.from(map.values())
+      .sort(
+        (a, b) =>
+          a.meta.order - b.meta.order || a.meta.name.localeCompare(b.meta.name)
+      )
+      .map((e) => ({ meta: e.meta, t: tally(e.regs) }));
+  }, [activeProgramId, programRegs]);
+
+  const activeBracketId = bracketItems.some((b) => b.meta.id === bracketFilter)
+    ? bracketFilter
+    : "ALL";
+  const activeBracket =
+    bracketItems.find((b) => b.meta.id === activeBracketId)?.meta ?? null;
+
+  const scopeRegs = useMemo(
+    () =>
+      activeBracketId === "ALL"
+        ? programRegs
+        : programRegs.filter((r) => r.eventId === activeBracketId),
+    [programRegs, activeBracketId]
+  );
+  const scopeStats = useMemo(() => tally(scopeRegs), [scopeRegs]);
+  const programStats = useMemo(() => tally(programRegs), [programRegs]);
+
+  const query = searchQuery.trim().toLowerCase();
+  const searchedRegs = useMemo(
+    () => scopeRegs.filter((r) => matchesQuery(r, query)),
+    [scopeRegs, query]
+  );
+  const statusCounts = useMemo(() => tally(searchedRegs), [searchedRegs]);
+  const visibleRegs = useMemo(
+    () =>
+      statusFilter === "ALL"
+        ? searchedRegs
+        : searchedRegs.filter((r) => r.paymentStatus === statusFilter),
+    [searchedRegs, statusFilter]
+  );
+
+  // "Separate list" view: one section per bracket, in catalog order.
+  const groups = useMemo(() => {
+    const map = new Map<string, AdminRegistration[]>();
+    for (const r of visibleRegs) {
+      const list = map.get(r.eventId);
+      if (list) list.push(r);
+      else map.set(r.eventId, [r]);
+    }
+    return Array.from(map.values())
+      .map((regs) => ({ bracket: getBracketMeta(regs[0]), regs, t: tally(regs) }))
+      .sort(
+        (a, b) =>
+          a.bracket.order - b.bracket.order ||
+          a.bracket.name.localeCompare(b.bracket.name)
+      );
+  }, [visibleRegs]);
+
+  const countFor = (value: StatusFilter): number => {
+    switch (value) {
+      case "ALL":
+        return statusCounts.total;
+      case "PROOF_SUBMITTED_PENDING_VERIFY":
+        return statusCounts.pending;
+      case "PAYMENT_VERIFIED":
+        return statusCounts.verified;
+      case "FREE_CONFIRMED":
+        return statusCounts.free;
+      case "PAYMENT_REJECTED":
+        return statusCounts.declined;
+    }
+  };
+
+  const filtersActive =
+    query !== "" || statusFilter !== "ALL" || activeBracketId !== "ALL";
+
+  const selectProgram = (id: string) => {
+    setProgramChoice(id);
+    setBracketFilter("ALL");
+    setCollapsed(new Set());
+  };
+
+  const toggleGroup = (id: string) =>
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const clearFilters = () => {
+    setSearchQuery("");
+    setStatusFilter("ALL");
+    setBracketFilter("ALL");
+  };
+
+  const scopeTitle = activeBracket
+    ? activeProgram
+      ? `${activeProgram.label} · ${activeBracket.name}`
+      : activeBracket.name
+    : activeProgram
+      ? activeProgram.label
+      : "All events";
+  const hasMultipleSubcategories = bracketItems.length > 1;
+  const bracketHeading = activeProgram ? activeProgram.subLabel : "Games & categories";
+  const groupByLabel = activeProgram
+    ? `By ${activeProgram.subSingular}`
+    : "By category";
+  const effectiveViewMode: ViewMode = hasMultipleSubcategories ? viewMode : "flat";
+
+  const rowHandlers = {
+    onViewProof: (reg: AdminRegistration) => void handleViewProof(reg),
+    onViewTicket: (reg: AdminRegistration) => setTicketReg(reg),
+    onVerify: (reg: AdminRegistration) => void submitDecision(reg, "verify"),
+    onDecline: (reg: AdminRegistration) => setDeclineModal({ reg, note: "" }),
+  };
+
+  // --- Early views -----------------------------------------------------------
   if (!authReady) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#111111] text-[#F1F1F1]">
         <div className="flex items-center gap-3 text-sm text-[#A3A3A3]">
-          <Loader2 className="h-4 w-4 animate-spin text-[#FF6B1A]" />
+          <Loader2 className="h-4 w-4 animate-spin text-[#FF6B1A]" aria-hidden="true" />
           <span>Checking session...</span>
         </div>
       </div>
     );
   }
 
-  // --- SIGN-IN VIEW ---------------------------------------------------------
   if (!session) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#111111] px-5 py-16 text-[#F1F1F1]">
-        <div className="w-full max-w-md overflow-hidden rounded-[22px] border border-white/15 bg-[#181818] shadow-2xl">
-          <div className="acm-prism-strip h-1.5 w-full" aria-hidden="true" />
-          <div className="p-7 sm:p-9">
-            <div className="flex items-center justify-between gap-4">
-              <AcmLogo variant="color-light-text" className="h-9 w-auto" />
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF6B1A]/40 bg-[#FF6B1A]/15 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#FF6B1A]">
-                <Lock className="h-3 w-3" aria-hidden="true" />
-                Core Team
-              </span>
-            </div>
-
-            <h1 className="mt-6 font-founders text-4xl uppercase leading-none text-[#F1F1F1]">
-              Admin Console
-            </h1>
-            <p className="mt-2 text-sm leading-relaxed text-[#A3A3A3]">
-              Sign in with your ACM UET NC Supabase core-member account to
-              review registrations and verify or decline payments.
-            </p>
-
-            {!supabase ? (
-              <div className="mt-6 rounded-xl border border-red-400/40 bg-red-500/10 p-4 text-xs text-red-200">
-                Supabase client environment variables (
-                <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-                <code className="font-mono">
-                  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-                </code>
-                ) are not configured.
-              </div>
-            ) : (
-              <form onSubmit={handleSignIn} className="mt-6 space-y-4">
-                <div>
-                  <label
-                    htmlFor="admin-email"
-                    className="block font-mono text-[11px] uppercase tracking-wider text-[#A3A3A3]"
-                  >
-                    Core Member Email
-                  </label>
-                  <input
-                    id="admin-email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    value={emailInput}
-                    onChange={(e) => setEmailInput(e.target.value)}
-                    placeholder="member@acmuetnc.tech"
-                    className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#111111] px-4 py-3 text-sm text-[#F1F1F1] placeholder:text-[#787878] outline-none focus:border-[#FF6B1A]"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="admin-password"
-                    className="block font-mono text-[11px] uppercase tracking-wider text-[#A3A3A3]"
-                  >
-                    Password
-                  </label>
-                  <input
-                    id="admin-password"
-                    type="password"
-                    required
-                    autoComplete="current-password"
-                    value={passwordInput}
-                    onChange={(e) => setPasswordInput(e.target.value)}
-                    placeholder="••••••••"
-                    className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#111111] px-4 py-3 text-sm text-[#F1F1F1] placeholder:text-[#787878] outline-none focus:border-[#FF6B1A]"
-                  />
-                </div>
-
-                {authError && (
-                  <div
-                    role="alert"
-                    className="flex items-start gap-2 rounded-xl border border-red-400/40 bg-red-500/15 px-3.5 py-2.5 text-xs text-red-200"
-                  >
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                    <span>{authError}</span>
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={signingIn}
-                  className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#FF6B1A] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#111111] transition-opacity hover:opacity-90 disabled:opacity-60"
-                >
-                  {signingIn ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Signing in...
-                    </>
-                  ) : (
-                    <span>Sign In to Dashboard</span>
-                  )}
-                </button>
-              </form>
-            )}
-
-            <div className="mt-6 border-t border-white/10 pt-4 text-center">
-              <Link
-                href="/"
-                className="text-xs font-medium text-[#A3A3A3] hover:text-[#FF6B1A]"
-              >
-                &larr; Return to ACM UET NC Website
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
+    return <AdminLogin configured={Boolean(supabase)} onSignIn={signIn} />;
   }
 
-  // --- AUTHENTICATED DASHBOARD ----------------------------------------------
+  // --- Authenticated console -------------------------------------------------
   return (
     <div className="min-h-screen bg-[#111111] text-[#F1F1F1]">
-      {/* Sticky Admin Header */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#111111]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 lg:px-8">
-          <div className="flex items-center gap-4">
-            <Link href="/" className="inline-flex items-center">
-              <AcmLogo variant="color-light-text" className="h-8 w-auto" />
+      {/* Header, mirrors the site navbar: mono logo, blurred ground, prism edge */}
+      <header
+        className="sticky top-0 z-40 border-b bg-[#111111]/70 backdrop-blur-[7px]"
+        style={{ borderColor: HAIRLINE_SOFT }}
+      >
+        <div className="acm-prism-strip h-[3px] w-full" aria-hidden="true" />
+        <div className="ochi-px flex h-[64px] items-center justify-between gap-4 lg:h-[70px]">
+          <div className="flex min-w-0 items-center gap-4">
+            <Link
+              href="/"
+              aria-label="ACM UET NC home"
+              className="inline-flex shrink-0 items-center"
+            >
+              <AcmLogo variant="mono-white" className="h-9 w-auto lg:h-10" />
             </Link>
-            <span className="hidden h-5 w-px bg-white/15 sm:inline-block" />
-            <div>
-              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF6B1A]">
-                Core Member Portal
-              </p>
-              <h1 className="font-founders text-xl uppercase leading-none text-white sm:text-2xl">
-                Event Registrations Admin
-              </h1>
-            </div>
+            <span className="hidden h-5 w-px bg-white/20 sm:block" aria-hidden="true" />
+            <span className={`hidden sm:block ${EYEBROW}`}>Core console</span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="hidden rounded-full border border-white/15 bg-[#181818] px-3.5 py-1.5 font-mono text-xs text-[#D4D4D4] md:inline-block">
+          <div className="flex items-center gap-2.5">
+            <span className="hidden max-w-[220px] truncate font-mono text-xs text-[#A3A3A3] lg:block">
               {session.user.email}
             </span>
+
             <button
               type="button"
               onClick={() =>
@@ -521,523 +487,581 @@ export function AdminDashboard() {
                 void fetchRegistrations(session.access_token)
               }
               disabled={loadingList}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-[#181818] px-3.5 py-1.5 text-xs font-semibold text-white hover:border-[#FF6B1A]"
+              aria-label="Refresh registrations"
+              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[rgba(241,241,241,0.38)] px-3.5 font-neue text-xs font-medium uppercase tracking-wider text-[#F1F1F1] transition-colors duration-300 hover:bg-[#F1F1F1] hover:text-[#111111] disabled:opacity-60"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${loadingList ? "animate-spin" : ""}`}
+                aria-hidden="true"
               />
-              Refresh
+              <span className="hidden sm:inline">Refresh</span>
             </button>
             <button
               type="button"
               onClick={() => void handleSignOut()}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-red-400/35 bg-red-500/10 px-3.5 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-500/20"
+              aria-label="Sign out"
+              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[#ef4444]/55 px-3.5 font-neue text-xs font-medium uppercase tracking-wider text-[#fca5a5] transition-colors duration-300 hover:border-[#ef4444] hover:bg-[#ef4444] hover:text-white"
             >
-              <LogOut className="h-3.5 w-3.5" />
-              Sign Out
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Sign out</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-5 py-8 lg:px-8 pb-20">
-        {/* Feedback Banner */}
-        {banner && (
-          <div
-            role="status"
-            className={`mb-6 flex items-center justify-between gap-4 rounded-2xl border px-4 py-3 text-sm ${banner.tone === "ok"
-                ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200"
-                : "border-red-400/40 bg-red-500/15 text-red-200"
-              }`}
-          >
-            <div className="flex items-center gap-2.5">
-              {banner.tone === "ok" ? (
-                <CheckCircle2 className="h-4 w-4 shrink-0" />
-              ) : (
-                <AlertCircle className="h-4 w-4 shrink-0" />
-              )}
-              <span>{banner.text}</span>
+      <main>
+        {/* Title + event switcher */}
+        <section className="ochi-px pb-14 pt-10 md:pt-14">
+          <p className={`inline-flex items-center gap-2 ${EYEBROW}`}>
+            <span className="h-1.5 w-1.5 rounded-full bg-[#FF6B1A]" aria-hidden="true" />
+            Event registrations
+          </p>
+
+          <div className="mt-5 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            <h1 className="font-founders text-[52px] font-semibold uppercase leading-[46px] tracking-[-0.02em] text-[#F1F1F1] sm:text-[88px] sm:leading-[74px] lg:text-[120px] lg:leading-[96px]">
+              <TextMask phrases={["Registrations"]} />
+            </h1>
+
+            <div className="flex flex-col gap-2 lg:max-w-[48%] lg:items-end">
+              <p className={EYEBROW}>
+                Events · {programs.length}
+              </p>
+              <div
+                role="tablist"
+                aria-label="Choose event"
+                className="flex flex-wrap gap-2 lg:justify-end"
+              >
+                {programs.length > 1 && (
+                  <OchiFilterPill
+                    role="tab"
+                    label="All events"
+                    count={registrations.length}
+                    active={activeProgramId === "ALL"}
+                    onClick={() => selectProgram("ALL")}
+                  />
+                )}
+                {programs.map((p) => (
+                  <OchiFilterPill
+                    key={p.meta.id}
+                    role="tab"
+                    label={p.meta.label}
+                    count={p.total}
+                    active={activeProgramId === p.meta.id}
+                    onClick={() => selectProgram(p.meta.id)}
+                  />
+                ))}
+              </div>
             </div>
+          </div>
+
+          {activeProgram?.tagline && (
+            <p className="mt-6 font-mono text-xs text-[#A3A3A3]">
+              {activeProgram.tagline}
+            </p>
+          )}
+        </section>
+
+        {/* Totals: plum band, layered like the site's marquee section */}
+        <section
+          aria-label="Registration totals"
+          className="relative z-10 -mt-4 rounded-t-[20px] bg-logo-ground ochi-px py-10 md:py-12"
+        >
+          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/60">
+              Totals · {scopeTitle}
+            </p>
+            {loadingList && (
+              <span className="inline-flex items-center gap-2 font-mono text-[11px] text-white/60">
+                <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                Syncing
+              </span>
+            )}
+          </div>
+
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-white/20 bg-white/20 sm:grid-cols-3 lg:grid-cols-6">
+            <StatCell label="Total" value={scopeStats.total} />
+            <StatCell label="Pending" value={scopeStats.pending} dot="bg-[#FF6B1A]" />
+            <StatCell label="Verified" value={scopeStats.verified} dot="bg-[#34d399]" />
+            <StatCell label="Free" value={scopeStats.free} dot="bg-[#9A46FF]" />
+            <StatCell label="Declined" value={scopeStats.declined} dot="bg-[#ef4444]" />
+            <StatCell
+              label="Verified fees"
+              value={formatPkr(scopeStats.revenuePkr)}
+              compact
+            />
+          </dl>
+        </section>
+
+        {/* Workspace */}
+        <section className="relative z-20 -mt-5 rounded-t-[20px] bg-[#111111] ochi-px pb-24 pt-10 md:pt-14">
+          <div
+            className={
+              hasMultipleSubcategories
+                ? "grid grid-cols-1 gap-8 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[330px_minmax(0,1fr)]"
+                : "grid grid-cols-1"
+            }
+          >
+            {hasMultipleSubcategories && (
+              <BracketRail
+                heading={bracketHeading}
+                accent={activeProgram?.accent ?? "#FF6B1A"}
+                allLabel={
+                  activeProgram
+                    ? `All ${activeProgram.subLabel.toLowerCase()}`
+                    : "All categories"
+                }
+                allStats={programStats}
+                items={bracketItems}
+                activeId={activeBracketId}
+                onSelect={setBracketFilter}
+              />
+            )}
+
+            <div className="min-w-0">
+              {/* Toolbar */}
+              <div
+                className="flex flex-col gap-4 border-b pb-5"
+                style={{ borderColor: HAIRLINE }}
+              >
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <div className="relative min-w-0 flex-1">
+                    <Search
+                      className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#787878]"
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="search"
+                      aria-label="Search registrations"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search pass code, name, email, phone, TID, team, university..."
+                      className="w-full rounded-full border border-[rgba(241,241,241,0.28)] bg-transparent py-2.5 pl-11 pr-4 font-neue text-sm text-[#F1F1F1] outline-none transition-colors placeholder:text-[#787878] focus:border-[#FF6B1A]"
+                    />
+                  </div>
+
+                  {hasMultipleSubcategories && (
+                    <div
+                      role="tablist"
+                      aria-label="List layout"
+                      className="flex shrink-0 gap-2"
+                    >
+                      <OchiFilterPill
+                        role="tab"
+                        size="xs"
+                        label={groupByLabel}
+                        active={effectiveViewMode === "grouped"}
+                        onClick={() => setViewMode("grouped")}
+                      />
+                      <OchiFilterPill
+                        role="tab"
+                        size="xs"
+                        label="Flat list"
+                        active={effectiveViewMode === "flat"}
+                        onClick={() => setViewMode("flat")}
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {STATUS_FILTERS.map(([value, label]) => (
+                    <OchiFilterPill
+                      key={value}
+                      size="xs"
+                      label={label}
+                      count={countFor(value)}
+                      active={statusFilter === value}
+                      onClick={() => setStatusFilter(value)}
+                    />
+                  ))}
+
+                  <span className="ml-auto inline-flex items-center gap-4 font-mono text-[11px] text-[#A3A3A3] tabular-data">
+                    {effectiveViewMode === "grouped" && groups.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCollapsed(
+                            collapsed.size >= groups.length
+                              ? new Set()
+                              : new Set(groups.map((g) => g.bracket.id))
+                          )
+                        }
+                        className="cursor-pointer uppercase tracking-[0.12em] text-[#F1F1F1] underline decoration-[#FF6B1A] underline-offset-4 transition-colors hover:text-[#FF6B1A]"
+                      >
+                        {collapsed.size >= groups.length ? "Expand all" : "Collapse all"}
+                      </button>
+                    )}
+                    <span>
+                      {visibleRegs.length} of {scopeRegs.length} shown
+                    </span>
+                  </span>
+                </div>
+              </div>
+
+              {listError && (
+                <div
+                  role="alert"
+                  className="mt-6 flex items-start gap-2.5 rounded-[14px] border border-[#ef4444]/45 bg-[#ef4444]/12 p-4 text-sm text-[#fca5a5]"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{listError}</span>
+                </div>
+              )}
+
+              {/* List */}
+              {loadingList && registrations.length === 0 ? (
+                <div className="flex items-center justify-center gap-3 py-24 text-sm text-[#A3A3A3]">
+                  <Loader2 className="h-4 w-4 animate-spin text-[#FF6B1A]" aria-hidden="true" />
+                  <span>Loading registrations...</span>
+                </div>
+              ) : visibleRegs.length === 0 ? (
+                <div className="py-20 text-center sm:py-24">
+                  <p className="font-founders text-[48px] font-semibold uppercase leading-none text-[#F1F1F1] sm:text-[64px]">
+                    {scopeRegs.length === 0 ? "No registrations yet" : "Nothing matches"}
+                  </p>
+                  <p className="mx-auto mt-4 max-w-sm text-sm text-[#A3A3A3]">
+                    {scopeRegs.length === 0
+                      ? `${scopeTitle} has no registrations so far. New sign-ups appear here after you refresh.`
+                      : "Try a different search or status filter."}
+                  </p>
+                  {filtersActive && (
+                    <button
+                      type="button"
+                      onClick={clearFilters}
+                      className="mt-7 cursor-pointer rounded-full border border-[rgba(241,241,241,0.38)] px-5 py-2 font-neue text-xs font-medium uppercase tracking-wider text-[#F1F1F1] transition-colors duration-300 hover:bg-[#F1F1F1] hover:text-[#111111]"
+                    >
+                      Clear filters
+                    </button>
+                  )}
+                </div>
+              ) : effectiveViewMode === "flat" ? (
+                <div className="mt-1">
+                  {visibleRegs.map((reg) => (
+                    <RegistrationRow
+                      key={reg.passCode}
+                      reg={reg}
+                      showBracket={hasMultipleSubcategories}
+                      busy={busyPassCode === reg.passCode}
+                      {...rowHandlers}
+                    />
+                  ))}
+                </div>
+              ) : (
+                groups.map((g) => {
+                  const isCollapsed = collapsed.has(g.bracket.id);
+                  return (
+                    <section
+                      key={g.bracket.id}
+                      aria-label={g.bracket.name}
+                      className="mt-8 first:mt-4"
+                    >
+                      <header
+                        className="sticky top-[67px] z-10 flex items-center justify-between gap-4 border-b bg-[#111111]/90 py-4 backdrop-blur-[7px] lg:top-[73px]"
+                        style={{ borderColor: HAIRLINE }}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => toggleGroup(g.bracket.id)}
+                          aria-expanded={!isCollapsed}
+                          className="group flex min-w-0 cursor-pointer items-center gap-3 text-left"
+                        >
+                          <span
+                            className="h-3 w-3 shrink-0 rounded-full"
+                            style={{ backgroundColor: g.bracket.accent }}
+                            aria-hidden="true"
+                          />
+                          <span className="min-w-0">
+                            {activeProgramId === "ALL" && (
+                              <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#787878]">
+                                {getProgramMeta(g.bracket.programId).shortLabel}
+                              </span>
+                            )}
+                            <span className="block truncate font-founders text-[38px] font-semibold uppercase leading-[0.9] tracking-[-0.01em] text-[#F1F1F1] sm:text-[52px]">
+                              {g.bracket.name}
+                            </span>
+                          </span>
+                          <ChevronDown
+                            className={`h-5 w-5 shrink-0 text-[#A3A3A3] transition-transform duration-300 group-hover:text-[#F1F1F1] ${
+                              isCollapsed ? "-rotate-90" : ""
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
+
+                        <p className="flex shrink-0 flex-wrap items-center justify-end gap-x-4 gap-y-1 font-mono text-[11px] text-[#A3A3A3] tabular-data">
+                          {g.t.pending > 0 && (
+                            <span className="rounded-full bg-[#FF6B1A] px-2.5 py-0.5 font-bold text-[#111111]">
+                              {g.t.pending} pending
+                            </span>
+                          )}
+                          <span className="hidden sm:inline">
+                            {g.regs.length} {g.regs.length === 1 ? "registration" : "registrations"}
+                          </span>
+                          {g.t.revenuePkr > 0 && (
+                            <span className="hidden md:inline">
+                              {formatPkr(g.t.revenuePkr)} verified
+                            </span>
+                          )}
+                        </p>
+                      </header>
+
+                      {!isCollapsed &&
+                        g.regs.map((reg) => (
+                          <RegistrationRow
+                            key={reg.passCode}
+                            reg={reg}
+                            showBracket={false}
+                            busy={busyPassCode === reg.passCode}
+                            {...rowHandlers}
+                          />
+                        ))}
+                    </section>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer
+        className="ochi-px flex flex-col gap-4 border-t py-8 sm:flex-row sm:items-center sm:justify-between"
+        style={{ borderColor: HAIRLINE_SOFT }}
+      >
+        <AcmLogo variant="color-light-text" className="h-10 w-auto" />
+        <p className="text-sm text-[#A3A3A3]">
+          ACM Student Chapter, UET New Campus · Core team console
+        </p>
+      </footer>
+
+      {/* Toast: stays visible however far down the list you are */}
+      {banner && (
+        <div
+          role="status"
+          className="fixed bottom-5 left-1/2 z-50 w-[calc(100%_-_2.5rem)] max-w-xl -translate-x-1/2"
+        >
+          <div
+            className={`flex items-start gap-3 rounded-[14px] border px-4 py-3 text-sm shadow-2xl backdrop-blur-[7px] ${
+              banner.tone === "ok"
+                ? "border-[#34d399]/45 bg-[#0f2a22]/95 text-[#a7f3d0]"
+                : "border-[#ef4444]/50 bg-[#2a1214]/95 text-[#fca5a5]"
+            }`}
+          >
+            {banner.tone === "ok" ? (
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            )}
+            <span className="min-w-0 flex-1">{banner.text}</span>
             <button
               type="button"
               onClick={() => setBanner(null)}
               aria-label="Dismiss notice"
-              className="cursor-pointer opacity-75 hover:opacity-100"
+              className="cursor-pointer opacity-70 transition-opacity hover:opacity-100"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
-        )}
-
-        {/* Stats Row */}
-        {stats && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            <div className="rounded-2xl border border-white/10 bg-[#181818] p-4">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-[#A3A3A3]">
-                Total
-              </p>
-              <p className="mt-1.5 font-founders text-4xl leading-none text-white tabular-data">
-                {stats.total}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-amber-400/35 bg-amber-400/10 p-4">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-amber-300">
-                Pending Review
-              </p>
-              <p className="mt-1.5 font-founders text-4xl leading-none text-amber-200 tabular-data">
-                {stats.pending}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-4">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-emerald-300">
-                Verified Paid
-              </p>
-              <p className="mt-1.5 font-founders text-4xl leading-none text-emerald-200 tabular-data">
-                {stats.verified}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-sky-400/30 bg-sky-500/10 p-4">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-sky-300">
-                Free Confirmed
-              </p>
-              <p className="mt-1.5 font-founders text-4xl leading-none text-sky-200 tabular-data">
-                {stats.freeConfirmed}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-red-400/30 bg-red-500/10 p-4">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-red-300">
-                Declined
-              </p>
-              <p className="mt-1.5 font-founders text-4xl leading-none text-red-200 tabular-data">
-                {stats.declined}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-[#FF6B1A]/35 bg-[#FF6B1A]/10 p-4">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-[#FF6B1A]">
-                Verified Fees
-              </p>
-              <p className="mt-2 font-mono text-lg font-bold leading-none text-white tabular-data">
-                {formatPkr(stats.verifiedRevenuePkr)}
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Filter Controls */}
-        <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#181818] p-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#787878]" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search pass code, name, email, phone, TID, team, university..."
-              className="w-full rounded-xl border border-white/15 bg-[#111111] py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-[#787878] outline-none focus:border-[#FF6B1A]"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <select
-              aria-label="Filter by event"
-              value={eventFilter}
-              onChange={(e) => setEventFilter(e.target.value)}
-              className="rounded-xl border border-white/15 bg-[#111111] px-3.5 py-2.5 text-xs font-semibold text-white outline-none focus:border-[#FF6B1A]"
-            >
-              <option value="ALL">All Events ({registrations.length})</option>
-              {eventOptions.map(([id, name]) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </select>
-
-            <div className="flex flex-wrap gap-1.5">
-              {(
-                [
-                  ["ALL", "All"],
-                  ["PROOF_SUBMITTED_PENDING_VERIFY", "Pending"],
-                  ["PAYMENT_VERIFIED", "Verified"],
-                  ["FREE_CONFIRMED", "Free"],
-                  ["PAYMENT_REJECTED", "Declined"],
-                ] as [StatusFilter, string][]
-              ).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => setStatusFilter(value)}
-                  className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${statusFilter === value
-                      ? "border-[#FF6B1A] bg-[#FF6B1A] text-[#111111]"
-                      : "border-white/15 bg-[#111111] text-[#D4D4D4] hover:border-white/35"
-                    }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Error State */}
-        {listError && (
-          <div
-            role="alert"
-            className="mt-6 flex items-start gap-2.5 rounded-2xl border border-red-400/40 bg-red-500/15 p-4 text-sm text-red-200"
-          >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{listError}</span>
-          </div>
-        )}
-
-        {/* Registrations List */}
-        <div className="mt-6 space-y-4">
-          {loadingList && registrations.length === 0 ? (
-            <div className="flex items-center justify-center gap-3 rounded-2xl border border-white/10 bg-[#181818] py-16 text-sm text-[#A3A3A3]">
-              <Loader2 className="h-4 w-4 animate-spin text-[#FF6B1A]" />
-              <span>Loading registrations...</span>
-            </div>
-          ) : filteredRegistrations.length === 0 ? (
-            <div className="rounded-2xl border border-white/10 bg-[#181818] py-16 text-center text-sm text-[#A3A3A3]">
-              No registrations match your current filters.
-            </div>
-          ) : (
-            filteredRegistrations.map((reg) => {
-              const badge = STATUS_BADGE[reg.paymentStatus];
-              const isBusy = busyPassCode === reg.passCode;
-              const isPaid = reg.feePkr > 0;
-              const submittedDate = new Date(reg.submittedAt).toLocaleString(
-                "en-GB",
-                {
-                  day: "numeric",
-                  month: "short",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                }
-              );
-
-              return (
-                <article
-                  key={reg.passCode}
-                  className="rounded-2xl border border-white/15 bg-[#181818] p-5 transition-colors hover:border-white/25"
-                >
-                  <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-                    {/* Left: Attendee & Event Details */}
-                    <div className="min-w-0 flex-1 space-y-3">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="font-mono text-sm font-bold text-[#FF6B1A]">
-                          {reg.passCode}
-                        </span>
-                        <span
-                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${badge.className}`}
-                        >
-                          {badge.label}
-                        </span>
-                        <span className="rounded-full border border-white/15 bg-[#111111] px-2.5 py-0.5 text-xs font-bold text-white">
-                          {reg.eventName}
-                          {reg.trackLabel ? ` — ${reg.trackLabel}` : ""}
-                        </span>
-                        <span className="font-mono text-xs font-bold text-[#D4D4D4] tabular-data">
-                          {reg.feePkr === 0 ? "FREE" : formatPkr(reg.feePkr)}
-                        </span>
-                        <span className="ml-auto font-mono text-[11px] text-[#787878]">
-                          {submittedDate}
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2 xl:grid-cols-3">
-                        <div>
-                          <p className="font-bold text-sm text-white">
-                            {reg.fullName}
-                          </p>
-                          <p className="mt-0.5 text-[#A3A3A3]">
-                            {reg.university}
-                            {reg.rollNumber ? ` · ${reg.rollNumber}` : ""}
-                          </p>
-                        </div>
-
-                        <div className="space-y-1 text-[#D4D4D4]">
-                          <p className="flex items-center gap-1.5 truncate">
-                            <Mail className="h-3.5 w-3.5 shrink-0 text-[#787878]" />
-                            <span className="truncate">{reg.email}</span>
-                          </p>
-                          <p className="flex items-center gap-1.5 font-mono">
-                            <Phone className="h-3.5 w-3.5 shrink-0 text-[#787878]" />
-                            <span>{reg.phone}</span>
-                          </p>
-                        </div>
-
-                        <div className="space-y-1 text-[#D4D4D4]">
-                          {reg.teamName && (
-                            <p className="flex items-center gap-1.5">
-                              <Users className="h-3.5 w-3.5 shrink-0 text-[#FF6B1A]" />
-                              <span>
-                                <strong className="text-white">
-                                  {reg.teamName}
-                                </strong>
-                                {reg.teammates.length > 0
-                                  ? ` (${reg.teammates.join(", ")})`
-                                  : ""}
-                              </span>
-                            </p>
-                          )}
-                          {reg.gameTag && (
-                            <p className="font-mono text-[11px] text-[#A3A3A3]">
-                              IGN/UID:{" "}
-                              <span className="text-white">{reg.gameTag}</span>
-                            </p>
-                          )}
-                          {isPaid && (
-                            <p className="font-mono text-[11px] text-[#A3A3A3]">
-                              TID:{" "}
-                              <span className="font-bold text-white">
-                                {reg.paymentTid || "N/A"}
-                              </span>
-                              {reg.paymentSender
-                                ? ` · ${reg.paymentSender}`
-                                : ""}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {(reg.verifiedBy || reg.adminNotes) && (
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/10 pt-2.5 text-[11px] text-[#A3A3A3]">
-                          {reg.verifiedBy && (
-                            <span className="inline-flex items-center gap-1">
-                              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-                              Reviewed by{" "}
-                              <strong className="text-[#D4D4D4]">
-                                {reg.verifiedBy}
-                              </strong>
-                            </span>
-                          )}
-                          {reg.adminNotes && (
-                            <span className="text-red-300">
-                              Note: {reg.adminNotes}
-                            </span>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Right: Actions */}
-                    <div className="flex shrink-0 flex-wrap items-center gap-2 lg:flex-col lg:items-end">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {reg.hasProof && (
-                          <button
-                            type="button"
-                            onClick={() => void handleViewProof(reg)}
-                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-[#111111] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:border-[#FF6B1A] hover:text-[#FF6B1A]"
-                          >
-                            <Eye className="h-3.5 w-3.5" />
-                            View Receipt
-                          </button>
-                        )}
-
-                        <Link
-                          href={`/gamathon/status?code=${encodeURIComponent(
-                            reg.passCode
-                          )}`}
-                          target="_blank"
-                          className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#111111] px-3 py-2 text-xs font-semibold text-[#A3A3A3] hover:border-white/35 hover:text-white"
-                        >
-                          <span>Status Page</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </Link>
-                      </div>
-
-                      {/* Verify / Decline Buttons */}
-                      {reg.paymentStatus !== "FREE_CONFIRMED" && (
-                        <div className="flex flex-wrap items-center gap-2">
-                          {reg.paymentStatus !== "PAYMENT_VERIFIED" && (
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() =>
-                                void submitDecision(reg, "verify")
-                              }
-                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-emerald-400 px-4 py-2 text-xs font-bold text-[#081C15] transition-opacity hover:opacity-90 disabled:opacity-50"
-                            >
-                              {isBusy ? (
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                              ) : (
-                                <CheckCircle2 className="h-3.5 w-3.5" />
-                              )}
-                              Verify &amp; Email
-                            </button>
-                          )}
-
-                          {reg.paymentStatus !== "PAYMENT_REJECTED" && (
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() =>
-                                setDeclineModal({ reg, note: "" })
-                              }
-                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-red-400/50 bg-red-500/15 px-4 py-2 text-xs font-bold text-red-200 transition-colors hover:bg-red-500/25 disabled:opacity-50"
-                            >
-                              <XCircle className="h-3.5 w-3.5" />
-                              Decline
-                            </button>
-                          )}
-                        </div>
-                      )}
-
-                      {reg.paymentStatus === "FREE_CONFIRMED" && (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-sky-300/80">
-                          <Clock className="h-3 w-3" />
-                          Auto-confirmed free entry
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              );
-            })
-          )}
-        </div>
-      </main>
-
-      {/* Payment Proof Lightbox Modal */}
-      {proofModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Payment receipt for ${proofModal.passCode}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
-          onClick={() => setProofModal(null)}
-        >
-          <div
-            className="w-full max-w-xl overflow-hidden rounded-2xl border border-white/20 bg-[#181818] shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-              <div>
-                <p className="font-mono text-xs font-bold text-[#FF6B1A]">
-                  {proofModal.passCode} · {proofModal.fullName}
-                </p>
-                {proofModal.tid && (
-                  <p className="font-mono text-[11px] text-[#A3A3A3]">
-                    TID: {proofModal.tid}
-                  </p>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => setProofModal(null)}
-                aria-label="Close receipt viewer"
-                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white hover:border-[#FF6B1A]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="flex min-h-[320px] max-h-[75vh] items-center justify-center overflow-auto bg-[#111111] p-4">
-              {proofModal.loading ? (
-                <div className="flex items-center gap-2 text-sm text-[#A3A3A3]">
-                  <Loader2 className="h-4 w-4 animate-spin text-[#FF6B1A]" />
-                  <span>Loading payment screenshot...</span>
-                </div>
-              ) : proofModal.error ? (
-                <p className="text-sm text-red-300">{proofModal.error}</p>
-              ) : proofModal.url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={proofModal.url}
-                  alt={`Payment proof for ${proofModal.passCode}`}
-                  className="max-h-[68vh] w-auto rounded-lg object-contain"
-                />
-              ) : null}
-            </div>
-          </div>
         </div>
       )}
 
-      {/* Decline Modal with Optional Attendee Note */}
+      {proofModal && (
+        <ProofModal state={proofModal} onClose={() => setProofModal(null)} />
+      )}
+
+      {ticketReg && (
+        <TicketModal reg={ticketReg} onClose={() => setTicketReg(null)} />
+      )}
+
       {declineModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Decline registration ${declineModal.reg.passCode}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
-          onClick={() => setDeclineModal(null)}
-        >
-          <div
-            className="w-full max-w-md overflow-hidden rounded-2xl border border-white/20 bg-[#181818] p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-red-400">
-                  Decline Registration
-                </p>
-                <h2 className="mt-1 font-founders text-3xl uppercase leading-none text-white">
-                  {declineModal.reg.passCode}
-                </h2>
-                <p className="mt-1 text-xs text-[#A3A3A3]">
-                  {declineModal.reg.fullName} · {declineModal.reg.eventName}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setDeclineModal(null)}
-                aria-label="Close decline modal"
-                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <label
-              htmlFor="decline-note"
-              className="mt-5 block font-mono text-[11px] uppercase tracking-wider text-[#A3A3A3]"
-            >
-              Reason for attendee (optional — included in email)
-            </label>
-            <textarea
-              id="decline-note"
-              rows={3}
-              maxLength={500}
-              value={declineModal.note}
-              onChange={(e) =>
-                setDeclineModal((prev) =>
-                  prev ? { ...prev, note: e.target.value } : null
-                )
-              }
-              placeholder="e.g. Transaction ID does not match the received amount. Please reply with a clearer receipt."
-              className="mt-2 w-full rounded-xl border border-white/15 bg-[#111111] p-3 text-sm text-white placeholder:text-[#787878] outline-none focus:border-red-400"
-            />
-
-            <div className="mt-5 flex items-center justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => setDeclineModal(null)}
-                className="cursor-pointer rounded-full border border-white/20 px-4 py-2 text-xs font-semibold text-[#D4D4D4] hover:border-white/40"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={busyPassCode === declineModal.reg.passCode}
-                onClick={() =>
-                  void submitDecision(
-                    declineModal.reg,
-                    "decline",
-                    declineModal.note
-                  )
-                }
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-red-500 px-5 py-2 text-xs font-bold text-white hover:bg-red-600 disabled:opacity-50"
-              >
-                {busyPassCode === declineModal.reg.passCode ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <XCircle className="h-3.5 w-3.5" />
-                )}
-                Confirm Decline &amp; Email
-              </button>
-            </div>
-          </div>
-        </div>
+        <DeclineModal
+          state={declineModal}
+          busy={busyPassCode === declineModal.reg.passCode}
+          onChangeNote={(note) =>
+            setDeclineModal((prev) => (prev ? { ...prev, note } : null))
+          }
+          onCancel={() => setDeclineModal(null)}
+          onConfirm={() =>
+            void submitDecision(declineModal.reg, "decline", declineModal.note)
+          }
+        />
       )}
     </div>
+  );
+}
+
+function StatCell({
+  label,
+  value,
+  dot,
+  compact = false,
+}: {
+  label: string;
+  value: number | string;
+  dot?: string;
+  /** Smaller numerals for currency strings. */
+  compact?: boolean;
+}) {
+  return (
+    <div className="bg-logo-ground p-4 sm:p-5">
+      <dt className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-white/60">
+        {dot && <span className={`h-1.5 w-1.5 rounded-full ${dot}`} aria-hidden="true" />}
+        {label}
+      </dt>
+      <dd
+        className={`mt-3 font-founders font-semibold leading-[0.85] text-white tabular-data ${
+          compact ? "text-[32px] sm:text-[38px]" : "text-[56px] sm:text-[64px]"
+        }`}
+      >
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+function BracketRail({
+  heading,
+  accent,
+  allLabel,
+  allStats,
+  items,
+  activeId,
+  onSelect,
+}: {
+  heading: string;
+  accent: string;
+  allLabel: string;
+  allStats: Tally;
+  items: { meta: BracketMeta; t: Tally }[];
+  activeId: string;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <aside aria-label={heading}>
+      {/* Mobile: swipeable pills */}
+      <div
+        role="tablist"
+        aria-label={heading}
+        className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2 md:-mx-8 md:px-8 lg:hidden"
+      >
+        <div className="shrink-0">
+          <OchiFilterPill
+            role="tab"
+            size="xs"
+            label="All"
+            count={allStats.total}
+            active={activeId === "ALL"}
+            onClick={() => onSelect("ALL")}
+          />
+        </div>
+        {items.map((item) => (
+          <div key={item.meta.id} className="shrink-0">
+            <OchiFilterPill
+              role="tab"
+              size="xs"
+              label={item.meta.name}
+              count={item.t.total}
+              active={activeId === item.meta.id}
+              onClick={() => onSelect(item.meta.id)}
+            />
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop: sticky hairline list */}
+      <div
+        data-lenis-prevent
+        className="hidden lg:sticky lg:top-[96px] lg:block lg:max-h-[calc(100vh_-_120px)] lg:overflow-y-auto"
+      >
+        <p className={`pb-3 ${EYEBROW}`}>
+          {heading} · {items.length}
+        </p>
+        <ul className="border-t" style={{ borderColor: HAIRLINE }}>
+          <li>
+            <RailRow
+              active={activeId === "ALL"}
+              accent={accent}
+              name={allLabel}
+              total={allStats.total}
+              pending={allStats.pending}
+              revenue={allStats.revenuePkr}
+              onClick={() => onSelect("ALL")}
+            />
+          </li>
+          {items.map((item) => (
+            <li key={item.meta.id}>
+              <RailRow
+                active={activeId === item.meta.id}
+                accent={item.meta.accent}
+                name={item.meta.name}
+                total={item.t.total}
+                pending={item.t.pending}
+                revenue={item.t.revenuePkr}
+                onClick={() => onSelect(item.meta.id)}
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </aside>
+  );
+}
+
+function RailRow({
+  active,
+  accent,
+  name,
+  total,
+  pending,
+  revenue,
+  onClick,
+}: {
+  active: boolean;
+  accent: string;
+  name: string;
+  total: number;
+  pending: number;
+  revenue: number;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`group relative flex w-full cursor-pointer items-center justify-between gap-3 border-b py-4 pl-5 pr-3 text-left transition-colors duration-300 ${
+        active ? "bg-[#181818]" : "hover:bg-[#181818]/70"
+      }`}
+      style={{ borderColor: HAIRLINE_SOFT }}
+    >
+      <span
+        aria-hidden="true"
+        className={`absolute inset-y-0 left-0 w-[3px] transition-opacity duration-300 ${
+          active ? "opacity-100" : "opacity-0 group-hover:opacity-50"
+        }`}
+        style={{ backgroundColor: accent }}
+      />
+      <span className="min-w-0">
+        <span
+          className={`block truncate font-founders text-[30px] font-semibold uppercase leading-[0.95] tracking-[-0.01em] transition-colors duration-300 ${
+            active ? "text-white" : "text-[#F1F1F1]/80 group-hover:text-white"
+          }`}
+        >
+          {name}
+        </span>
+        <span className="mt-1.5 block font-mono text-[11px] text-[#A3A3A3] tabular-data">
+          {total} {total === 1 ? "reg" : "regs"}
+          {revenue > 0 ? ` · ${formatPkr(revenue)}` : ""}
+        </span>
+      </span>
+      {pending > 0 && (
+        <span
+          title={`${pending} pending review`}
+          className="shrink-0 rounded-full bg-[#FF6B1A] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#111111] tabular-data"
+        >
+          {pending}
+        </span>
+      )}
+    </button>
   );
 }

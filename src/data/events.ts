@@ -1,5 +1,10 @@
 export type RegistrationMode = "solo" | "duo" | "squad";
-export type EventCategory = "gamathon" | "hackathon" | "octoberfest" | "workshops";
+export type EventCategory =
+  | "gamathon"
+  | "hackathon"
+  | "octoberfest"
+  | "workshops"
+  | (string & {});
 
 export interface PaymentTreasuryConfig {
   /** Official payment QR PNG */
@@ -729,12 +734,13 @@ export const GAMATHON_TOURNAMENTS: ChapterEvent[] = [
   },
 ];
 
-// Chapter events (hackathon/octoberfest/workshops) are announced when registrations open.
-// Keep this empty so no standalone /events/[slug] registration pages are generated.
+// Chapter events (hackathon/octoberfest/workshops/future events) are announced
+// when registrations open. Any event added here automatically appears in /admin.
 export const UPCOMING_CHAPTER_EVENTS: ChapterEvent[] = [];
 
 export const ALL_REGISTERABLE_EVENTS: ChapterEvent[] = [
   ...GAMATHON_TOURNAMENTS,
+  ...UPCOMING_CHAPTER_EVENTS,
 ];
 
 export function getEventRegistrationHref(event: ChapterEvent): string {

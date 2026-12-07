@@ -1,9 +1,9 @@
 export const SITE_REPO = {
-  label: "github.com/abdxdev/acmuetnc-web",
-  href: "https://github.com/abdxdev/acmuetnc-web",
+  label: "github.com/acmuetnc/acmuetnc-website",
+  href: "https://github.com/acmuetnc/acmuetnc-website",
   issues: {
     label: "Report an issue / give feedback",
-    href: "https://github.com/abdxdev/acmuetnc-web/issues/new",
+    href: "https://github.com/acmuetnc/acmuetnc-website/issues/new",
   },
 } as const;
 

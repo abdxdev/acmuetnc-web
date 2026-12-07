@@ -48,11 +48,14 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
 
 /** Reads the real font the site resolves for a set of Tailwind classes. */
 function probeFont(classes: string): FontSpec {
+  const host =
+    document.querySelector(".gamathon-arena-scope, [data-gamathon-fonts]") ??
+    document.body;
   const el = document.createElement("span");
   el.className = classes;
   el.style.cssText = "position:absolute;visibility:hidden;pointer-events:none";
   el.textContent = "A";
-  document.body.appendChild(el);
+  host.appendChild(el);
   const cs = getComputedStyle(el);
   const spec = { family: cs.fontFamily, weight: cs.fontWeight };
   el.remove();
