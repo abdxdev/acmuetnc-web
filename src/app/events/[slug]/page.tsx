@@ -14,6 +14,12 @@ import { CopyLinkButton } from "@/components/copy-link-button";
 import { OchiNavbar } from "@/components/ochi/navbar";
 import { OchiFooter } from "@/components/ochi/footer";
 import { Rounded } from "@/components/ochi/rounded-button";
+import { MAIN_ORIGIN } from "@/lib/domains";
+import {
+  buildBreadcrumbJsonLd,
+  buildTournamentEventJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo";
 
 const PLACEHOLDER_SLUG = "__placeholder__";
 
@@ -34,9 +40,23 @@ export async function generateMetadata({
   const ev = getChapterEventBySlug(slug);
   if (!ev) return { title: "Event Not Found | ACM UET NC" };
 
+  const canonical = `${MAIN_ORIGIN}/events/${ev.slug}`;
   return {
-    title: `${ev.name} Registration | ACM Student Chapter — UET-NC`,
+    title: `${ev.name} Registration | ACM Student Chapter — UET NC`,
     description: `${ev.subtitle}. ${ev.feeNote}`,
+    alternates: { canonical },
+    openGraph: {
+      title: `${ev.name} Registration | ACM UET NC`,
+      description: `${ev.subtitle}. ${ev.feeNote}`,
+      url: canonical,
+      images: ev.image ? [{ url: ev.image, alt: ev.name }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${ev.name} Registration | ACM UET NC`,
+      description: `${ev.subtitle}. ${ev.feeNote}`,
+      images: ev.image ? [ev.image] : undefined,
+    },
   };
 }
 
@@ -49,9 +69,26 @@ export default async function EventRegistrationPage({
   if (!ev) notFound();
 
   const currentHref = getEventRegistrationHref(ev);
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", url: `${MAIN_ORIGIN}/` },
+    { name: "Events", url: `${MAIN_ORIGIN}/events` },
+    { name: ev.name, url: `${MAIN_ORIGIN}/events/${ev.slug}` },
+  ]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#111111] text-[#F1F1F1]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(buildTournamentEventJsonLd(ev)),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(breadcrumbJsonLd),
+        }}
+      />
       <OchiNavbar />
 
       <main className="flex-1 pt-28 pb-24">

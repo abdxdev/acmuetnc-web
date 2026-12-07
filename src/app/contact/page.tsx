@@ -12,11 +12,28 @@ import { OchiFooter } from "@/components/ochi/footer";
 import { OchiParallax } from "@/components/ochi/parallax";
 import { InstagramIcon } from "@/components/instagram-icon";
 import { CopyLinkButton } from "@/components/copy-link-button";
+import { MAIN_ORIGIN } from "@/lib/domains";
+
+const CONTACT_TITLE = "Contact & Chapter Desk | ACM Student Chapter — UET-NC";
+const CONTACT_DESCRIPTION =
+  "Reach ACM Student Chapter — UET New Campus (KSK) for Gamathon registrations, sponsorships, workshops, and brand inquiries, or connect with key 2026–27 chapter officers.";
 
 export const metadata: Metadata = {
-  title: "Contact & Chapter Desk | ACM Student Chapter — UET-NC",
-  description:
-    "Reach ACM Student Chapter — UET New Campus (KSK) for Gamathon registrations, sponsorships, workshops, and brand inquiries, or connect with key 2026–27 chapter officers.",
+  title: CONTACT_TITLE,
+  description: CONTACT_DESCRIPTION,
+  alternates: {
+    canonical: `${MAIN_ORIGIN}/contact`,
+  },
+  openGraph: {
+    title: CONTACT_TITLE,
+    description: CONTACT_DESCRIPTION,
+    url: `${MAIN_ORIGIN}/contact`,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: CONTACT_TITLE,
+    description: CONTACT_DESCRIPTION,
+  },
 };
 
 export default function ContactPage() {

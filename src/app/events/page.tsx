@@ -16,10 +16,19 @@ import { OchiParallax } from "@/components/ochi/parallax";
 import { OchiReady } from "@/components/ochi/ready";
 import { OchiFooter } from "@/components/ochi/footer";
 
+import { MAIN_ORIGIN } from "@/lib/domains";
+
 export const metadata: Metadata = {
-  title: "Events | ACM Student Chapter — UET-NC",
-  description:
-    "Gamathon 4.0 is live now at ACM Student Chapter — UET New Campus. Register across 11 competitive brackets.",
+  title: "Events & Registrations | ACM Student Chapter — UET NC",
+  description: `Gamathon 4.0 is live now at ACM Student Chapter — UET New Campus. Register across ${GAMATHON_TOURNAMENTS.length} competitive gaming and campus brackets on 22 December 2026.`,
+  alternates: {
+    canonical: `${MAIN_ORIGIN}/events`,
+  },
+  openGraph: {
+    title: "Events & Registrations | ACM Student Chapter — UET NC",
+    description: `Register for Gamathon 4.0 (${GAMATHON_TOURNAMENTS.length} brackets) and explore past ACM Student Chapter events at UET New Campus.`,
+    url: `${MAIN_ORIGIN}/events`,
+  },
 };
 
 const FEATURED_BRACKETS = GAMATHON_TOURNAMENTS.filter((g) =>

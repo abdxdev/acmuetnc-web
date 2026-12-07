@@ -5,10 +5,21 @@ import { OchiMarquee } from "@/components/ochi/marquee";
 import { OchiReady } from "@/components/ochi/ready";
 import { OchiFooter } from "@/components/ochi/footer";
 
+import { MAIN_ORIGIN } from "@/lib/domains";
+
 export const metadata: Metadata = {
-  title: "2026–27 Chapter Hierarchy | ACM Student Chapter — UET-NC",
+  title: "2026–27 Chapter Hierarchy | ACM Student Chapter — UET NC",
   description:
-    "Interactive 3D holographic credential showcase for all 24 elected officers across Executive, Tech Wing, and Non-Tech Wing of ACM UET New Campus for Term 2026–27.",
+    "Interactive 3D credential showcase for all 24 elected officers across Executive, Tech Wing, and Non-Tech Wing of ACM Student Chapter — UET New Campus for Term 2026–27.",
+  alternates: {
+    canonical: `${MAIN_ORIGIN}/hierarchy`,
+  },
+  openGraph: {
+    title: "2026–27 Chapter Hierarchy | ACM UET NC",
+    description:
+      "Meet all 24 elected officers across Executive, Tech Wing, and Non-Tech Wing of ACM UET New Campus for Term 2026–27.",
+    url: `${MAIN_ORIGIN}/hierarchy`,
+  },
 };
 
 export default function HierarchyPage() {

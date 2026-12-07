@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { OchiNavbar } from "@/components/ochi/navbar";
 import { OchiHomeHero } from "@/components/ochi/home-hero";
 import { OchiMarquee } from "@/components/ochi/marquee";
@@ -7,6 +8,13 @@ import { OchiFeaturedEvents } from "@/components/ochi/featured-events";
 import { OchiCabinetAndCards } from "@/components/ochi/cabinet-accordion";
 import { OchiReady } from "@/components/ochi/ready";
 import { OchiFooter } from "@/components/ochi/footer";
+import { MAIN_ORIGIN } from "@/lib/domains";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: `${MAIN_ORIGIN}/`,
+  },
+};
 
 export default function HomePage() {
   return (

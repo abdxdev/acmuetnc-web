@@ -1,3 +1,4 @@
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Climate_Crisis, Montserrat, Pacifico } from "next/font/google";
 import { AcmLogo } from "@/components/acm-logo";
@@ -5,6 +6,27 @@ import { OchiNavbar } from "@/components/ochi/navbar";
 import { CHAPTER_CONTACT_EMAIL } from "@/data/contact";
 import { SITE_DEVELOPER } from "@/data/credits";
 import { hierarchyData } from "@/data/hierarchy";
+import { GAMATHON_ORIGIN } from "@/lib/domains";
+import { GAMATHON_KEYWORDS } from "@/lib/seo";
+
+export const viewport: Viewport = {
+  themeColor: "#24196b",
+  colorScheme: "dark",
+};
+
+export const metadata: Metadata = {
+  metadataBase: new URL(GAMATHON_ORIGIN),
+  keywords: GAMATHON_KEYWORDS,
+  openGraph: {
+    type: "website",
+    locale: "en_PK",
+    siteName: "Gamathon 4.0 — ACM UET New Campus",
+    url: `${GAMATHON_ORIGIN}/`,
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
+};
 
 const climateCrisis = Climate_Crisis({
   subsets: ["latin"],

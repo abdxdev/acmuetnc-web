@@ -72,8 +72,7 @@ export function AdminLogin({
               <TextMask phrases={["Admin", "console"]} />
             </h1>
             <p className="mt-6 max-w-sm font-neue text-[15px] leading-[22px] text-white/70">
-              Verify payments and manage registrations for every chapter event,
-              starting with Gamathon 4.0.
+              Verify payments and manage registrations for every chapter event.
             </p>
           </div>
         </section>

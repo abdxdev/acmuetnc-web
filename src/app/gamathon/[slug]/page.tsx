@@ -24,6 +24,12 @@ import { formatPkr } from "@/lib/utils";
 import { GamathonRegistrationForm } from "@/components/gamathon/gamathon-registration-form";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { GamathonCountdown } from "@/components/gamathon/gamathon-countdown";
+import { GAMATHON_ORIGIN } from "@/lib/domains";
+import {
+  buildBreadcrumbJsonLd,
+  buildTournamentEventJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo";
 
 export function generateStaticParams() {
   return GAMATHON_TOURNAMENTS.map((item) => ({ slug: item.slug }));
@@ -37,9 +43,36 @@ export async function generateMetadata({
   if (!game) {
     return { title: "Tournament Not Found | ACM UET NC" };
   }
+  const canonical = `${GAMATHON_ORIGIN}/${game.slug}`;
+  const title = `${game.name} Registration | Gamathon 4.0 — ACM UET NC`;
+  const description = `${game.subtitle}. ${game.formatLabel}. ${game.feeNote} Official Gamathon 4.0 tournament registration at UET New Campus.`;
+  const imageUrl = `${GAMATHON_ORIGIN}${game.image}`;
   return {
-    title: `${game.name} Registration | Gamathon 4.0 — ACM UET NC`,
-    description: `${game.subtitle}. Official Gamathon 4.0 tournament registration form.`,
+    title,
+    description,
+    keywords: [
+      game.name,
+      game.shortName,
+      `${game.shortName} tournament UET`,
+      `${game.shortName} Gamathon 4.0`,
+      "Gamathon 4.0",
+      "ACM UET New Campus",
+    ],
+    alternates: {
+      canonical,
+    },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      images: [{ url: imageUrl, alt: `${game.name} — Gamathon 4.0` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [imageUrl],
+    },
   };
 }
 
@@ -54,8 +87,25 @@ export default async function GamathonBracketPage({
   const isTbd = Boolean(game.feeIsTbd);
   const isFree = !isTbd && game.feePkr === 0;
 
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Gamathon 4.0", url: `${GAMATHON_ORIGIN}/` },
+    { name: game.name, url: `${GAMATHON_ORIGIN}/${game.slug}` },
+  ]);
+
   return (
     <main className="flex-1 pt-8 pb-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(buildTournamentEventJsonLd(game)),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(breadcrumbJsonLd),
+        }}
+      />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         {/* Top Utility Row */}
         <div className="flex flex-wrap items-center justify-between gap-4">

@@ -69,7 +69,7 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Skip API routes, Next.js internals, and static files with extensions (e.g. .png, .jpg, .svg, .ico)
-    "/((?!api/|_next/static|_next/image|.*\\..*).*)",
+    // Skip API routes, Next.js internals, OG/Twitter image routes, and static files with extensions
+    "/((?!api/|_next/static|_next/image|.*opengraph-image|.*twitter-image|.*\\..*).*)",
   ],
 };

@@ -9,11 +9,28 @@ import { OchiContactSocials } from "@/components/ochi/contact-socials";
 import { OchiFooter } from "@/components/ochi/footer";
 import { OchiParallax } from "@/components/ochi/parallax";
 import { CopyLinkButton } from "@/components/copy-link-button";
+import { MAIN_ORIGIN } from "@/lib/domains";
+
+const JOIN_TITLE = "Join ACM Society | ACM Student Chapter — UET-NC";
+const JOIN_DESCRIPTION =
+  "Apply to join ACM Student Chapter — UET New Campus (Term 2026–27) across Tech Wing, Non-Tech Wing, Creative Media, or PR & Sponsorship.";
 
 export const metadata: Metadata = {
-  title: "Join ACM Society | ACM Student Chapter — UET-NC",
-  description:
-    "Apply to join ACM Student Chapter — UET New Campus (Term 2026–27) across Tech Wing, Non-Tech Wing, Creative Media, or PR & Sponsorship.",
+  title: JOIN_TITLE,
+  description: JOIN_DESCRIPTION,
+  alternates: {
+    canonical: `${MAIN_ORIGIN}/join`,
+  },
+  openGraph: {
+    title: JOIN_TITLE,
+    description: JOIN_DESCRIPTION,
+    url: `${MAIN_ORIGIN}/join`,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: JOIN_TITLE,
+    description: JOIN_DESCRIPTION,
+  },
 };
 
 export default function JoinSocietyPage() {
