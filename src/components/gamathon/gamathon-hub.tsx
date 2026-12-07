@@ -4,7 +4,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
-import { ArrowUpRight, Calendar, Globe, Mail, MapPin, Search, Sparkles, Trophy } from "lucide-react";
+import {
+  ArrowUpRight,
+  Calendar,
+  FileText,
+  Globe,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Search,
+  Sparkles,
+  Store,
+  Trophy,
+} from "lucide-react";
 import {
   GAMATHON_EVENT_INFO,
   GAMATHON_TOURNAMENTS,
@@ -12,7 +25,7 @@ import {
 } from "@/data/events";
 import { formatPkr } from "@/lib/utils";
 import { CHAPTER_CONTACT_EMAIL } from "@/data/contact";
-import { hierarchyData } from "@/data/hierarchy";
+import { formatPhoneHref, hierarchyData } from "@/data/hierarchy";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { InstagramIcon } from "@/components/instagram-icon";
 import { GamathonCountdown } from "./gamathon-countdown";
@@ -141,22 +154,35 @@ function BracketsExplorer() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-4">
-                  {game.feeIsTbd ? (
-                    <span
-                      aria-disabled="true"
-                      className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-5 text-xs font-bold uppercase tracking-wider text-white/45 cursor-not-allowed"
-                    >
-                      <span>Opens Soon</span>
-                    </span>
-                  ) : (
-                    <Link
-                      href={href}
-                      className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#FF2E88] px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#ff4997] transition-colors"
-                    >
-                      <span>Register</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {game.feeIsTbd ? (
+                      <span
+                        aria-disabled="true"
+                        className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-5 text-xs font-bold uppercase tracking-wider text-white/45 cursor-not-allowed"
+                      >
+                        <span>Opens Soon</span>
+                      </span>
+                    ) : (
+                      <Link
+                        href={href}
+                        className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#FF2E88] px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#ff4997] transition-colors"
+                      >
+                        <span>Register</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                    )}
+                    {game.ruleBook && (
+                      <a
+                        href={game.ruleBook.pdfHref}
+                        download={game.ruleBook.pdfFilename}
+                        title={`Download ${game.name} Official Rule Book (PDF)`}
+                        className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/25 bg-[#24196b]/80 px-3.5 text-xs font-bold uppercase tracking-wider text-[#FFD6B8] hover:border-[#FFD6B8] hover:text-white transition-colors"
+                      >
+                        <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Rules PDF</span>
+                      </a>
+                    )}
+                  </div>
                   <CopyLinkButton
                     path={href}
                     label="Copy Link"
@@ -169,8 +195,46 @@ function BracketsExplorer() {
         })}
       </div>
 
+      {/* Stalls Welcome Banner */}
+      <div className="mt-12 rounded-2xl border border-[#FFC2A9]/35 bg-gradient-to-r from-[#18104a] via-[#2b1d7a] to-[#18104a] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="max-w-2xl">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFC2A9]/40 bg-[#FF2E88]/20 px-3.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#FFC2A9]">
+            <Store className="h-3.5 w-3.5 text-[#FF2E88]" aria-hidden="true" />
+            Food · Merch · Gaming &amp; Campus Stalls
+          </span>
+          <h3 className="mt-3 gamathon-climate text-2xl sm:text-3xl uppercase text-white leading-tight">
+            Stalls Are Welcome at Gamathon 4.0
+          </h3>
+          <p className="mt-2.5 text-xs sm:text-sm text-white/80 leading-relaxed">
+            Want to set up a food, snacks, gaming merch, art, or tech stall on{" "}
+            <strong className="text-white">22 December</strong> at{" "}
+            {GAMATHON_EVENT_INFO.venue}? Student businesses and external vendors
+            are welcome — reach out directly to reserve your stall space.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <a
+            href={formatPhoneHref(GAMATHON_EVENT_INFO.stallsContactPhone)}
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-[#FF2E88] px-5 font-mono text-xs sm:text-sm font-bold tabular-data text-white shadow-[0_6px_20px_rgba(255,46,136,0.35)] transition-colors hover:bg-[#ff4997]"
+          >
+            <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{GAMATHON_EVENT_INFO.stallsContactPhone}</span>
+          </a>
+          <a
+            href={`https://wa.me/${GAMATHON_EVENT_INFO.stallsContactPhone.replace(/\D/g, "")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-11 items-center gap-2 rounded-full border border-[#25D366]/55 bg-[#25D366]/15 px-5 text-xs font-bold uppercase tracking-wider text-[#86efac] transition-colors hover:bg-[#25D366] hover:text-[#07200f]"
+          >
+            <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>WhatsApp for Stalls</span>
+          </a>
+        </div>
+      </div>
+
       {/* Secondary Hardware Banner featuring PSD Cutouts */}
-      <div className="mt-12 rounded-2xl border border-white/20 bg-gradient-to-r from-[#312188] via-[#4633B0] to-[#24196b] p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div className="mt-6 rounded-2xl border border-white/20 bg-gradient-to-r from-[#312188] via-[#4633B0] to-[#24196b] p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="max-w-xl">
           <p className="gamathon-script text-2xl text-[#FFD6B8]">
             Console, PC &amp; Mobile Arenas

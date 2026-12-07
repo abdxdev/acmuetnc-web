@@ -434,14 +434,32 @@ export function VerifiedPhotoFrame({
       ctx.restore();
     }
 
-    /* 6 ─ Photo window (gradient pill-border card, like the hero info card) */
+    /* 6 ─ Photo window (tall portrait frame below "I'M PLAYING!",
+     *     with black gradient scrim, nameplate, translucent "Fun Mode, All Day!" card & controller inside) */
+    const ribH = 124;
+    const ribY = FRAME_H - ribH;
+
     const photoX = MX;
-    const photoY = Math.round(boxTop + lineH * 2 + 36);
+    const photoY = Math.round(boxTop + lineH * 2 + 32);
     const photoW = CW;
-    const photoBottom = 884;
+    const photoBottom = ribY - 26; // 1200 — tall portrait frame above the bottom ribbon
     const photoH = photoBottom - photoY;
     const bw = 5;
     const outerR = 30;
+
+    const ix = photoX + bw;
+    const iy = photoY + bw;
+    const iw = photoW - bw * 2;
+    const ih = photoH - bw * 2;
+
+    // Translucent "Fun Mode, All Day!" glass box — fits cleanly inside bottom-left of photo
+    const padX = 32;
+    const padB = 28;
+    const cardX = ix + padX;
+    const cardW = 548;
+    const cardH = 166;
+    const cardR = 20;
+    const rowY = iy + ih - padB - cardH; // 1001..1167
 
     ctx.save();
     roundRect(ctx, photoX, photoY, photoW, photoH, outerR);
@@ -451,11 +469,6 @@ export function VerifiedPhotoFrame({
     ctx.fillStyle = pillBorderGradient(photoX, photoW);
     ctx.fill();
     ctx.restore();
-
-    const ix = photoX + bw;
-    const iy = photoY + bw;
-    const iw = photoW - bw * 2;
-    const ih = photoH - bw * 2;
 
     ctx.save();
     roundRect(ctx, ix, iy, iw, ih, outerR - bw);
@@ -480,49 +493,58 @@ export function VerifiedPhotoFrame({
 
       ctx.fillStyle = "rgba(255,255,255,0.08)";
       ctx.beginPath();
-      ctx.arc(ix + iw / 2, iy + ih * 0.36, 86, 0, Math.PI * 2);
+      ctx.arc(ix + iw / 2, iy + ih * 0.24, 82, 0, Math.PI * 2);
       ctx.fill();
       ctx.beginPath();
-      ctx.arc(ix + iw / 2, iy + ih * 0.86, 200, Math.PI, 0);
+      ctx.arc(ix + iw / 2, iy + ih * 0.62, 190, Math.PI, 0);
       ctx.fill();
 
       ctx.textAlign = "center";
       ctx.font = `800 30px ${sans}`;
       ctx.fillStyle = PEACH_SOFT;
-      ctx.fillText("YOUR PHOTO GOES HERE", ix + iw / 2, iy + ih * 0.56);
+      ctx.fillText("YOUR PHOTO GOES HERE", ix + iw / 2, iy + ih * 0.38);
       ctx.font = `500 21px ${sans}`;
       ctx.fillStyle = "rgba(255,255,255,0.7)";
-      ctx.fillText("Upload a selfie or squad shot below", ix + iw / 2, iy + ih * 0.62);
+      ctx.fillText("Upload a selfie or squad shot below", ix + iw / 2, iy + ih * 0.435);
       ctx.textAlign = "left";
     }
 
-    // Bottom vignette so the nameplate stays readable
-    const vigH = 210;
-    const vig = ctx.createLinearGradient(0, iy + ih - vigH, 0, iy + ih);
-    vig.addColorStop(0, "rgba(24,16,74,0)");
-    vig.addColorStop(0.55, "rgba(24,16,74,0.6)");
-    vig.addColorStop(1, "rgba(24,16,74,0.95)");
+    // Theme-tinted obsidian-indigo black gradient scrim so every overlay stays sharp & readable
+    const vigTop = rowY - 260;
+    const vig = ctx.createLinearGradient(0, vigTop, 0, iy + ih);
+    vig.addColorStop(0, "rgba(14,7,38,0)");
+    vig.addColorStop(0.28, "rgba(18,9,48,0.36)");
+    vig.addColorStop(0.58, "rgba(16,7,42,0.78)");
+    vig.addColorStop(0.84, "rgba(10,4,28,0.93)");
+    vig.addColorStop(1, "rgba(7,3,20,0.97)");
     ctx.fillStyle = vig;
-    ctx.fillRect(ix, iy + ih - vigH, iw, vigH);
+    ctx.fillRect(ix, vigTop, iw, iy + ih - vigTop);
 
-    // Nameplate
+    // Nameplate cleanly positioned above the translucent "Fun Mode, All Day!" box
+    const nameBase = rowY - 26;
+    const nameMaxW = Math.min(iw - 64, 580);
     const bracketTitle = attendee.trackLabel
       ? `${attendee.eventName} · ${attendee.trackLabel}`
       : attendee.eventName;
-    ctx.font = `800 18px ${sans}`;
+
+    ctx.font = `800 17px ${sans}`;
     setSpacing(ctx, 0.8);
     const pillLabel = `PLAYING ${bracketTitle.toUpperCase()}`;
-    const pillW2 = Math.min(iw - 56, ctx.measureText(pillLabel).width + 40);
-    roundRect(ctx, ix + 28, iy + ih - 138, pillW2, 38, 19);
+    const pillW2 = Math.min(iw - 64, ctx.measureText(pillLabel).width + 36);
+    roundRect(ctx, cardX, nameBase - 106, pillW2, 34, 17);
     ctx.fillStyle = PINK;
     ctx.fill();
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(fitText(ctx, pillLabel, pillW2 - 32), ix + 48, iy + ih - 113);
+    ctx.fillText(fitText(ctx, pillLabel, pillW2 - 28), cardX + 18, nameBase - 83);
     setSpacing(ctx, 0);
 
+    ctx.save();
+    ctx.shadowColor = "rgba(7,3,20,0.8)";
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 3;
     ctx.font = `800 46px ${sans}`;
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(fitText(ctx, attendee.fullName, iw - 56), ix + 28, iy + ih - 62);
+    ctx.fillText(fitText(ctx, attendee.fullName, nameMaxW), cardX, nameBase - 32);
 
     const metaLine = [
       attendee.teamName ? `Team ${attendee.teamName}` : null,
@@ -530,77 +552,87 @@ export function VerifiedPhotoFrame({
     ]
       .filter(Boolean)
       .join("  ·  ");
-    ctx.font = `600 19px ${mono}`;
+    ctx.font = `600 18px ${mono}`;
     ctx.fillStyle = PEACH_SOFT;
-    ctx.fillText(fitText(ctx, metaLine, iw - 56), ix + 28, iy + ih - 26);
+    ctx.fillText(fitText(ctx, metaLine, nameMaxW), cardX, nameBase);
     ctx.restore();
 
-    /* 7 ─ Giveaway card (hero info-card style) + hardware cutout */
-    const rowY = photoBottom + 30;
-    const cardW = 560;
-    const cardH = 232;
-    const cardR = 24;
+    /* 7 ─ Translucent "Fun Mode, All Day!" glass box fitted inside the photo */
+    ctx.save();
+    roundRect(ctx, cardX, rowY, cardW, cardH, cardR);
+    ctx.fillStyle = "rgba(10, 5, 30, 0.46)";
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(255, 194, 169, 0.28)";
+    ctx.stroke();
 
-    // Pink glow + PSD hardware cutout, like the hero's right column
-    {
-      const gx = FRAME_W - MX - 190;
-      const gy = rowY + 120;
-      const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, 190);
-      g.addColorStop(0, "rgba(255,46,136,0.38)");
-      g.addColorStop(1, "rgba(255,46,136,0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(gx - 200, gy - 200, 400, 400);
-    }
+    // Subtle sunset accent bar on the left inside the glass card
+    roundRect(ctx, cardX + 10, rowY + 18, 4, cardH - 36, 2);
+    const barGrad = ctx.createLinearGradient(0, rowY + 18, 0, rowY + cardH - 18);
+    barGrad.addColorStop(0, PEACH);
+    barGrad.addColorStop(0.5, PINK);
+    barGrad.addColorStop(1, VIOLET);
+    ctx.fillStyle = barGrad;
+    ctx.fill();
+    ctx.restore();
+
+    const cx0 = cardX + 30;
+    const textMaxW = cardW - 52;
+    ctx.font = `800 13px ${mono}`;
+    setSpacing(ctx, 1.1);
+    ctx.fillStyle = SALMON;
+    ctx.fillText("SEE YOU AT THE ARENA", cx0, rowY + 34);
+    setSpacing(ctx, 0);
+
+    ctx.font = `800 34px ${sans}`;
+    ctx.fillStyle = "#ffffff";
+    const fun = "Fun Mode, ";
+    ctx.fillText(fun, cx0, rowY + 76);
+    const funW = ctx.measureText(fun).width;
+    ctx.font = `italic 600 34px ${sans}`;
+    ctx.fillStyle = PEACH_SOFT;
+    ctx.fillText("All Day!", cx0 + funW, rowY + 76);
+
+    ctx.fillStyle = "rgba(255,255,255,0.16)";
+    ctx.fillRect(cx0, rowY + 96, textMaxW, 1);
+
+    ctx.font = `700 14px ${mono}`;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(
+      fitText(ctx, GAMATHON_EVENT_INFO.dateLabel.toUpperCase(), textMaxW),
+      cx0,
+      rowY + 122
+    );
+    ctx.font = `500 14.5px ${sans}`;
+    ctx.fillStyle = "rgba(255,255,255,0.78)";
+    ctx.fillText(fitText(ctx, GAMATHON_EVENT_INFO.venue, textMaxW), cx0, rowY + 146);
+
+    // Subtle rim glow + balanced controller tucked neatly in bottom-right of photo
     if (hardware) {
+      const hw = 272;
+      const hh = hw * (hardware.height / hardware.width);
+      const ctrlCx = ix + iw - 146;
+      const ctrlCy = rowY + cardH / 2 - 4;
+
+      const glow = ctx.createRadialGradient(ctrlCx, ctrlCy, 10, ctrlCx, ctrlCy, 155);
+      glow.addColorStop(0, "rgba(255,46,136,0.24)");
+      glow.addColorStop(1, "rgba(255,46,136,0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(ctrlCx - 160, ctrlCy - 160, 320, 320);
+
       ctx.save();
-      ctx.shadowColor = "rgba(12,6,48,0.65)";
-      ctx.shadowBlur = 38;
-      ctx.shadowOffsetY = 24;
-      const hw = 340;
-      drawImageW(ctx, hardware, FRAME_W - MX - hw + 10, rowY - 12, hw);
+      ctx.translate(ctrlCx, ctrlCy);
+      ctx.rotate((-8 * Math.PI) / 180);
+      ctx.shadowColor = "rgba(7,3,20,0.88)";
+      ctx.shadowBlur = 30;
+      ctx.shadowOffsetY = 14;
+      ctx.drawImage(hardware, -hw / 2, -hh / 2, hw, hh);
       ctx.restore();
     }
 
-    roundRect(ctx, MX, rowY, cardW, cardH, cardR);
-    ctx.fillStyle = pillBorderGradient(MX, cardW);
-    ctx.fill();
-    roundRect(ctx, MX + 3, rowY + 3, cardW - 6, cardH - 6, cardR - 3);
-    ctx.fillStyle = "#1c1255";
-    ctx.fill();
-
-    const cx0 = MX + 30;
-    ctx.font = `800 16px ${mono}`;
-    setSpacing(ctx, 0.8);
-    ctx.fillStyle = SALMON;
-    ctx.fillText("SEE YOU AT THE ARENA", cx0, rowY + 48);
-    setSpacing(ctx, 0);
-
-    ctx.font = `800 40px ${sans}`;
-    ctx.fillStyle = "#ffffff";
-    const fun = "Fun Mode, ";
-    ctx.fillText(fun, cx0, rowY + 106);
-    const funW = ctx.measureText(fun).width;
-    ctx.font = `italic 600 40px ${sans}`;
-    ctx.fillStyle = "rgba(255,255,255,0.85)";
-    ctx.fillText("All Day!", cx0 + funW, rowY + 106);
-
-    ctx.fillStyle = "rgba(255,255,255,0.18)";
-    ctx.fillRect(cx0, rowY + 138, cardW - 60, 1.5);
-
-    ctx.font = `700 15px ${mono}`;
-    ctx.fillStyle = PEACH_SOFT;
-    ctx.fillText(
-      fitText(ctx, GAMATHON_EVENT_INFO.dateLabel.toUpperCase(), cardW - 60),
-      cx0,
-      rowY + 174
-    );
-    ctx.font = `500 16px ${sans}`;
-    ctx.fillStyle = "rgba(255,255,255,0.88)";
-    ctx.fillText(fitText(ctx, GAMATHON_EVENT_INFO.venue, cardW - 60), cx0, rowY + 202);
+    ctx.restore(); // end photo clip
 
     /* 8 ─ Light-gray bottom ribbon (#E9E9EE) like the hero strip */
-    const ribH = 124;
-    const ribY = FRAME_H - ribH;
     ctx.fillStyle = RIBBON;
     ctx.fillRect(0, ribY, FRAME_W, ribH);
     ctx.fillStyle = "rgba(255,255,255,0.6)";
