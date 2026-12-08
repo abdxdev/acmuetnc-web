@@ -523,7 +523,7 @@ export function GamathonRegistrationForm({
               lead="You can reach me at"
               tail="to start."
               type="email"
-              placeholder="student@uet.edu.pk*"
+              placeholder="example@email.com*"
               autoComplete="email"
               required
               value={email}

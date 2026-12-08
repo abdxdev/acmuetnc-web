@@ -595,7 +595,7 @@ export function EventRegistrationForm({
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="student@uet.edu.pk"
+                  placeholder="example@email.com"
                   className={`${inputBase} pl-10 pr-3.5 py-3 text-sm`}
                 />
               </div>
