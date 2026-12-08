@@ -2,10 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Calendar, Gamepad2, MapPin, Trophy } from "lucide-react";
-import {
-  GAMATHON_TOURNAMENTS,
-  getEventRegistrationHref,
-} from "@/data/events";
+import { getEventRegistrationHref } from "@/data/events";
 import { getGamathonConfig } from "@/lib/gamathon-config";
 import { PAST_EVENTS } from "@/data/past-events";
 import { CopyLinkButton } from "@/components/copy-link-button";
@@ -18,18 +15,23 @@ import { OchiFooter } from "@/components/ochi/footer";
 
 import { MAIN_ORIGIN } from "@/lib/domains";
 
-export const metadata: Metadata = {
-  title: "Events & Registrations | ACM Student Chapter — UET NC",
-  description: `Gamathon 4.0 is live now at ACM Student Chapter — UET New Campus. Register across ${GAMATHON_TOURNAMENTS.length} competitive gaming and campus brackets on 22 December 2026.`,
-  alternates: {
-    canonical: `${MAIN_ORIGIN}/events`,
-  },
-  openGraph: {
+export async function generateMetadata(): Promise<Metadata> {
+  const { eventInfo, tournaments } = await getGamathonConfig();
+  const count = tournaments.length;
+  const description = `Gamathon 4.0 is live now at ACM Student Chapter — UET New Campus. Register across ${count} competitive gaming and campus brackets (${eventInfo.dateLabel}).`;
+  return {
     title: "Events & Registrations | ACM Student Chapter — UET NC",
-    description: `Register for Gamathon 4.0 (${GAMATHON_TOURNAMENTS.length} brackets) and explore past ACM Student Chapter events at UET New Campus.`,
-    url: `${MAIN_ORIGIN}/events`,
-  },
-};
+    description,
+    alternates: {
+      canonical: `${MAIN_ORIGIN}/events`,
+    },
+    openGraph: {
+      title: "Events & Registrations | ACM Student Chapter — UET NC",
+      description: `Register for Gamathon 4.0 (${count} brackets) and explore past ACM Student Chapter events at UET New Campus.`,
+      url: `${MAIN_ORIGIN}/events`,
+    },
+  };
+}
 
 export default async function EventsDirectoryPage() {
   const { eventInfo, tournaments } = await getGamathonConfig();

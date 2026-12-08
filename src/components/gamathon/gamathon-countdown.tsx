@@ -2,7 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import { Calendar, Clock, MapPin } from "lucide-react";
-import { GAMATHON_EVENT_INFO, type GamathonEventInfo } from "@/data/events";
+import type { GamathonEventInfo } from "@/data/events";
+import { emptyGamathonEventInfo } from "@/lib/gamathon-config-types";
 
 function subscribeToSecond(onStoreChange: () => void) {
   const id = window.setInterval(onStoreChange, 1000);
@@ -47,7 +48,7 @@ function pad2(n: number): string {
 
 export function GamathonCountdown({
   variant = "hero",
-  eventInfo = GAMATHON_EVENT_INFO,
+  eventInfo = emptyGamathonEventInfo(),
 }: {
   variant?: "hero" | "compact" | "pill";
   eventInfo?: GamathonEventInfo;

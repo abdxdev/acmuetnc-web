@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
-import { UET_NEW_CAMPUS_LABEL } from "@/data/events";
+import { UET_NEW_CAMPUS_LABEL } from "@/data/contact";
 import { findRegisterableEventById } from "@/lib/gamathon-config";
 import {
   getSupabaseAdmin,
@@ -104,7 +104,7 @@ export async function POST(request: Request) {
           .filter(Boolean)
       : [];
 
-    const { event } = await findRegisterableEventById(eventId);
+    const { event, config } = await findRegisterableEventById(eventId);
     if (!event) {
       return NextResponse.json(
         { error: "Selected event or tournament bracket was not found." },
@@ -304,13 +304,23 @@ export async function POST(request: Request) {
         ? createReviewToken(passCode, "decline")
         : null;
 
-      const attendeeEmail = buildAttendeeReceivedEmail(registration, origin);
-      const managerEmail = buildManagerEmail(registration, origin, {
-        hasProof,
-        proofFilename,
-        verifyUrl: verifyToken ? buildReviewUrl(origin, verifyToken) : null,
-        declineUrl: declineToken ? buildReviewUrl(origin, declineToken) : null,
-      });
+      const emailCtx = { event, eventInfo: config.eventInfo };
+      const attendeeEmail = buildAttendeeReceivedEmail(
+        registration,
+        origin,
+        emailCtx
+      );
+      const managerEmail = buildManagerEmail(
+        registration,
+        origin,
+        {
+          hasProof,
+          proofFilename,
+          verifyUrl: verifyToken ? buildReviewUrl(origin, verifyToken) : null,
+          declineUrl: declineToken ? buildReviewUrl(origin, declineToken) : null,
+        },
+        emailCtx
+      );
 
       const attachments = [
         logoAttachment(),

@@ -76,9 +76,9 @@ export function GamathonGameEditor({
     rules: [...initialGame.rules],
     ruleBook: initialGame.ruleBook?.pdfHref
       ? {
-          pdfHref: initialGame.ruleBook.pdfHref,
-          pdfFilename: initialGame.ruleBook.pdfFilename,
-        }
+        pdfHref: initialGame.ruleBook.pdfHref,
+        pdfFilename: initialGame.ruleBook.pdfFilename,
+      }
       : undefined,
   }));
 
@@ -594,7 +594,7 @@ export function GamathonGameEditor({
           </label>
 
           <label className="flex cursor-pointer items-center justify-between gap-3 rounded-[14px] border border-white/12 bg-[#111111] p-3.5 has-[:checked]:border-[#FF6B1A]/70 has-[:checked]:bg-[#FF6B1A]/10">
-            <span className="text-xs font-bold text-white">UET-NC only</span>
+            <span className="text-xs font-bold text-white">UET NC only</span>
             <input
               type="checkbox"
               checked={!game.interUniversity}

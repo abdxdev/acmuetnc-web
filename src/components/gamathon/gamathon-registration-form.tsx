@@ -4,6 +4,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import {
   AlertCircle,
+  Calendar,
   Check,
   CheckCircle2,
   Copy,
@@ -21,13 +22,16 @@ import {
 } from "lucide-react";
 import { AcmLogo } from "@/components/acm-logo";
 import { OchiButton } from "@/components/ochi/rounded-button";
-import {
-  GAMATHON_EVENT_INFO,
-  PAYMENT_TREASURY,
-  UET_NEW_CAMPUS_LABEL,
-  type ChapterEvent,
-  type GamathonEventInfo,
+import { UET_NEW_CAMPUS_LABEL } from "@/data/contact";
+import type {
+  ChapterEvent,
+  GamathonEventInfo,
+  PaymentTreasuryConfig,
 } from "@/data/events";
+import {
+  emptyGamathonEventInfo,
+  emptyPaymentConfig,
+} from "@/lib/gamathon-config-types";
 import {
   useEventRegistration,
   type IssuedPass,
@@ -137,13 +141,15 @@ function SectionHead({
 interface GamathonRegistrationFormProps {
   event: ChapterEvent;
   eventInfo?: GamathonEventInfo;
+  payment?: PaymentTreasuryConfig;
   showPassPreview?: boolean;
   onSuccess?: (pass: IssuedPass) => void;
 }
 
 export function GamathonRegistrationForm({
   event,
-  eventInfo = GAMATHON_EVENT_INFO,
+  eventInfo = emptyGamathonEventInfo(),
+  payment = emptyPaymentConfig(),
   showPassPreview = true,
   onSuccess,
 }: GamathonRegistrationFormProps) {
@@ -192,7 +198,7 @@ export function GamathonRegistrationForm({
     issuedPass,
     handleSubmit,
     resetForAnother,
-  } = useEventRegistration(event, onSuccess);
+  } = useEventRegistration(event, onSuccess, payment);
 
   const feeText = isTbd ? "TBD" : isFree ? "FREE" : formatPkr(effectiveFeePkr);
   const registrationClosed = isTbd;
@@ -204,6 +210,7 @@ export function GamathonRegistrationForm({
       eventImage: event.image,
       theme: "arena" as const,
       isTbd,
+      eventInfo,
     };
     return (
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-center">
@@ -227,26 +234,28 @@ export function GamathonRegistrationForm({
           </p>
 
           {/* Official WhatsApp Group Join Banner */}
-          <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-[#25D366]/40 bg-[#25D366]/10 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#34d399]">
-                Official Participants Group
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-white/85">
-                Join the WhatsApp group for match schedules, room IDs &amp;
-                bracket announcements.
-              </p>
+          {eventInfo.whatsappGroupUrl && (
+            <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-[#25D366]/40 bg-[#25D366]/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#34d399]">
+                  Official Participants Group
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-white/85">
+                  Join the WhatsApp group for match schedules, room IDs &amp;
+                  bracket announcements.
+                </p>
+              </div>
+              <a
+                href={eventInfo.whatsappGroupUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-[#081c10] transition-opacity hover:opacity-90"
+              >
+                <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Join WhatsApp</span>
+              </a>
             </div>
-            <a
-              href={eventInfo.whatsappGroupUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-[#081c10] transition-opacity hover:opacity-90"
-            >
-              <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Join WhatsApp</span>
-            </a>
-          </div>
+          )}
 
           <div className="mt-7 flex flex-wrap gap-3">
             <OchiButton
@@ -425,8 +434,8 @@ export function GamathonRegistrationForm({
                     <label
                       key={track.id}
                       className={`inline-flex cursor-pointer items-center gap-2.5 rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#FFD6B8] ${selected
-                          ? "border-[#FF2E88] bg-[#FF2E88] text-white"
-                          : "border-white/30 text-white/80 hover:border-white hover:text-white"
+                        ? "border-[#FF2E88] bg-[#FF2E88] text-white"
+                        : "border-white/30 text-white/80 hover:border-white hover:text-white"
                         }`}
                     >
                       <input
@@ -638,7 +647,11 @@ export function GamathonRegistrationForm({
             <div className="space-y-7">
               <SectionHead
                 step={paymentStep}
-                title={isTbd ? "Pre-Registration" : "NayaPay Verification"}
+                title={
+                  isTbd
+                    ? "Pre-Registration"
+                    : `${payment.providerName || "Payment"} Verification`
+                }
                 aside={
                   <span className="font-mono text-sm font-bold tabular-data text-[#FFD6B8]">
                     {isTbd ? "TBD" : formatPkr(effectiveFeePkr)}
@@ -680,15 +693,17 @@ export function GamathonRegistrationForm({
                           </span>
                         </div>
 
-                        <Image
-                          src={PAYMENT_TREASURY.qrImagePath}
-                          alt="ACM UET NC NayaPay Payment QR Code"
-                          width={972}
-                          height={1140}
-                          sizes="(min-width: 1024px) 400px, 92vw"
-                          priority
-                          className="h-auto w-full rounded-2xl object-contain"
-                        />
+                        {payment.qrImagePath && (
+                          <Image
+                            src={payment.qrImagePath}
+                            alt={`ACM UET NC ${payment.providerName || "Payment"} QR Code`}
+                            width={972}
+                            height={1140}
+                            sizes="(min-width: 1024px) 400px, 92vw"
+                            priority
+                            className="h-auto w-full rounded-2xl object-contain"
+                          />
+                        )}
 
                         <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-[#24196b]/[0.06] px-3.5 py-2.5">
                           <div className="min-w-0">
@@ -696,7 +711,7 @@ export function GamathonRegistrationForm({
                               Account number
                             </p>
                             <p className="truncate font-mono text-sm font-bold tabular-data text-[#111111]">
-                              {PAYMENT_TREASURY.accountNumber}
+                              {payment.accountNumber}
                             </p>
                           </div>
                           <button
@@ -747,10 +762,14 @@ export function GamathonRegistrationForm({
                       </div>
                       <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-white/10 pt-3 text-xs text-white/70">
                         <span className="font-semibold text-white">
-                          {PAYMENT_TREASURY.accountTitle}
+                          {payment.accountTitle}
                         </span>
-                        <span aria-hidden="true">·</span>
-                        <span>{PAYMENT_TREASURY.providerName}</span>
+                        {payment.providerName && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span>{payment.providerName}</span>
+                          </>
+                        )}
                       </div>
                       <p className="mt-2 text-xs leading-relaxed text-white/60">
                         Scan the QR, pay the exact amount, then enter your TID and
@@ -846,8 +865,8 @@ export function GamathonRegistrationForm({
                           role="button"
                           tabIndex={0}
                           className={`flex cursor-pointer items-center gap-4 rounded-2xl border-2 border-dashed px-5 py-5 transition-colors ${isDragging
-                              ? "border-[#FF2E88] bg-[#FF2E88]/15"
-                              : "border-white/35 bg-white/5 hover:border-[#FF2E88]"
+                            ? "border-[#FF2E88] bg-[#FF2E88]/15"
+                            : "border-white/35 bg-white/5 hover:border-[#FF2E88]"
                             }`}
                         >
                           <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10">
@@ -912,11 +931,21 @@ export function GamathonRegistrationForm({
 
           {/* Submit row */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/20 pt-6">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-white/60">
-              {registrationClosed
-                ? "Registration will open once bracket details are announced."
-                : `Instant Event Pass on submission · Last date to register: ${eventInfo.registrationDeadlineLabel}`}
-            </p>
+            {registrationClosed ? (
+              <p className="font-mono text-[11px] uppercase tracking-wider text-white/60">
+                Registration will open once bracket details are announced.
+              </p>
+            ) : (
+              <div className="flex flex-col gap-2">
+                <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#FF2E88]/45 bg-[#FF2E88]/15 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#FFC2A9]">
+                  <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                  Last date to register · {eventInfo.registrationDeadlineLabel}
+                </span>
+                <p className="font-mono text-[11px] uppercase tracking-wider text-white/60">
+                  Instant Event Pass issued on submission
+                </p>
+              </div>
+            )}
             <OchiButton
               type="submit"
               disabled={submitting || registrationClosed}
@@ -959,10 +988,10 @@ export function GamathonRegistrationForm({
               </span>
               <span
                 className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold tabular-data ${isTbd
-                    ? "border-white/25 text-white/80"
-                    : isFree
-                      ? "border-[#34d399]/50 text-[#34d399]"
-                      : "border-white/30 text-white"
+                  ? "border-white/25 text-white/80"
+                  : isFree
+                    ? "border-[#34d399]/50 text-[#34d399]"
+                    : "border-white/30 text-white"
                   }`}
               >
                 {feeText}
@@ -1044,7 +1073,7 @@ export function GamathonRegistrationForm({
                       : "Awaiting proof"}
               </span>
               <span className="font-mono tabular-data text-white/50">
-                UET-NC · 26–27
+                UET NC · 26–27
               </span>
             </div>
           </div>

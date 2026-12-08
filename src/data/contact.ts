@@ -1,6 +1,7 @@
 import { positionsById, type HierarchyPosition } from "./hierarchy";
 
 export const CHAPTER_CONTACT_EMAIL = "contact@acmuetnc.tech";
+export const UET_NEW_CAMPUS_LABEL = "UET New Campus (KSK)";
 
 export type ContactTopicId =
   | "general"

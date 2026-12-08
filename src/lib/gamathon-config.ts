@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { cacheLife, cacheTag } from "next/cache";
-import { UPCOMING_CHAPTER_EVENTS, type ChapterEvent } from "@/data/events";
+import type { ChapterEvent } from "@/data/events";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import {
   getDefaultGamathonConfig,
@@ -128,7 +128,7 @@ export async function findRegisterableEventById(
   config: GamathonConfig;
 }> {
   const { config } = await getGamathonConfigUncached();
-  const allEvents = [...config.tournaments, ...UPCOMING_CHAPTER_EVENTS];
-  const event = allEvents.find((item) => item.id === eventId) ?? null;
+  const event =
+    config.tournaments.find((item) => item.id === eventId) ?? null;
   return { event, config };
 }

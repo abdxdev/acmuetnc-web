@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
-import { GAMATHON_TOURNAMENTS } from "@/data/events";
 import { isGamathonHost } from "@/lib/domains";
 
 type TransitionPhase = "idle" | "cover" | "reveal";
@@ -28,15 +27,17 @@ const ROUTE_LABELS: Record<string, string> = {
   "/contact": "Contact Us",
 };
 
-const TOURNAMENT_LABELS: Record<string, string> = Object.fromEntries(
-  GAMATHON_TOURNAMENTS.map((t) => [t.slug, t.shortName])
-);
+const SLUG_ACRONYMS = new Set(["pubg", "fifa", "blur", "cs", "cs2", "fc"]);
 
 function formatSlug(slug: string): string {
   return slug
     .split("-")
     .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .map((word) =>
+      SLUG_ACRONYMS.has(word.toLowerCase())
+        ? word.toUpperCase()
+        : word.charAt(0).toUpperCase() + word.slice(1)
+    )
     .join(" ");
 }
 
@@ -52,14 +53,14 @@ function getRouteLabel(pathname: string): string {
       return "Pass Status";
     }
     const slug = pathname.replace(/^\/gamathon\//, "/").slice(1).split("/")[0];
-    return TOURNAMENT_LABELS[slug] ?? formatSlug(slug);
+    return formatSlug(slug);
   }
 
   if (ROUTE_LABELS[pathname]) return ROUTE_LABELS[pathname];
 
   if (pathname.startsWith("/gamathon/")) {
     const slug = pathname.slice("/gamathon/".length).split("/")[0];
-    return TOURNAMENT_LABELS[slug] ?? formatSlug(slug);
+    return formatSlug(slug);
   }
 
   if (pathname.startsWith("/events/")) {

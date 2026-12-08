@@ -3,11 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Calendar, Check, MapPin, Trophy, Users } from "lucide-react";
-import {
-  UPCOMING_CHAPTER_EVENTS,
-  getChapterEventBySlug,
-  getEventRegistrationHref,
-} from "@/data/events";
+import { getEventRegistrationHref, type ChapterEvent } from "@/data/events";
+import { getGamathonConfig } from "@/lib/gamathon-config";
 import { formatPkr } from "@/lib/utils";
 import { EventRegistrationForm } from "@/components/event-registration-form";
 import { CopyLinkButton } from "@/components/copy-link-button";
@@ -22,12 +19,13 @@ import {
 } from "@/lib/seo";
 
 const PLACEHOLDER_SLUG = "__placeholder__";
+const CHAPTER_EVENTS: ChapterEvent[] = [];
 
 export function generateStaticParams() {
-  if (UPCOMING_CHAPTER_EVENTS.length === 0) {
+  if (CHAPTER_EVENTS.length === 0) {
     return [{ slug: PLACEHOLDER_SLUG }];
   }
-  return UPCOMING_CHAPTER_EVENTS.map((ev) => ({ slug: ev.slug }));
+  return CHAPTER_EVENTS.map((ev) => ({ slug: ev.slug }));
 }
 
 export async function generateMetadata({
@@ -37,7 +35,7 @@ export async function generateMetadata({
   if (slug === PLACEHOLDER_SLUG) {
     return { title: "Event Not Found | ACM UET NC" };
   }
-  const ev = getChapterEventBySlug(slug);
+  const ev = CHAPTER_EVENTS.find((item) => item.slug === slug);
   if (!ev) return { title: "Event Not Found | ACM UET NC" };
 
   const canonical = `${MAIN_ORIGIN}/events/${ev.slug}`;
@@ -65,8 +63,9 @@ export default async function EventRegistrationPage({
 }: PageProps<"/events/[slug]">) {
   const { slug } = await params;
   if (slug === PLACEHOLDER_SLUG) notFound();
-  const ev = getChapterEventBySlug(slug);
+  const ev = CHAPTER_EVENTS.find((item) => item.slug === slug);
   if (!ev) notFound();
+  const { payment } = await getGamathonConfig();
 
   const currentHref = getEventRegistrationHref(ev);
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
@@ -110,7 +109,7 @@ export default async function EventRegistrationPage({
             aria-label="Chapter event registration links"
             className="mt-6 flex flex-wrap gap-2"
           >
-            {UPCOMING_CHAPTER_EVENTS.map((item) => {
+            {CHAPTER_EVENTS.map((item) => {
               const active = item.slug === ev.slug;
               return (
                 <Link
@@ -218,6 +217,7 @@ export default async function EventRegistrationPage({
               <EventRegistrationForm
                 key={ev.id}
                 event={ev}
+                payment={payment}
                 showPassPreview
                 variant="ochi"
               />

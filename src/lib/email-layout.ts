@@ -10,7 +10,7 @@ import { CHAPTER_INFO_EMAIL } from "@/lib/mailer";
  * applications, and contact inquiries alike):
  *   - Clean #fff ground, #f6f6f7 surfaces, hairline borders, ACM Signal Orange.
  *   - Plum (#1b0e2a) logo ground for the header band and the "we are acm
- *     uet-nc" marquee band that closes every email, like the site footer.
+ *     uet nc" marquee band that closes every email, like the site footer.
  *   - Uppercase condensed display headings (Founders Grotesk on the site;
  *     Arial Narrow → Helvetica Neue in email clients that can't load it).
  *   - Uppercase pill buttons with the arrow orb, 20px radii, mono only for
@@ -284,7 +284,7 @@ function headerBand(t: EmailTheme): string {
   const right = `<span style="font-family:${FONT_SANS};font-size:12px;line-height:16px;color:${t.bandMuted};white-space:nowrap;">UET New Campus</span>`;
   return `<tr><td class="px" bgcolor="${t.band}" style="background:${t.band};padding:18px 32px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-      <td align="left" valign="middle"><img src="${EMAIL_LOGO_SRC}" width="116" alt="ACM Student Chapter — UET-NC" style="display:block;width:116px;max-width:116px;height:auto;border:0;outline:none;font-family:'Arial Black',Helvetica,Arial,sans-serif;font-size:20px;font-weight:900;color:#ffffff;"></td>
+      <td align="left" valign="middle"><img src="${EMAIL_LOGO_SRC}" width="116" alt="ACM Student Chapter — UET NC" style="display:block;width:116px;max-width:116px;height:auto;border:0;outline:none;font-family:'Arial Black',Helvetica,Arial,sans-serif;font-size:20px;font-weight:900;color:#ffffff;"></td>
       <td align="right" valign="middle">${right}</td>
     </tr></table>
   </td></tr>`;

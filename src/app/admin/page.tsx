@@ -25,7 +25,7 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
-  title: "Core Team Admin | ACM Student Chapter — UET-NC",
+  title: "Core Team Admin | ACM Student Chapter — UET NC",
   description:
     "Authenticated ACM UET NC core member console for verifying and managing event registrations.",
   robots: {

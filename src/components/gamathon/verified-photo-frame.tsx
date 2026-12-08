@@ -11,7 +11,8 @@ import {
   Sparkles,
   Upload,
 } from "lucide-react";
-import { GAMATHON_EVENT_INFO } from "@/data/events";
+import type { GamathonEventInfo } from "@/data/events";
+import { emptyGamathonEventInfo } from "@/lib/gamathon-config-types";
 
 export interface VerifiedFrameAttendee {
   passCode: string;
@@ -115,8 +116,10 @@ function drawImageW(
 
 export function VerifiedPhotoFrame({
   attendee,
+  eventInfo = emptyGamathonEventInfo(),
 }: {
   attendee: VerifiedFrameAttendee;
+  eventInfo?: GamathonEventInfo;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -599,13 +602,13 @@ export function VerifiedPhotoFrame({
     ctx.font = `700 14px ${mono}`;
     ctx.fillStyle = "#ffffff";
     ctx.fillText(
-      fitText(ctx, GAMATHON_EVENT_INFO.dateLabel.toUpperCase(), textMaxW),
+      fitText(ctx, eventInfo.dateLabel.toUpperCase(), textMaxW),
       cx0,
       rowY + 122
     );
     ctx.font = `500 14.5px ${sans}`;
     ctx.fillStyle = "rgba(255,255,255,0.78)";
-    ctx.fillText(fitText(ctx, GAMATHON_EVENT_INFO.venue, textMaxW), cx0, rowY + 146);
+    ctx.fillText(fitText(ctx, eventInfo.venue, textMaxW), cx0, rowY + 146);
 
     // Subtle rim glow + balanced controller tucked neatly in bottom-right of photo
     if (hardware) {
@@ -675,7 +678,7 @@ export function VerifiedPhotoFrame({
     ctx.textAlign = "right";
     ctx.fillText("gamathon.acmuetnc.tech", FRAME_W - MX, iconCy + 46);
     ctx.textAlign = "left";
-  }, [attendee, photoImg, zoom, offsetX, offsetY]);
+  }, [attendee, eventInfo, photoImg, zoom, offsetX, offsetY]);
 
   useEffect(() => {
     if (!assetsReady) return;
@@ -721,7 +724,8 @@ export function VerifiedPhotoFrame({
     }
   };
 
-  const shareCaption = `I'm playing ${attendee.eventName} at Gamathon 4.0 — ACM UET New Campus, 22 December! Drop a like — the most-liked post gets free games all day! Register your squad at https://gamathon.acmuetnc.tech #Gamathon4 #ACMUETNC @acmuetnewcampus`;
+  const datePart = eventInfo.dateLabel.split(" · ")[0];
+  const shareCaption = `I'm playing ${attendee.eventName} at Gamathon 4.0 — ACM UET New Campus${datePart ? `, ${datePart}` : ""}! Drop a like — the most-liked post gets free games all day! Register your squad at https://gamathon.acmuetnc.tech #Gamathon4 #ACMUETNC @acmuetnewcampus`;
 
   const handleCopyCaption = async () => {
     try {

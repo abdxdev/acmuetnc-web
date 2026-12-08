@@ -26,7 +26,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { AcmLogo } from "@/components/acm-logo";
-import { UPCOMING_CHAPTER_EVENTS } from "@/data/events";
 import {
   getDefaultGamathonConfig,
   type GamathonConfig,
@@ -360,10 +359,7 @@ export function AdminDashboard() {
   };
 
   /* ------------------------------- Derived --------------------------------- */
-  const liveCatalogEvents = useMemo(
-    () => [...gamathonConfig.tournaments, ...UPCOMING_CHAPTER_EVENTS],
-    [gamathonConfig.tournaments]
-  );
+  const liveCatalogEvents = gamathonConfig.tournaments;
   const liveBrackets = useMemo<BracketMeta[]>(
     () =>
       liveCatalogEvents.map((event, order) => ({

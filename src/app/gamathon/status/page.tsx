@@ -5,6 +5,7 @@ import {
   PassStatusFallback,
 } from "@/components/gamathon/pass-status-client";
 import { GAMATHON_ORIGIN } from "@/lib/domains";
+import { getGamathonConfig } from "@/lib/gamathon-config";
 
 const STATUS_TITLE =
   "Check Pass Status & Photo Frame | Gamathon 4.0 — ACM UET NC";
@@ -29,10 +30,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function GamathonStatusPage() {
+export default async function GamathonStatusPage() {
+  const { eventInfo } = await getGamathonConfig();
   return (
     <Suspense fallback={<PassStatusFallback />}>
-      <PassStatusClient />
+      <PassStatusClient eventInfo={eventInfo} />
     </Suspense>
   );
 }

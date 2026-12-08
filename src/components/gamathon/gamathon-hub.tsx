@@ -19,12 +19,11 @@ import {
   Store,
 } from "lucide-react";
 import {
-  GAMATHON_EVENT_INFO,
-  GAMATHON_TOURNAMENTS,
   getEventRegistrationHref,
   type ChapterEvent,
   type GamathonEventInfo,
 } from "@/data/events";
+import { emptyGamathonEventInfo } from "@/lib/gamathon-config-types";
 import { formatPkr } from "@/lib/utils";
 import { CHAPTER_CONTACT_EMAIL } from "@/data/contact";
 import { formatPhoneHref, hierarchyData } from "@/data/hierarchy";
@@ -282,8 +281,8 @@ function BracketsExplorer({
 }
 
 export function GamathonHub({
-  eventInfo = GAMATHON_EVENT_INFO,
-  tournaments = GAMATHON_TOURNAMENTS,
+  eventInfo = emptyGamathonEventInfo(),
+  tournaments = [],
 }: {
   eventInfo?: GamathonEventInfo;
   tournaments?: ChapterEvent[];
@@ -402,8 +401,12 @@ export function GamathonHub({
           </div>
         </div>
 
-        {/* Iconic Light-Gray Bottom Hero Ribbon matching uploaded Game Night design */}
-        <div className="bg-[#E9E9EE] text-[#24196b] border-t border-white/40">
+        {/* Bottom Hero Ribbon — dark glass strip with sunset accent line */}
+        <div className="relative border-t border-white/15 bg-[#120b38]/85 backdrop-blur-sm text-white">
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#FF2E88] to-transparent"
+          />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <a
@@ -411,41 +414,45 @@ export function GamathonHub({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="ACM UET NC Instagram"
-                className="w-9 h-9 rounded-full bg-[#24196b] text-white flex items-center justify-center hover:bg-[#FF2E88] transition-colors"
+                className="w-9 h-9 rounded-full border border-white/25 bg-[#24196b]/80 text-white flex items-center justify-center hover:bg-[#FF2E88] hover:border-[#FF2E88] transition-colors"
               >
                 <InstagramIcon className="h-4 w-4" aria-hidden="true" />
               </a>
               <a
                 href={`mailto:${CHAPTER_CONTACT_EMAIL}`}
                 aria-label="Email ACM UET NC"
-                className="w-9 h-9 rounded-full bg-[#24196b] text-white flex items-center justify-center hover:bg-[#FF2E88] transition-colors"
+                className="w-9 h-9 rounded-full border border-white/25 bg-[#24196b]/80 text-white flex items-center justify-center hover:bg-[#FF2E88] hover:border-[#FF2E88] transition-colors"
               >
                 <Mail className="h-4 w-4" aria-hidden="true" />
               </a>
               <Link
                 href="/events"
                 aria-label="Chapter Events Directory"
-                className="w-9 h-9 rounded-full bg-[#24196b] text-white flex items-center justify-center hover:bg-[#FF2E88] transition-colors"
+                className="w-9 h-9 rounded-full border border-white/25 bg-[#24196b]/80 text-white flex items-center justify-center hover:bg-[#FF2E88] hover:border-[#FF2E88] transition-colors"
               >
                 <Globe className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <span className="ml-2 text-xs font-bold uppercase tracking-wider text-[#24196b]/85 hidden md:inline">
-                {eventInfo.shortDateLabel} · {eventInfo.shortDeadlineLabel} · {eventInfo.venue}
+              <span className="ml-2 hidden md:inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-widest text-[#FFC2A9]">
+                {eventInfo.shortDateLabel}
+                <span className="text-white/30" aria-hidden="true">/</span>
+                {eventInfo.shortDeadlineLabel}
+                <span className="text-white/30" aria-hidden="true">/</span>
+                {eventInfo.venue}
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-5">
+            <div className="flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/gamathon/status"
-                className="rounded-full border-2 border-[#24196b] px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#24196b] hover:bg-[#24196b] hover:text-white transition-colors"
+                className="rounded-full border border-white/30 px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-widest text-white hover:border-[#FF2E88] hover:text-[#FFC2A9] transition-colors"
               >
                 Check Pass Status
               </Link>
               <a
                 href="#brackets"
-                className="gamathon-climate uppercase text-lg sm:text-2xl text-[#24196b] underline decoration-[3px] underline-offset-4 hover:text-[#FF2E88] transition-colors"
+                className="gamathon-climate inline-flex items-center gap-2 rounded-full bg-[#FF2E88] px-6 py-2 uppercase text-lg sm:text-xl text-white shadow-[0_6px_22px_rgba(255,46,136,0.4)] hover:-translate-y-0.5 hover:bg-[#ff4a9a] transition-all"
               >
-                REGISTER HERE
+                Register Here <span aria-hidden="true">→</span>
               </a>
             </div>
           </div>

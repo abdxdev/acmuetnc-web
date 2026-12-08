@@ -1,4 +1,5 @@
-import { GAMATHON_EVENT_INFO } from "@/data/events";
+import type { GamathonEventInfo } from "@/data/events";
+import { emptyGamathonEventInfo } from "@/lib/gamathon-config-types";
 import type { IssuedPass } from "@/lib/use-event-registration";
 import type { PaymentStatus } from "@/lib/supabase/types";
 import { formatPkr } from "@/lib/utils";
@@ -21,6 +22,7 @@ export interface PassImageOptions {
   eventImage: string;
   theme: PassTheme;
   isTbd?: boolean;
+  eventInfo?: GamathonEventInfo;
 }
 
 const LOGO_SRC = "/brand/acm-logo-trimmed.png";
@@ -436,17 +438,18 @@ export async function renderPassImage(opts: PassImageOptions): Promise<Blob> {
     ctx.lineWidth = 1.8;
     ctx.stroke();
 
+    const info = opts.eventInfo ?? emptyGamathonEventInfo();
     ctx.font = font(mono, 12, "700");
     setSpacing(ctx, 1.2);
     ctx.fillStyle = "#FFC2A9";
-    ctx.fillText(GAMATHON_EVENT_INFO.shortDateLabel, PAD + 16, y + 30);
+    ctx.fillText(info.shortDateLabel, PAD + 16, y + 30);
     setSpacing(ctx, 0);
 
     ctx.font = font(sans, 12, "600");
     ctx.fillStyle = "rgba(255,255,255,0.88)";
     ctx.textAlign = "right";
     ctx.fillText(
-      fit(ctx, GAMATHON_EVENT_INFO.venue, pillW - 210),
+      fit(ctx, info.venue, pillW - 210),
       PAD + pillW - 16,
       y + 30
     );

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Download, Loader2, Printer, X, XCircle } from "lucide-react";
-import { ALL_REGISTERABLE_EVENTS, type ChapterEvent } from "@/data/events";
+import { type ChapterEvent } from "@/data/events";
 import {
   downloadPassImage,
   printPassImage,
@@ -212,7 +212,7 @@ export function DeclineModal({
 
 export function TicketModal({
   reg,
-  catalogEvents = ALL_REGISTERABLE_EVENTS,
+  catalogEvents = [],
   onClose,
 }: {
   reg: AdminRegistration;

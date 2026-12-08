@@ -13,7 +13,7 @@ const FAQ_ITEMS = [
   },
   {
     id: 2,
-    question: "How do I apply to join ACM Student Chapter — UET-NC?",
+    question: "How do I apply to join ACM Student Chapter — UET NC?",
     leftTitle: "Term 2026–27 Recruitment",
     description:
       "Head over to /join, choose your preferred wing (Tech Wing, Non-Tech Wing, Creative Media, or PR & Sponsorship), and submit your details to receive a membership pass routed directly to contact@acmuetnc.tech.",

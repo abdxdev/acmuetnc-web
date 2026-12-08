@@ -1,10 +1,6 @@
 import { CHAPTER_CONTACT_EMAIL } from "@/data/contact";
-import {
-  GAMATHON_EVENT_INFO,
-  GAMATHON_TOURNAMENTS,
-  type ChapterEvent,
-  type GamathonEventInfo,
-} from "@/data/events";
+import type { ChapterEvent, GamathonEventInfo } from "@/data/events";
+import { emptyGamathonEventInfo } from "@/lib/gamathon-config-types";
 import { hierarchyData } from "@/data/hierarchy";
 import { GAMATHON_ORIGIN, MAIN_ORIGIN } from "@/lib/domains";
 
@@ -55,7 +51,7 @@ export function buildOrganizationJsonLd() {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: SITE_NAME,
-    alternateName: ["ACM UET NC", "ACM UET New Campus", "ACM Student Chapter UET-NC"],
+    alternateName: ["ACM UET NC", "ACM UET New Campus", "ACM Student Chapter UET NC"],
     url: MAIN_ORIGIN,
     logo: `${MAIN_ORIGIN}/brand/color-transparent-bg-white-text.png`,
     email: CHAPTER_CONTACT_EMAIL,
@@ -94,8 +90,8 @@ export function buildGamathonEventJsonLd(config?: {
   eventInfo: GamathonEventInfo;
   tournaments: ChapterEvent[];
 }) {
-  const eventInfo = config?.eventInfo ?? GAMATHON_EVENT_INFO;
-  const tournaments = config?.tournaments ?? GAMATHON_TOURNAMENTS;
+  const eventInfo = config?.eventInfo ?? emptyGamathonEventInfo();
+  const tournaments = config?.tournaments ?? [];
 
   return {
     "@context": "https://schema.org",
@@ -103,7 +99,9 @@ export function buildGamathonEventJsonLd(config?: {
     name: "Gamathon 4.0 — ACM Student Chapter UET New Campus",
     description: `Annual competitive gaming and esports festival hosted by ACM Student Chapter — UET New Campus featuring ${tournaments.map((t) => t.name).join(", ")}.`,
     startDate: eventInfo.targetIso,
-    endDate: "2026-12-22T18:00:00+05:00",
+    endDate: eventInfo.targetIso
+      ? eventInfo.targetIso.replace(/T\d{2}:\d{2}:\d{2}/, "T18:00:00")
+      : undefined,
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     url: `${GAMATHON_ORIGIN}/`,
@@ -144,7 +142,7 @@ export function buildGamathonEventJsonLd(config?: {
 
 export function buildTournamentEventJsonLd(
   game: ChapterEvent,
-  eventInfo: GamathonEventInfo = GAMATHON_EVENT_INFO
+  eventInfo: GamathonEventInfo = emptyGamathonEventInfo()
 ) {
   const isGamathon = game.category === "gamathon";
   const url = isGamathon

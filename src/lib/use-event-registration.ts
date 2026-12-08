@@ -6,11 +6,9 @@ import {
   type DragEvent,
   type FormEvent,
 } from "react";
-import {
-  PAYMENT_TREASURY,
-  UET_NEW_CAMPUS_LABEL,
-  type ChapterEvent,
-} from "@/data/events";
+import { UET_NEW_CAMPUS_LABEL } from "@/data/contact";
+import type { ChapterEvent, PaymentTreasuryConfig } from "@/data/events";
+import { emptyPaymentConfig } from "@/lib/gamathon-config-types";
 import type { PaymentStatus } from "@/lib/supabase/types";
 
 export interface IssuedPass {
@@ -44,7 +42,8 @@ const MAX_PROOF_BYTES = 5 * 1024 * 1024;
  */
 export function useEventRegistration(
   event: ChapterEvent,
-  onSuccess?: (pass: IssuedPass) => void
+  onSuccess?: (pass: IssuedPass) => void,
+  payment: PaymentTreasuryConfig = emptyPaymentConfig()
 ) {
   const uid = useId();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -129,8 +128,9 @@ export function useEventRegistration(
   };
 
   const copyPaymentNumber = async () => {
+    if (!payment.accountNumber) return;
     try {
-      await navigator.clipboard.writeText(PAYMENT_TREASURY.accountNumber);
+      await navigator.clipboard.writeText(payment.accountNumber);
       setCopiedNumber(true);
       setTimeout(() => setCopiedNumber(false), 2000);
     } catch {
@@ -178,7 +178,7 @@ export function useEventRegistration(
 
     if (requiresPayment && !proofFile) {
       setErrorMsg(
-        "Please upload your NayaPay payment confirmation screenshot before submitting."
+        `Please upload your ${payment.providerName || "payment"} confirmation screenshot before submitting.`
       );
       return;
     }

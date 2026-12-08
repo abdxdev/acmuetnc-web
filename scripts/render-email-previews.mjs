@@ -368,7 +368,7 @@ const index = `<!doctype html>
 <style>${CSS}</style>
 </head><body>
 <div class="bar"><div class="bar-in">
-  <img src="${EMAIL_LOGO_DATA_URI}" alt="ACM Student Chapter — UET-NC">
+  <img src="${EMAIL_LOGO_DATA_URI}" alt="ACM Student Chapter — UET NC">
   <div class="ctl">
     <span class="ctl-label">Viewport</span>
     <button class="pillbtn" data-vw="680" aria-pressed="true">Desktop</button>

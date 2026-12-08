@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { UPCOMING_CHAPTER_EVENTS } from "@/data/events";
 import { getGamathonConfigUncached } from "@/lib/gamathon-config";
 import { findRegistration } from "@/lib/registration-store";
 
@@ -25,8 +24,8 @@ export async function GET(request: Request) {
   }
 
   const { config } = await getGamathonConfigUncached();
-  const allEvents = [...config.tournaments, ...UPCOMING_CHAPTER_EVENTS];
-  const eventMeta = allEvents.find((ev) => ev.id === reg.eventId) ?? null;
+  const eventMeta =
+    config.tournaments.find((ev) => ev.id === reg.eventId) ?? null;
 
   const isVerified =
     reg.paymentStatus === "PAYMENT_VERIFIED" ||

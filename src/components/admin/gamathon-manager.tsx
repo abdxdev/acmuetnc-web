@@ -1,18 +1,25 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
   ExternalLink,
+  Loader2,
   Pencil,
   Plus,
+  QrCode,
   RotateCcw,
   Save,
   Sparkles,
   Trash2,
+  Upload,
 } from "lucide-react";
-import type { ChapterEvent, GamathonEventInfo } from "@/data/events";
+import type {
+  ChapterEvent,
+  GamathonEventInfo,
+  PaymentTreasuryConfig,
+} from "@/data/events";
 import {
   createBlankGameTemplate,
   deriveDeadlineLabels,
@@ -28,6 +35,7 @@ import {
   Badge,
   Btn,
   CountPill,
+  EYEBROW,
   Field,
   INPUT,
   IconBtn,
@@ -39,7 +47,14 @@ import {
   cx,
 } from "./admin-ui";
 
-type Tab = "games" | "event" | "stalls";
+type Tab = "games" | "event" | "payment" | "stalls";
+
+const ALLOWED_QR_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/jpg",
+  "image/webp",
+]);
 
 interface GamathonManagerProps {
   config: GamathonConfig;
@@ -64,6 +79,9 @@ export function GamathonManager({
   const [tab, setTab] = useState<Tab>("games");
   const [editingIndex, setEditingIndex] = useState<number | "new" | null>(null);
   const [saving, setSaving] = useState(false);
+  const [uploadingQr, setUploadingQr] = useState(false);
+  const [draggingQr, setDraggingQr] = useState(false);
+  const qrInputRef = useRef<HTMLInputElement | null>(null);
 
   const isDirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(config), [draft, config]);
 
@@ -87,6 +105,47 @@ export function GamathonManager({
 
   const updateInfo = <K extends keyof GamathonEventInfo>(key: K, value: GamathonEventInfo[K]) =>
     setDraft((prev) => ({ ...prev, eventInfo: { ...prev.eventInfo, [key]: value } }));
+
+  const updatePayment = <K extends keyof PaymentTreasuryConfig>(
+    key: K,
+    value: PaymentTreasuryConfig[K]
+  ) =>
+    setDraft((prev) => ({
+      ...prev,
+      payment: { ...prev.payment, [key]: value },
+    }));
+
+  const uploadPaymentQr = async (file: File) => {
+    if (!ALLOWED_QR_TYPES.has(file.type)) {
+      onNotify("error", "Payment QR must be PNG, JPG, or WebP.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      onNotify("error", "Payment QR exceeds 5 MB limit.");
+      return;
+    }
+    setUploadingQr(true);
+    try {
+      const fd = new FormData();
+      fd.set("kind", "payment-qr");
+      fd.set("file", file);
+      const res = await fetch("/api/admin/gamathon/upload", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}` },
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        onNotify("error", data.error || "Could not upload QR image.");
+        return;
+      }
+      updatePayment("qrImagePath", data.url);
+    } catch {
+      onNotify("error", "Network error while uploading QR image.");
+    } finally {
+      setUploadingQr(false);
+    }
+  };
 
   const handleEventDateChange = (value: string) => {
     const nextIso = fromLocalInput(value, draft.eventInfo.targetIso);
@@ -223,6 +282,7 @@ export function GamathonManager({
   }
 
   const info = draft.eventInfo;
+  const payment = draft.payment;
 
   return (
     <div className="pb-36">
@@ -244,6 +304,7 @@ export function GamathonManager({
           options={[
             { value: "games", label: "Games", count: draft.tournaments.length },
             { value: "event", label: "Date & venue" },
+            { value: "payment", label: "Payment" },
             { value: "stalls", label: "Stalls" },
           ]}
         />
@@ -282,7 +343,7 @@ export function GamathonManager({
                         {!open ? "TBD" : game.feePkr === 0 ? "Free" : formatPkr(game.feePkr)}
                       </Badge>
                       {game.prizePoolOrPerks && <Badge color="#FF8A47">{game.prizePoolOrPerks}</Badge>}
-                      {!game.interUniversity && <Badge color="#FF2E88">UET-NC only</Badge>}
+                      {!game.interUniversity && <Badge color="#FF2E88">UET NC only</Badge>}
                       {!game.ruleBook?.pdfHref && <Badge color="#787878">No rule book</Badge>}
                     </span>
                   </span>
@@ -376,6 +437,142 @@ export function GamathonManager({
               placeholder="https://chat.whatsapp.com/…"
             />
           </Field>
+        </div>
+      )}
+
+      {/* ------------------------------ Payment ------------------------------ */}
+      {tab === "payment" && (
+        <div className={cx(SURFACE, "space-y-6 p-5 sm:p-6")}>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            <Field label="Provider">
+              <input
+                className={INPUT}
+                value={payment.providerName}
+                onChange={(e) => updatePayment("providerName", e.target.value)}
+                placeholder="e.g. NayaPay"
+              />
+            </Field>
+            <Field label="Account title">
+              <input
+                className={INPUT}
+                value={payment.accountTitle}
+                onChange={(e) => updatePayment("accountTitle", e.target.value)}
+                placeholder="Account holder name"
+              />
+            </Field>
+            <Field label="Account number">
+              <input
+                className={cx(INPUT, "font-mono")}
+                value={payment.accountNumber}
+                onChange={(e) => updatePayment("accountNumber", e.target.value)}
+                placeholder="+92 3xx xxxxxxx"
+              />
+            </Field>
+          </div>
+
+          <div>
+            <div className="mb-2 flex items-baseline justify-between gap-2">
+              <span className={EYEBROW}>Payment QR image</span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#5f5f5f]">
+                PNG · JPG · WebP ≤ 5 MB
+              </span>
+            </div>
+            <input
+              ref={qrInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) void uploadPaymentQr(f);
+                e.target.value = "";
+              }}
+              className="sr-only"
+            />
+            {payment.qrImagePath ? (
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDraggingQr(true);
+                }}
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    setDraggingQr(false);
+                  }
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDraggingQr(false);
+                  const f = e.dataTransfer.files?.[0];
+                  if (f) void uploadPaymentQr(f);
+                }}
+                className={cx(
+                  "flex flex-col gap-4 rounded-[14px] border bg-[#111111] p-4 transition-colors sm:flex-row sm:items-center sm:justify-between",
+                  draggingQr ? "border-[#FF6B1A] bg-[#FF6B1A]/10" : "border-white/12"
+                )}
+              >
+                <div className="flex min-w-0 items-center gap-4">
+                  <div className="h-24 w-24 shrink-0 overflow-hidden rounded-[12px] border border-white/15 bg-white p-1.5">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={payment.qrImagePath}
+                      alt="Payment QR preview"
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                  <p className="text-xs text-[#A3A3A3]">
+                    Shown on all paid registration forms. Drop a new QR or click replace.
+                  </p>
+                </div>
+                <Btn
+                  size="sm"
+                  busy={uploadingQr}
+                  icon={<Upload className="h-3.5 w-3.5" aria-hidden="true" />}
+                  onClick={() => qrInputRef.current?.click()}
+                >
+                  {uploadingQr ? "Uploading…" : "Replace"}
+                </Btn>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={uploadingQr}
+                onClick={() => qrInputRef.current?.click()}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDraggingQr(true);
+                }}
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    setDraggingQr(false);
+                  }
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDraggingQr(false);
+                  const f = e.dataTransfer.files?.[0];
+                  if (f) void uploadPaymentQr(f);
+                }}
+                className={cx(
+                  "flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-[14px] border border-dashed px-5 py-8 text-center transition-colors disabled:pointer-events-none disabled:opacity-60",
+                  draggingQr
+                    ? "border-[#FF6B1A] bg-[#FF6B1A]/10 text-[#F1F1F1]"
+                    : "border-white/20 bg-[#111111] text-[#A3A3A3] hover:border-[#FF6B1A] hover:text-[#F1F1F1]"
+                )}
+              >
+                {uploadingQr ? (
+                  <Loader2 className="h-5 w-5 animate-spin text-[#FF6B1A]" aria-hidden="true" />
+                ) : (
+                  <QrCode className="h-5 w-5 text-[#FF6B1A]" aria-hidden="true" />
+                )}
+                <span className="font-neue text-xs font-medium uppercase tracking-wider text-[#F1F1F1]">
+                  {uploadingQr ? "Uploading QR…" : "Upload payment QR"}
+                </span>
+                <span className="text-xs text-[#787878]">
+                  Click to browse or drop a PNG, JPG, or WebP here
+                </span>
+              </button>
+            )}
+          </div>
         </div>
       )}
 

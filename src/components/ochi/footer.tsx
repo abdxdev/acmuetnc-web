@@ -27,6 +27,7 @@ const EXPLORE_LINKS = [
   { title: "Logo Kit", href: "/logo" },
   { title: "Join Society", href: "/join" },
   { title: "Contact", href: "/contact" },
+  { title: "Admin", href: "/admin" },
 ];
 
 const CREDIT_LINKS = [

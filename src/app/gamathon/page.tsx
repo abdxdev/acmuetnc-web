@@ -4,7 +4,7 @@ import { GAMATHON_ORIGIN } from "@/lib/domains";
 import { getGamathonConfig } from "@/lib/gamathon-config";
 import { buildGamathonEventJsonLd, serializeJsonLd } from "@/lib/seo";
 
-const GAMATHON_TITLE = "Gamathon 4.0 Arena | ACM Student Chapter — UET-NC";
+const GAMATHON_TITLE = "Gamathon 4.0 Arena | ACM Student Chapter — UET NC";
 const GAMATHON_DESCRIPTION =
   "Play & Win at Gamathon 4.0 hosted by ACM UET New Campus. Register for PUBG Mobile, Tekken 7, FIFA, BLUR, Table Tennis, Chess, Ludo, Scavenger Hunt, Human Ludo, and Dart.";
 

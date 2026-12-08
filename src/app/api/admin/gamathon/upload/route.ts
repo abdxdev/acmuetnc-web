@@ -33,9 +33,9 @@ export async function POST(request: Request) {
     const slugHint = slugifyGameSlug(String(formData.get("slug") ?? "game")) || "game";
     const file = formData.get("file");
 
-    if (kind !== "rulebook" && kind !== "cover") {
+    if (kind !== "rulebook" && kind !== "cover" && kind !== "payment-qr") {
       return NextResponse.json(
-        { error: "Upload kind must be 'rulebook' or 'cover'." },
+        { error: "Upload kind must be 'rulebook', 'cover', or 'payment-qr'." },
         { status: 400 }
       );
     }
@@ -71,13 +71,13 @@ export async function POST(request: Request) {
     } else {
       if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
         return NextResponse.json(
-          { error: "Cover image must be PNG, JPG, or WebP." },
+          { error: "Image must be PNG, JPG, or WebP." },
           { status: 400 }
         );
       }
       if (file.size > MAX_IMAGE_BYTES) {
         return NextResponse.json(
-          { error: "Cover image exceeds 5 MB limit." },
+          { error: "Image exceeds 5 MB limit." },
           { status: 400 }
         );
       }
@@ -91,8 +91,16 @@ export async function POST(request: Request) {
     }
 
     const stamp = `${Date.now().toString(36)}-${crypto.randomBytes(3).toString("hex")}`;
-    const folder = kind === "rulebook" ? "rulebooks" : "covers";
-    const filename = `gamathon-${slugHint}-${stamp}.${ext}`;
+    const folder =
+      kind === "rulebook"
+        ? "rulebooks"
+        : kind === "payment-qr"
+          ? "payments"
+          : "covers";
+    const filename =
+      kind === "payment-qr"
+        ? `payment-qr-${stamp}.${ext}`
+        : `gamathon-${slugHint}-${stamp}.${ext}`;
     const storagePath = `${folder}/${filename}`;
     const buffer = Buffer.from(await file.arrayBuffer());
 

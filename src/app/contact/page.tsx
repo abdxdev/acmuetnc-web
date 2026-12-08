@@ -14,7 +14,7 @@ import { InstagramIcon } from "@/components/instagram-icon";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { MAIN_ORIGIN } from "@/lib/domains";
 
-const CONTACT_TITLE = "Contact & Chapter Desk | ACM Student Chapter — UET-NC";
+const CONTACT_TITLE = "Contact & Chapter Desk | ACM Student Chapter — UET NC";
 const CONTACT_DESCRIPTION =
   "Reach ACM Student Chapter — UET New Campus (KSK) for Gamathon registrations, sponsorships, workshops, and brand inquiries, or connect with key 2026–27 chapter officers.";
 
@@ -46,40 +46,40 @@ export default function ContactPage() {
         <section className="relative z-0 w-full pt-28 md:pt-36 pb-6 ochi-px overflow-hidden">
           <OchiParallax from="0%" to="16%" offset={["start start", "end start"]}>
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[rgba(241,241,241,0.22)] pb-10">
-            <div>
-              <h1 className="ochi-heading text-[#F1F1F1]">
-                <span className="flex items-center gap-3 flex-wrap">
-                  <span className="inline-flex overflow-hidden rounded-[10px] shrink-0">
-                    <Image
-                      src="/gallery/Orientation_14.webp"
-                      alt="ACM UET New Campus full-house orientation session"
-                      width={160}
-                      height={100}
-                      priority
-                      className="w-[74px] h-[46px] sm:w-[106px] sm:h-[66px] md:w-[132px] md:h-[82px] object-cover"
-                    />
+              <div>
+                <h1 className="ochi-heading text-[#F1F1F1]">
+                  <span className="flex items-center gap-3 flex-wrap">
+                    <span className="inline-flex overflow-hidden rounded-[10px] shrink-0">
+                      <Image
+                        src="/gallery/Orientation_14.webp"
+                        alt="ACM UET New Campus full-house orientation session"
+                        width={160}
+                        height={100}
+                        priority
+                        className="w-[74px] h-[46px] sm:w-[106px] sm:h-[66px] md:w-[132px] md:h-[82px] object-cover"
+                      />
+                    </span>
+                    <span>let&apos;s start</span>
                   </span>
-                  <span>let&apos;s start</span>
-                </span>
-                <span className="block">a conversation</span>
-              </h1>
-              <p className="mt-5 ochi-paragraph text-[#A3A3A3]">
-                Fill the form below to route directly to our 2026–27 office
-                holders:
-              </p>
-            </div>
+                  <span className="block">a conversation</span>
+                </h1>
+                <p className="mt-5 ochi-paragraph text-[#A3A3A3]">
+                  Fill the form below to route directly to our 2026–27 office
+                  holders:
+                </p>
+              </div>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <CopyLinkButton path="/contact" label="Copy Contact Link" />
-              <Link
-                href="/hierarchy"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[rgba(241,241,241,0.3)] bg-[#181818] px-4 text-xs font-bold text-[#F1F1F1] hover:border-[#FF6B1A]"
-              >
-                <span>All 24 Officers</span>
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <CopyLinkButton path="/contact" label="Copy Contact Link" />
+                <Link
+                  href="/hierarchy"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[rgba(241,241,241,0.3)] bg-[#181818] px-4 text-xs font-bold text-[#F1F1F1] hover:border-[#FF6B1A]"
+                >
+                  <span>All 24 Officers</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
-          </div>
           </OchiParallax>
         </section>
 

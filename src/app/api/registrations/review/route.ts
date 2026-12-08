@@ -15,6 +15,7 @@ import {
   verifyReviewToken,
 } from "@/lib/registration-review-token";
 import { buildAttendeeReviewEmail, esc } from "@/lib/registration-emails";
+import { findRegisterableEventById } from "@/lib/gamathon-config";
 
 const MAX_NOTE_LENGTH = 500;
 
@@ -220,11 +221,13 @@ export async function POST(request: Request) {
     });
   }
 
+  const { event, config } = await findRegisterableEventById(reg.eventId);
   const email = buildAttendeeReviewEmail(
     reg,
     getSiteOrigin(request.url),
     decision,
-    decision === "decline" ? note : null
+    decision === "decline" ? note : null,
+    { event, eventInfo: config.eventInfo }
   );
   const delivery = await sendChapterEmail({
     to: reg.email,

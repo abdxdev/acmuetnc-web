@@ -41,11 +41,10 @@ export function OchiCabinetAndCards() {
           return (
             <div
               key={officer.id}
-              className={`w-full flex flex-col py-2.5 ${
-                index === 0
+              className={`w-full flex flex-col py-2.5 ${index === 0
                   ? "border-y border-[rgba(241,241,241,0.22)]"
                   : "border-b border-[rgba(241,241,241,0.22)]"
-              }`}
+                }`}
             >
               <div className="w-full flex items-center justify-between py-2.5 ochi-px gap-4">
                 <div className="w-1/2 flex items-center gap-4 min-w-0">
@@ -59,9 +58,8 @@ export function OchiCabinetAndCards() {
                   </div>
                   <div className="hidden md:block">
                     <span
-                      className={`ochi-small font-normal font-neue text-[#A3A3A3] transition-opacity duration-200 ${
-                        isOpen ? "opacity-100" : "opacity-0"
-                      }`}
+                      className={`ochi-small font-normal font-neue text-[#A3A3A3] transition-opacity duration-200 ${isOpen ? "opacity-100" : "opacity-0"
+                        }`}
                     >
                       Portfolio:
                     </span>
@@ -78,11 +76,10 @@ export function OchiCabinetAndCards() {
                     type="button"
                     onClick={() => toggleRow(officer.id)}
                     aria-expanded={isOpen}
-                    className={`ochi-small font-normal font-neue uppercase shrink-0 transition-colors duration-200 ${
-                      isOpen
+                    className={`ochi-small font-normal font-neue uppercase shrink-0 transition-colors duration-200 ${isOpen
                         ? "text-[#A3A3A3]"
                         : "text-[#F1F1F1] link-flash"
-                    }`}
+                      }`}
                   >
                     {isOpen ? "close" : "read"}
                   </button>
@@ -160,7 +157,7 @@ export function OchiCabinetAndCards() {
               href="/hierarchy"
               className="absolute bottom-7 left-7 rounded-full border border-[#FF6B1A] px-3.5 py-1.5 text-xs sm:text-sm font-neue uppercase tracking-wider text-[#FF6B1A] hover:bg-[#FF6B1A] hover:text-[#111111] transition-colors"
             >
-              &copy;2026–27 · UET-NC
+              &copy;2026–27 · UET NC
             </Link>
           </div>
 

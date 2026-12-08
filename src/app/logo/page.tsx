@@ -8,7 +8,7 @@ import { OchiFooter } from "@/components/ochi/footer";
 import { MAIN_ORIGIN } from "@/lib/domains";
 
 const LOGO_TITLE =
-  "Official Visual Identity & Brand Kit | ACM Student Chapter — UET-NC";
+  "Official Visual Identity & Brand Kit | ACM Student Chapter — UET NC";
 const LOGO_DESCRIPTION =
   "Official 2026–27 brand guidelines for ACM Student Chapter — UET New Campus: geometric construction blueprint, interactive SVG mark studio, 10 downloadable logo files, color system, typography specimens, and usage standards.";
 

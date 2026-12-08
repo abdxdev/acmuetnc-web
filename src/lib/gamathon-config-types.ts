@@ -1,10 +1,9 @@
 import {
-  GAMATHON_EVENT_INFO,
-  GAMATHON_TOURNAMENTS,
   slugifyGameSlug,
   type ChapterEvent,
   type EventRuleBook,
   type GamathonEventInfo,
+  type PaymentTreasuryConfig,
   type RegistrationMode,
 } from "@/data/events";
 
@@ -12,7 +11,35 @@ export { slugifyGameSlug };
 
 export interface GamathonConfig {
   eventInfo: GamathonEventInfo;
+  payment: PaymentTreasuryConfig;
   tournaments: ChapterEvent[];
+}
+
+export function emptyGamathonEventInfo(): GamathonEventInfo {
+  return {
+    targetIso: "",
+    dateLabel: "",
+    shortDateLabel: "",
+    registrationDeadlineIso: "",
+    registrationDeadlineLabel: "",
+    shortDeadlineLabel: "",
+    venue: "",
+    shortVenue: "",
+    whatsappGroupUrl: "",
+    stallsAllowed: false,
+    stallsContactPhone: "",
+    stallsHeadline: "",
+    stallsDescription: "",
+  };
+}
+
+export function emptyPaymentConfig(): PaymentTreasuryConfig {
+  return {
+    qrImagePath: "",
+    providerName: "",
+    accountTitle: "",
+    accountNumber: "",
+  };
 }
 
 const MONTHS_FULL = [
@@ -142,7 +169,7 @@ export function deriveShortVenue(venue: string): string {
   return clean
     .replace(/Department of /gi, "Dept. of ")
     .replace(/Computer Science/gi, "CS")
-    .replace(/UET New Campus(\s*\(KSK\))?/gi, "UET-NC");
+    .replace(/UET New Campus(\s*\(KSK\))?/gi, "UET NC");
 }
 
 export function deriveTeamMode(min: number, max: number): RegistrationMode {
@@ -163,8 +190,8 @@ export function deriveFormatLabel(min: number, max: number): string {
 
 export function deriveEligibilityLabel(interUniversity: boolean): string {
   return interUniversity
-    ? "UET-NC & Visiting Students"
-    : "UET-NC Active Students";
+    ? "UET NC & Visiting Students"
+    : "UET NC Active Students";
 }
 
 export function deriveFeeNote(opts: {
@@ -172,6 +199,7 @@ export function deriveFeeNote(opts: {
   feePkr: number;
   interUniversity: boolean;
   teamMode: RegistrationMode;
+  providerName?: string;
 }): string {
   if (opts.feeIsTbd) return "Registration opens soon — fee TBD";
   if (opts.feePkr === 0) {
@@ -185,32 +213,15 @@ export function deriveFeeNote(opts: {
       : opts.teamMode === "duo"
         ? "duo"
         : "team";
-  return `PKR ${opts.feePkr.toLocaleString("en-PK")} / ${unit} · NayaPay QR + screenshot proof`;
+  const provider = opts.providerName?.trim() || "Payment";
+  return `PKR ${opts.feePkr.toLocaleString("en-PK")} / ${unit} · ${provider} QR + screenshot proof`;
 }
 
 export function getDefaultGamathonConfig(): GamathonConfig {
-  const eventDates = deriveEventDateLabels(GAMATHON_EVENT_INFO.targetIso);
-  const gameDateLabel = eventDates?.gameDateLabel ?? GAMATHON_EVENT_INFO.dateLabel;
   return {
-    eventInfo: { ...GAMATHON_EVENT_INFO },
-    tournaments: GAMATHON_TOURNAMENTS.map((game) => ({
-      ...game,
-      shortName: game.name,
-      dateLabel: gameDateLabel,
-      venue: GAMATHON_EVENT_INFO.venue,
-      formatLabel: deriveFormatLabel(game.minTeamSize, game.maxTeamSize),
-      eligibilityLabel: deriveEligibilityLabel(game.interUniversity),
-      feeNote: deriveFeeNote({
-        feeIsTbd: game.feeIsTbd,
-        feePkr: game.feePkr,
-        interUniversity: game.interUniversity,
-        teamMode: game.teamMode,
-      }),
-      highlights: [...game.highlights],
-      rules: [...game.rules],
-      ruleBook: game.ruleBook ? { ...game.ruleBook } : undefined,
-      tracks: game.tracks ? game.tracks.map((t) => ({ ...t })) : undefined,
-    })),
+    eventInfo: emptyGamathonEventInfo(),
+    payment: emptyPaymentConfig(),
+    tournaments: [],
   };
 }
 
@@ -313,9 +324,24 @@ function sanitizeEventInfo(
   };
 }
 
+function sanitizePayment(
+  raw: unknown,
+  fallback: PaymentTreasuryConfig
+): PaymentTreasuryConfig {
+  if (!raw || typeof raw !== "object") return { ...fallback };
+  const obj = raw as Record<string, unknown>;
+  return {
+    qrImagePath: asString(obj.qrImagePath, fallback.qrImagePath),
+    providerName: asString(obj.providerName, fallback.providerName),
+    accountTitle: asString(obj.accountTitle, fallback.accountTitle),
+    accountNumber: asString(obj.accountNumber, fallback.accountNumber),
+  };
+}
+
 function sanitizeTournament(
   raw: unknown,
   eventInfo: GamathonEventInfo,
+  payment: PaymentTreasuryConfig,
   index: number
 ): ChapterEvent | null {
   if (!raw || typeof raw !== "object") return null;
@@ -349,6 +375,7 @@ function sanitizeTournament(
     feePkr,
     interUniversity,
     teamMode,
+    providerName: payment.providerName,
   });
   const image = asString(obj.image) || "/gamathon/covers/tekken-7.jpg";
   const accentHex = /^#[0-9a-fA-F]{6}$/.test(asString(obj.accentHex))
@@ -408,15 +435,16 @@ export function normalizeGamathonConfig(raw: unknown): GamathonConfig {
   const obj = raw as Record<string, unknown>;
 
   const eventInfo = sanitizeEventInfo(obj.eventInfo, defaults.eventInfo);
+  const payment = sanitizePayment(obj.payment, defaults.payment);
 
-  let tournaments: ChapterEvent[] = defaults.tournaments;
+  let tournaments: ChapterEvent[] = [];
   if (Array.isArray(obj.tournaments)) {
     const seenIds = new Set<string>();
     const seenSlugs = new Set<string>();
     const parsed: ChapterEvent[] = [];
 
     for (let i = 0; i < obj.tournaments.length; i++) {
-      const item = sanitizeTournament(obj.tournaments[i], eventInfo, i);
+      const item = sanitizeTournament(obj.tournaments[i], eventInfo, payment, i);
       if (!item) continue;
       if (seenSlugs.has(item.slug) || seenIds.has(item.id)) continue;
       seenSlugs.add(item.slug);
@@ -424,13 +452,12 @@ export function normalizeGamathonConfig(raw: unknown): GamathonConfig {
       parsed.push(item);
     }
 
-    if (parsed.length > 0) {
-      tournaments = parsed;
-    }
+    tournaments = parsed;
   }
 
   return {
     eventInfo,
+    payment,
     tournaments,
   };
 }

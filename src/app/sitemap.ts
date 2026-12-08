@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
 import { cacheLife } from "next/cache";
-import { UPCOMING_CHAPTER_EVENTS } from "@/data/events";
 import { MAIN_ORIGIN } from "@/lib/domains";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -54,15 +53,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  const eventRoutes: MetadataRoute.Sitemap = UPCOMING_CHAPTER_EVENTS.map(
-    (ev) => ({
-      url: `${MAIN_ORIGIN}/events/${ev.slug}`,
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 0.85,
-      images: ev.image ? [`${MAIN_ORIGIN}${ev.image}`] : undefined,
-    })
-  );
-
-  return [...staticRoutes, ...eventRoutes];
+  return staticRoutes;
 }

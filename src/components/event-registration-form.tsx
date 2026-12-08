@@ -31,11 +31,8 @@ import {
   type DragEvent,
   type FormEvent,
 } from "react";
-import {
-  GAMATHON_EVENT_INFO,
-  PAYMENT_TREASURY,
-  type ChapterEvent,
-} from "@/data/events";
+import type { ChapterEvent, PaymentTreasuryConfig } from "@/data/events";
+import { emptyPaymentConfig } from "@/lib/gamathon-config-types";
 import { downloadPassImage, printPassImage } from "@/lib/pass-image";
 import { formatPkr } from "@/lib/utils";
 import { AcmLogo } from "./acm-logo";
@@ -59,6 +56,7 @@ interface IssuedPass {
 
 interface EventRegistrationFormProps {
   event: ChapterEvent;
+  payment?: PaymentTreasuryConfig;
   showPassPreview?: boolean;
   variant?: "ochi" | "arena";
   onSuccess?: (pass: IssuedPass) => void;
@@ -66,6 +64,7 @@ interface EventRegistrationFormProps {
 
 export function EventRegistrationForm({
   event,
+  payment = emptyPaymentConfig(),
   showPassPreview = true,
   variant = "ochi",
   onSuccess,
@@ -162,8 +161,9 @@ export function EventRegistrationForm({
   };
 
   const copyPaymentNumber = async () => {
+    if (!payment.accountNumber) return;
     try {
-      await navigator.clipboard.writeText(PAYMENT_TREASURY.accountNumber);
+      await navigator.clipboard.writeText(payment.accountNumber);
       setCopiedNumber(true);
       setTimeout(() => setCopiedNumber(false), 2000);
     } catch {
@@ -177,7 +177,7 @@ export function EventRegistrationForm({
 
     if (requiresPayment && !proofFile) {
       setErrorMsg(
-        "Please upload your NayaPay payment confirmation screenshot before submitting."
+        `Please upload your ${payment.providerName || "payment"} confirmation screenshot before submitting.`
       );
       return;
     }
@@ -280,25 +280,27 @@ export function EventRegistrationForm({
               : "Your NayaPay TID and receipt screenshot have been queued for chapter treasury verification. Bring your pass code on match day."}
           </p>
 
-          <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-[#25D366]/40 bg-[#25D366]/10 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#34d399]">
-                Official Participants Group
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-white/85">
-                Join our WhatsApp group for schedules, room IDs &amp; updates.
-              </p>
+          {event.whatsappGroupUrl && (
+            <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-[#25D366]/40 bg-[#25D366]/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#34d399]">
+                  Official Participants Group
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-white/85">
+                  Join our WhatsApp group for schedules, room IDs &amp; updates.
+                </p>
+              </div>
+              <a
+                href={event.whatsappGroupUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-[#081c10] transition-opacity hover:opacity-90"
+              >
+                <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Join WhatsApp</span>
+              </a>
             </div>
-            <a
-              href={GAMATHON_EVENT_INFO.whatsappGroupUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-[#081c10] transition-opacity hover:opacity-90"
-            >
-              <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Join WhatsApp</span>
-            </a>
-          </div>
+          )}
 
           <div className="mt-7 flex flex-wrap gap-3">
             {isOchi ? (
@@ -491,10 +493,10 @@ export function EventRegistrationForm({
                   <label
                     key={track.id}
                     className={`flex cursor-pointer items-start justify-between gap-3 rounded-xl border p-4 transition-all ${selected
-                        ? isOchi
-                          ? "border-[#FF6B1A] bg-logo-ground"
-                          : "border-[#FF2E88] bg-[#FF2E88]/15"
-                        : `${subSurface} hover:border-white/35`
+                      ? isOchi
+                        ? "border-[#FF6B1A] bg-logo-ground"
+                        : "border-[#FF2E88] bg-[#FF2E88]/15"
+                      : `${subSurface} hover:border-white/35`
                       }`}
                   >
                     <div className="flex items-start gap-2.5">
@@ -880,15 +882,17 @@ export function EventRegistrationForm({
                           style={{ borderColor: accentHex }}
                         />
                       ))}
-                      <Image
-                        src={PAYMENT_TREASURY.qrImagePath}
-                        alt="ACM UET NC NayaPay Payment QR Code"
-                        width={972}
-                        height={1140}
-                        sizes="(min-width: 640px) 520px, 92vw"
-                        priority
-                        className="h-auto w-full object-contain"
-                      />
+                      {payment.qrImagePath && (
+                        <Image
+                          src={payment.qrImagePath}
+                          alt={`ACM UET NC ${payment.providerName || "Payment"} QR Code`}
+                          width={972}
+                          height={1140}
+                          sizes="(min-width: 640px) 520px, 92vw"
+                          priority
+                          className="h-auto w-full object-contain"
+                        />
+                      )}
                     </div>
                   </div>
 
@@ -903,16 +907,16 @@ export function EventRegistrationForm({
                       </span>
                       <div className="min-w-0">
                         <p className="truncate text-sm font-bold text-white">
-                          {PAYMENT_TREASURY.accountTitle}
+                          {payment.accountTitle}
                         </p>
                         <p className="text-xs text-white/55">
-                          {PAYMENT_TREASURY.providerName}
+                          {payment.providerName}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center justify-between gap-3 sm:justify-end">
                       <span className="font-mono text-sm font-bold text-white tabular-data">
-                        {PAYMENT_TREASURY.accountNumber}
+                        {payment.accountNumber}
                       </span>
                       <button
                         type="button"
@@ -1054,8 +1058,8 @@ export function EventRegistrationForm({
                       role="button"
                       tabIndex={0}
                       className={`flex cursor-pointer items-center gap-4 rounded-2xl border-2 border-dashed px-5 py-5 transition-colors ${isDragging
-                          ? "border-[#FF2E88] bg-[#FF2E88]/10"
-                          : "border-white/25 bg-black/20 hover:border-white/50 hover:bg-black/30"
+                        ? "border-[#FF2E88] bg-[#FF2E88]/10"
+                        : "border-white/25 bg-black/20 hover:border-white/50 hover:bg-black/30"
                         }`}
                     >
                       <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10">
@@ -1167,10 +1171,10 @@ export function EventRegistrationForm({
                 <AcmLogo variant="color-light-text" className="h-7 w-auto" />
                 <span
                   className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold tabular-data ${isTbd
-                      ? "bg-white/15 text-white border border-white/25"
-                      : isFree
-                        ? "bg-[#10b981]/25 text-[#34d399] border border-[#34d399]/50"
-                        : "bg-black/65 text-white border border-white/25"
+                    ? "bg-white/15 text-white border border-white/25"
+                    : isFree
+                      ? "bg-[#10b981]/25 text-[#34d399] border border-[#34d399]/50"
+                      : "bg-black/65 text-white border border-white/25"
                     }`}
                 >
                   {isTbd
@@ -1249,8 +1253,8 @@ export function EventRegistrationForm({
                 <span
                   aria-hidden="true"
                   className={`h-2 w-2 rounded-full ${isFree || isTbd || proofFile
-                      ? "bg-[#34d399]"
-                      : "bg-[#FF6B1A]"
+                    ? "bg-[#34d399]"
+                    : "bg-[#FF6B1A]"
                     }`}
                 />
                 {isTbd
@@ -1262,7 +1266,7 @@ export function EventRegistrationForm({
                       : "Awaiting Proof"}
               </span>
               <span className="font-mono text-white/50 tabular-data">
-                UET-NC · 26–27
+                UET NC · 26–27
               </span>
             </div>
           </div>

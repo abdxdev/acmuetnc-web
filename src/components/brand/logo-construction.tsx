@@ -72,138 +72,138 @@ export default function LogoConstruction({ theme = "light", animate = true, clas
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
 
       <div className="acmc-body">
-      <svg
-        ref={stage}
-        className="acmc-stage"
-        viewBox="90 189.62 900 700"
-        role="img"
-        aria-label="ACM Student Chapter UET-NC logo shown with its construction guides"
-      >
-        <defs>
-          <linearGradient id={`${id}mark`} gradientUnits="userSpaceOnUse" x1="590" y1="305" x2="450" y2="785">
-            <stop offset="0%" stopColor="#F95700" />
-            <stop offset="32%" stopColor="#C45758" />
-            <stop offset="56%" stopColor="#9A46FF" />
-            <stop offset="80%" stopColor="#4B50C2" />
-            <stop offset="100%" stopColor="#1850CD" />
-          </linearGradient>
-          <radialGradient id={`${id}glow`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform={`translate(540 ${CY}) scale(450 350)`}>
-            <stop offset="0.5" stopColor="#fff" />
-            <stop offset="1" stopColor="#000" />
-          </radialGradient>
-          <mask id={`${id}fade`} maskUnits="userSpaceOnUse" x="90" y="189" width="900" height="701">
-            <rect x="90" y="189" width="900" height="701" fill={`url(#${id}glow)`} />
-          </mask>
-        </defs>
+        <svg
+          ref={stage}
+          className="acmc-stage"
+          viewBox="90 189.62 900 700"
+          role="img"
+          aria-label="ACM Student Chapter UET NC logo shown with its construction guides"
+        >
+          <defs>
+            <linearGradient id={`${id}mark`} gradientUnits="userSpaceOnUse" x1="590" y1="305" x2="450" y2="785">
+              <stop offset="0%" stopColor="#F95700" />
+              <stop offset="32%" stopColor="#C45758" />
+              <stop offset="56%" stopColor="#9A46FF" />
+              <stop offset="80%" stopColor="#4B50C2" />
+              <stop offset="100%" stopColor="#1850CD" />
+            </linearGradient>
+            <radialGradient id={`${id}glow`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform={`translate(540 ${CY}) scale(450 350)`}>
+              <stop offset="0.5" stopColor="#fff" />
+              <stop offset="1" stopColor="#000" />
+            </radialGradient>
+            <mask id={`${id}fade`} maskUnits="userSpaceOnUse" x="90" y="189" width="900" height="701">
+              <rect x="90" y="189" width="900" height="701" fill={`url(#${id}glow)`} />
+            </mask>
+          </defs>
 
-        {/* Behind the mark: grid, edges, breaks */}
-        <g mask={`url(#${id}fade)`}>
-          <g className="layer l-grid">
-            <g className="a-fade" style={at(0)} transform={`rotate(45 ${CX} ${CY})`}>
-              {GRID.map((o) => (
-                <path key={o} d={`M${CX + o} ${CY - 14 * X}v${28 * X}M${CX - 14 * X} ${CY + o}h${28 * X}`} />
+          {/* Behind the mark: grid, edges, breaks */}
+          <g mask={`url(#${id}fade)`}>
+            <g className="layer l-grid">
+              <g className="a-fade" style={at(0)} transform={`rotate(45 ${CX} ${CY})`}>
+                {GRID.map((o) => (
+                  <path key={o} d={`M${CX + o} ${CY - 14 * X}v${28 * X}M${CX - 14 * X} ${CY + o}h${28 * X}`} />
+                ))}
+              </g>
+            </g>
+
+            <g className="layer l-edges">
+              <g transform={`rotate(45 ${CX} ${CY})`}>
+                {EDGES.map((o, i) => (
+                  <g key={o}>
+                    <line className="a-draw" style={at(0.25 + i * 0.08)} pathLength={1} x1={CX + o} y1={CY - 16 * X} x2={CX + o} y2={CY + 16 * X} />
+                    <line className="a-draw" style={at(0.35 + i * 0.08)} pathLength={1} x1={CX - 16 * X} y1={CY + o} x2={CX + 16 * X} y2={CY + o} />
+                  </g>
+                ))}
+              </g>
+            </g>
+
+            <g className="layer l-breaks">
+              <g className="a-fade" style={at(0.6)}>
+                <rect className="band" x="90" y={BREAKS[0]} width="900" height={X} />
+                <rect className="band" x="90" y={BREAKS[2]} width="900" height={X} />
+              </g>
+              {BREAKS.map((y, i) => (
+                <line key={y} className="a-draw" style={at(0.6 + i * 0.08)} pathLength={1} x1="90" y1={y} x2="990" y2={y} />
               ))}
             </g>
           </g>
 
-          <g className="layer l-edges">
-            <g transform={`rotate(45 ${CX} ${CY})`}>
-              {EDGES.map((o, i) => (
-                <g key={o}>
-                  <line className="a-draw" style={at(0.25 + i * 0.08)} pathLength={1} x1={CX + o} y1={CY - 16 * X} x2={CX + o} y2={CY + 16 * X} />
-                  <line className="a-draw" style={at(0.35 + i * 0.08)} pathLength={1} x1={CX - 16 * X} y1={CY + o} x2={CX + 16 * X} y2={CY + o} />
-                </g>
-              ))}
+          {/* The mark */}
+          <g className="mark">
+            <g className="a-fade" style={at(1.55)}>
+              <path d={MARK_PATH} fill={`url(#${id}mark)`} />
             </g>
           </g>
 
-          <g className="layer l-breaks">
-            <g className="a-fade" style={at(0.6)}>
-              <rect className="band" x="90" y={BREAKS[0]} width="900" height={X} />
-              <rect className="band" x="90" y={BREAKS[2]} width="900" height={X} />
-            </g>
-            {BREAKS.map((y, i) => (
-              <line key={y} className="a-draw" style={at(0.6 + i * 0.08)} pathLength={1} x1="90" y1={y} x2="990" y2={y} />
+          {/* Corner circles and the square that joins their centres */}
+          <g className="layer l-corners">
+            <path
+              className="core a-fade"
+              style={at(0.9)}
+              d={`M${CX} ${CY - D}L${CX + D} ${CY}L${CX} ${CY + D}L${CX - D} ${CY}Z`}
+            />
+            {Object.entries(CORNERS).map(([corner, [x, y]], i) => (
+              <g key={corner}>
+                <circle className="a-draw" style={at(0.95 + i * 0.15)} pathLength={1} cx={x} cy={y} r={R_OUT} />
+                <circle className="a-draw" style={at(1.05 + i * 0.15)} pathLength={1} cx={x} cy={y} r={R_IN} />
+                <circle className="dot a-fade" style={at(0.9)} cx={x} cy={y} r="4" />
+              </g>
             ))}
           </g>
-        </g>
 
-        {/* The mark */}
-        <g className="mark">
-          <g className="a-fade" style={at(1.55)}>
-            <path d={MARK_PATH} fill={`url(#${id}mark)`} />
-          </g>
-        </g>
-
-        {/* Corner circles and the square that joins their centres */}
-        <g className="layer l-corners">
-          <path
-            className="core a-fade"
-            style={at(0.9)}
-            d={`M${CX} ${CY - D}L${CX + D} ${CY}L${CX} ${CY + D}L${CX - D} ${CY}Z`}
-          />
-          {Object.entries(CORNERS).map(([corner, [x, y]], i) => (
-            <g key={corner}>
-              <circle className="a-draw" style={at(0.95 + i * 0.15)} pathLength={1} cx={x} cy={y} r={R_OUT} />
-              <circle className="a-draw" style={at(1.05 + i * 0.15)} pathLength={1} cx={x} cy={y} r={R_IN} />
-              <circle className="dot a-fade" style={at(0.9)} cx={x} cy={y} r="4" />
+          <g className="layer l-name">
+            <g className="a-fade" style={at(1.9)}>
+              <path d="M232.7 439.93H915M232.7 639.32H915M390.7 415V664M890 415V664" />
             </g>
+          </g>
+
+          <g className="wordmark">
+            <g className="a-fade" style={at(1.9)}>
+              {WORDMARK_PATHS.map((d, i) => (
+                <path key={i} d={d} />
+              ))}
+            </g>
+          </g>
+
+          {/* Measurements */}
+          <g className="dims">
+            <g className="a-fade" style={at(2.2)}>
+              <g className="dim d-breaks">
+                <path d={`M162 ${BREAKS[0]}V${BREAKS[1]}M153 ${BREAKS[0]}h18M153 ${BREAKS[1]}h18`} />
+                <text x="142" y={BREAKS[0] + X / 2} textAnchor="end">x</text>
+              </g>
+              <g className="dim d-stroke">
+                <path d="M529 379.58L584.61 323.97M522.6 373.2l12.8 12.8M578.2 317.6l12.8 12.8" />
+                <text x="598" y="312">2x</text>
+              </g>
+              <g className="dim d-corners">
+                <path d="M327.61 539.62L285.91 497.92M327.61 539.62L230.3 636.93" />
+                <text x="312" y="500">1.5x</text>
+                <text x="222" y="656" textAnchor="end">3.5x</text>
+              </g>
+            </g>
+          </g>
+        </svg>
+
+        <figcaption className="acmc-rules">
+          {RULES.map((rule) => (
+            <button
+              key={rule.key}
+              type="button"
+              aria-pressed={pinned === rule.key}
+              data-on={active === rule.key}
+              onClick={() => setPinned((p) => (p === rule.key ? null : rule.key))}
+              onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(rule.key)}
+              onPointerLeave={() => setHovered(null)}
+            >
+              <span className="head">
+                <span className="name">{rule.name}</span>
+                <span className="value">{rule.value}</span>
+              </span>
+              <span className="text">{rule.text}</span>
+            </button>
           ))}
-        </g>
-
-        <g className="layer l-name">
-          <g className="a-fade" style={at(1.9)}>
-            <path d="M232.7 439.93H915M232.7 639.32H915M390.7 415V664M890 415V664" />
-          </g>
-        </g>
-
-        <g className="wordmark">
-          <g className="a-fade" style={at(1.9)}>
-            {WORDMARK_PATHS.map((d, i) => (
-              <path key={i} d={d} />
-            ))}
-          </g>
-        </g>
-
-        {/* Measurements */}
-        <g className="dims">
-          <g className="a-fade" style={at(2.2)}>
-            <g className="dim d-breaks">
-              <path d={`M162 ${BREAKS[0]}V${BREAKS[1]}M153 ${BREAKS[0]}h18M153 ${BREAKS[1]}h18`} />
-              <text x="142" y={BREAKS[0] + X / 2} textAnchor="end">x</text>
-            </g>
-            <g className="dim d-stroke">
-              <path d="M529 379.58L584.61 323.97M522.6 373.2l12.8 12.8M578.2 317.6l12.8 12.8" />
-              <text x="598" y="312">2x</text>
-            </g>
-            <g className="dim d-corners">
-              <path d="M327.61 539.62L285.91 497.92M327.61 539.62L230.3 636.93" />
-              <text x="312" y="500">1.5x</text>
-              <text x="222" y="656" textAnchor="end">3.5x</text>
-            </g>
-          </g>
-        </g>
-      </svg>
-
-      <figcaption className="acmc-rules">
-        {RULES.map((rule) => (
-          <button
-            key={rule.key}
-            type="button"
-            aria-pressed={pinned === rule.key}
-            data-on={active === rule.key}
-            onClick={() => setPinned((p) => (p === rule.key ? null : rule.key))}
-            onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(rule.key)}
-            onPointerLeave={() => setHovered(null)}
-          >
-            <span className="head">
-              <span className="name">{rule.name}</span>
-              <span className="value">{rule.value}</span>
-            </span>
-            <span className="text">{rule.text}</span>
-          </button>
-        ))}
-      </figcaption>
+        </figcaption>
       </div>
     </figure>
   );

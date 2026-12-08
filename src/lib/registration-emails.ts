@@ -1,4 +1,5 @@
-import { ALL_REGISTERABLE_EVENTS, GAMATHON_EVENT_INFO } from "@/data/events";
+import type { ChapterEvent, GamathonEventInfo } from "@/data/events";
+import { emptyGamathonEventInfo } from "@/lib/gamathon-config-types";
 import { GAMATHON_ORIGIN, MAIN_ORIGIN } from "@/lib/domains";
 import {
   FONT_SANS,
@@ -33,35 +34,65 @@ import type { RegistrationView, ReviewDecision } from "@/lib/registration-store"
 export { esc };
 export type { BuiltEmail };
 
-function findEvent(reg: RegistrationView) {
-  return ALL_REGISTERABLE_EVENTS.find((e) => e.id === reg.eventId) ?? null;
+export interface RegistrationEmailContext {
+  event?: ChapterEvent | null;
+  eventInfo?: GamathonEventInfo | null;
 }
 
-function feeLabelFor(reg: RegistrationView): string {
+function resolveEvent(
+  _reg: RegistrationView,
+  ctx?: RegistrationEmailContext
+): ChapterEvent | null {
+  return ctx?.event ?? null;
+}
+
+function resolveEventInfo(ctx?: RegistrationEmailContext): GamathonEventInfo {
+  return ctx?.eventInfo ?? emptyGamathonEventInfo();
+}
+
+function feeLabelFor(
+  reg: RegistrationView,
+  ctx?: RegistrationEmailContext
+): string {
   if (reg.feePkr > 0) return `PKR ${reg.feePkr}`;
-  return findEvent(reg)?.feeIsTbd ? "TBD" : "Free";
+  return resolveEvent(reg, ctx)?.feeIsTbd ? "TBD" : "Free";
 }
 
 function eventLabel(reg: RegistrationView): string {
   return reg.trackLabel ? `${reg.eventName} — ${reg.trackLabel}` : reg.eventName;
 }
 
-function whatsappGroupUrlFor(reg: RegistrationView): string | null {
-  const event = findEvent(reg);
+function whatsappGroupUrlFor(
+  reg: RegistrationView,
+  ctx?: RegistrationEmailContext
+): string | null {
+  const event = resolveEvent(reg, ctx);
   if (event?.whatsappGroupUrl) return event.whatsappGroupUrl;
-  return reg.category === "gamathon" ? GAMATHON_EVENT_INFO.whatsappGroupUrl : null;
+  const info = resolveEventInfo(ctx);
+  return reg.category === "gamathon" && info.whatsappGroupUrl
+    ? info.whatsappGroupUrl
+    : null;
 }
 
 /** The pass: event, when/where, pass code and fee. */
-function passTicket(reg: RegistrationView, t: EmailTheme): string {
-  const event = findEvent(reg);
+function passTicket(
+  reg: RegistrationView,
+  t: EmailTheme,
+  ctx?: RegistrationEmailContext
+): string {
+  const event = resolveEvent(reg, ctx);
+  const info = resolveEventInfo(ctx);
+  const dateLine =
+    event?.dateLabel ?? (reg.category === "gamathon" ? info.dateLabel : "");
+  const venueLine =
+    event?.venue ?? (reg.category === "gamathon" ? info.venue : "");
   return ticketCard(
     {
       title: eventLabel(reg),
-      lines: [event?.dateLabel ?? "", event?.venue ?? ""],
+      lines: [dateLine, venueLine],
       stubs: [
         { label: "Pass code", value: reg.passCode, highlight: true },
-        { label: "Fee", value: feeLabelFor(reg), mono: true },
+        { label: "Fee", value: feeLabelFor(reg, ctx), mono: true },
       ],
     },
     t
@@ -94,15 +125,23 @@ function participantRows(
 }
 
 /** Plain-text event block (the HTML shows these on the pass card instead). */
-function eventRows(reg: RegistrationView): Row[] {
-  const event = findEvent(reg);
+function eventRows(
+  reg: RegistrationView,
+  ctx?: RegistrationEmailContext
+): Row[] {
+  const event = resolveEvent(reg, ctx);
+  const info = resolveEventInfo(ctx);
+  const dateLabel =
+    event?.dateLabel ?? (reg.category === "gamathon" ? info.dateLabel : "");
+  const venue =
+    event?.venue ?? (reg.category === "gamathon" ? info.venue : "");
   const rows: Row[] = [
     { label: "Pass code", value: reg.passCode, mono: true, strong: true },
     { label: "Event", value: eventLabel(reg) },
   ];
-  if (event?.dateLabel) rows.push({ label: "Date", value: event.dateLabel });
-  if (event?.venue) rows.push({ label: "Venue", value: event.venue });
-  rows.push({ label: "Fee", value: feeLabelFor(reg), strong: true });
+  if (dateLabel) rows.push({ label: "Date", value: dateLabel });
+  if (venue) rows.push({ label: "Venue", value: venue });
+  rows.push({ label: "Fee", value: feeLabelFor(reg, ctx), strong: true });
   return rows;
 }
 
@@ -167,19 +206,20 @@ function socialChallengeText(statusUrl: string): string[] {
 /* 1 ─ Attendee: registration received ───────────────────────────────────── */
 export function buildAttendeeReceivedEmail(
   reg: RegistrationView,
-  origin: string
+  origin: string,
+  ctx?: RegistrationEmailContext
 ): BuiltEmail {
   const t = themeForCategory(reg.category);
   const isGamathon = reg.category === "gamathon";
   const paid = reg.paymentStatus === "PROOF_SUBMITTED_PENDING_VERIFY";
   const name = firstName(reg.fullName);
   const statusUrl = isGamathon ? buildPassStatusUrl(reg, origin) : null;
-  const whatsappUrl = whatsappGroupUrlFor(reg);
+  const whatsappUrl = whatsappGroupUrlFor(reg, ctx);
 
   const tidRow: Row[] =
     paid && reg.paymentTid ? [{ label: "Payment TID", value: reg.paymentTid, mono: true }] : [];
   const rows: Row[] = [
-    ...eventRows(reg),
+    ...eventRows(reg, ctx),
     ...participantRows(reg, { forManager: false }),
     ...tidRow,
   ];
@@ -213,7 +253,7 @@ export function buildAttendeeReceivedEmail(
       : pill("Confirmed", "green", t),
     bodyHtml:
       paragraph(`Hi ${esc(name)},<br>${lead}`, t, { size: 16 }) +
-      passTicket(reg, t) +
+      passTicket(reg, t, ctx) +
       detailRows([...participantRows(reg, { forManager: false }), ...tidRow], t) +
       paragraph(followUpCopy, t) +
       (whatsappUrl ? whatsappGroupHtml(whatsappUrl, isGamathon, t) : "") +
@@ -257,7 +297,8 @@ export function buildManagerEmail(
     proofFilename: string | null;
     verifyUrl: string | null;
     declineUrl: string | null;
-  }
+  },
+  ctx?: RegistrationEmailContext
 ): BuiltEmail {
   const t = themeForCategory(reg.category);
   const paid = reg.paymentStatus === "PROOF_SUBMITTED_PENDING_VERIFY";
@@ -276,7 +317,7 @@ export function buildManagerEmail(
 
   // Plain-text rows keep the full event block; the HTML shows it on the pass.
   const rows: Row[] = [
-    ...eventRows(reg),
+    ...eventRows(reg, ctx),
     ...participantRows(reg, { forManager: true }),
     ...paymentRows,
   ];
@@ -301,7 +342,7 @@ export function buildManagerEmail(
 
   const html = emailShell({
     theme: t,
-    preheader: `${reg.fullName} · ${reg.eventName} · ${feeLabelFor(reg)}`,
+    preheader: `${reg.fullName} · ${reg.eventName} · ${feeLabelFor(reg, ctx)}`,
     context: paid ? "Payment review" : "New registration",
     title: paid ? "Verify this payment." : "New registration.",
     statusPill: paid
@@ -313,7 +354,7 @@ export function buildManagerEmail(
         t,
         { size: 16 }
       ) +
-      passTicket(reg, t) +
+      passTicket(reg, t, ctx) +
       detailRows([...participantRows(reg, { forManager: true }, t), ...paymentRows], t) +
       actions,
   });
@@ -346,15 +387,16 @@ export function buildAttendeeReviewEmail(
   reg: RegistrationView,
   origin: string,
   decision: ReviewDecision,
-  note: string | null
+  note: string | null,
+  ctx?: RegistrationEmailContext
 ): BuiltEmail {
   const t = themeForCategory(reg.category);
   const isGamathon = reg.category === "gamathon";
   const name = firstName(reg.fullName);
   const verified = decision === "verify";
   const statusUrl = isGamathon ? buildPassStatusUrl(reg, origin) : null;
-  const whatsappUrl = whatsappGroupUrlFor(reg);
-  const rows = eventRows(reg);
+  const whatsappUrl = whatsappGroupUrlFor(reg, ctx);
+  const rows = eventRows(reg, ctx);
   const noteHtml = note
     ? `<div style="margin-top:24px;padding:16px 18px;border-radius:14px;background:#fef2f2;border:1px solid #fecaca;border-left:3px solid #dc2626;font-family:${FONT_SANS};font-size:15px;line-height:23px;color:${t.ink};"><span style="display:block;margin-bottom:4px;font-family:${FONT_SANS};font-size:13px;line-height:18px;color:#b91c1c;font-weight:600;">Note from the team</span>${nl2br(note)}</div>`
     : "";
@@ -386,7 +428,7 @@ export function buildAttendeeReviewEmail(
         { size: 16 }
       ) +
       noteHtml +
-      passTicket(reg, t) +
+      passTicket(reg, t, ctx) +
       (verified
         ? verifiedExtrasHtml
         : paragraph(

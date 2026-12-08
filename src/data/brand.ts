@@ -316,6 +316,6 @@ export const LOGO_GUIDELINES = {
     "Never stretch, shear, rotate, or alter the aspect ratio of the chevron emblem or wordmark.",
     "Never recolor the five-stop orange-to-violet-to-cobalt chevron gradient with off-brand hues.",
     "Never place the dark wordmark on dark photography or the white wordmark on bright light surfaces.",
-    "Never apply outer drop shadows, neon glows, heavy strokes, or crop away 'Student Chapter — UET-NC'.",
+    "Never apply outer drop shadows, neon glows, heavy strokes, or crop away 'Student Chapter — UET NC'.",
   ],
 };

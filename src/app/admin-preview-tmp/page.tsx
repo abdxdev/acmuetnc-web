@@ -3,8 +3,14 @@
 // TEMPORARY visual check for the admin redesign — mock data only. Delete after review.
 import { useEffect, useState } from "react";
 import { AdminDashboard } from "@/components/admin/admin-dashboard";
-import { GAMATHON_TOURNAMENTS } from "@/data/events";
 import { getDefaultGamathonConfig } from "@/lib/gamathon-config-types";
+
+const MOCK_GAMES = [
+  { id: "gamathon-pubg-mobile", name: "PUBG Mobile", feePkr: 0, teamMode: "squad" as const, maxTeamSize: 4, requiresGameTag: true },
+  { id: "gamathon-tekken-7", name: "Tekken 7", feePkr: 400, teamMode: "solo" as const, maxTeamSize: 1, requiresGameTag: true },
+  { id: "gamathon-fifa", name: "FIFA", feePkr: 400, teamMode: "solo" as const, maxTeamSize: 1, requiresGameTag: true },
+  { id: "gamathon-chess", name: "Chess", feePkr: 250, teamMode: "solo" as const, maxTeamSize: 1, requiresGameTag: true },
+];
 
 const names = ["Ali Raza", "Hamza Tariq", "Ayesha Khan", "Usman Ghani", "Fatima Noor", "Bilal Ahmed", "Zainab Ali", "Hassan Javed", "Maryam Iqbal", "Saad Malik", "Hira Shah", "Omar Farooq", "Noor Fatima", "Ahmed Hassan", "Sana Riaz", "Talha Butt", "Iqra Aslam", "Fahad Mir"];
 const statuses = ["PROOF_SUBMITTED_PENDING_VERIFY", "PAYMENT_VERIFIED", "PAYMENT_VERIFIED", "FREE_CONFIRMED", "PROOF_SUBMITTED_PENDING_VERIFY", "PAYMENT_REJECTED"];
@@ -12,7 +18,7 @@ const statuses = ["PROOF_SUBMITTED_PENDING_VERIFY", "PAYMENT_VERIFIED", "PAYMENT
 function mockRegs() {
   const out = [];
   for (let i = 0; i < 34; i++) {
-    const g = GAMATHON_TOURNAMENTS[i % GAMATHON_TOURNAMENTS.length];
+    const g = MOCK_GAMES[i % MOCK_GAMES.length];
     const st = g.feePkr === 0 ? "FREE_CONFIRMED" : statuses[i % statuses.length] === "FREE_CONFIRMED" ? "PAYMENT_VERIFIED" : statuses[i % statuses.length];
     out.push({
       passCode: `GM4-${(1000 + i * 37).toString(36).toUpperCase()}`,

@@ -3,6 +3,7 @@ import { verifyAdminRequest } from "@/lib/admin-auth";
 import { logoAttachment } from "@/lib/email-logo";
 import { CHAPTER_INFO_EMAIL, sendChapterEmail } from "@/lib/mailer";
 import { buildAttendeeReviewEmail } from "@/lib/registration-emails";
+import { findRegisterableEventById } from "@/lib/gamathon-config";
 import { getSiteOrigin } from "@/lib/registration-review-token";
 import {
   applyReviewDecision,
@@ -98,11 +99,13 @@ export async function POST(
     );
   }
 
+  const { event, config } = await findRegisterableEventById(updatedReg.eventId);
   const email = buildAttendeeReviewEmail(
     updatedReg,
     getSiteOrigin(request.url),
     decision as ReviewDecision,
-    decision === "decline" ? note : null
+    decision === "decline" ? note : null,
+    { event, eventInfo: config.eventInfo }
   );
 
   const emailDelivery = await sendChapterEmail({

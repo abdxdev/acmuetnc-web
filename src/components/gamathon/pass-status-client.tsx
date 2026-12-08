@@ -24,7 +24,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { CHAPTER_CONTACT_EMAIL } from "@/data/contact";
-import { GAMATHON_EVENT_INFO } from "@/data/events";
+import type { GamathonEventInfo } from "@/data/events";
+import { emptyGamathonEventInfo } from "@/lib/gamathon-config-types";
 import { downloadPassImage, printPassImage } from "@/lib/pass-image";
 import type { PaymentStatus } from "@/lib/supabase/types";
 import { formatPkr } from "@/lib/utils";
@@ -344,7 +345,11 @@ export function PassStatusFallback() {
   );
 }
 
-export function PassStatusClient() {
+export function PassStatusClient({
+  eventInfo = emptyGamathonEventInfo(),
+}: {
+  eventInfo?: GamathonEventInfo;
+}) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const initialCode = (searchParams.get("code") ?? "").trim().toUpperCase();
@@ -427,6 +432,7 @@ export function PassStatusClient() {
           ? ("arena" as const)
           : ("ochi" as const),
       isTbd: result.isTbd,
+      eventInfo,
     }
     : null;
 
@@ -645,8 +651,8 @@ export function PassStatusClient() {
                 Gamathon Arena
               </Link>
               <span className="hidden text-xs font-bold uppercase tracking-wider text-[#24196b]/85 md:inline">
-                {GAMATHON_EVENT_INFO.shortDateLabel} ·{" "}
-                {GAMATHON_EVENT_INFO.venue}
+                {eventInfo.shortDateLabel} ·{" "}
+                {eventInfo.venue}
               </span>
             </div>
 
@@ -901,6 +907,7 @@ export function PassStatusClient() {
 
             {result.isVerified ? (
               <VerifiedPhotoFrame
+                eventInfo={eventInfo}
                 attendee={{
                   passCode: result.passCode,
                   fullName: result.fullName,

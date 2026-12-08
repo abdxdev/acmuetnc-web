@@ -130,6 +130,12 @@ export default function GamathonLayout({
             >
               Contact
             </Link>
+            <Link
+              href="/admin"
+              className="hover:text-[#FF2E88] transition-colors"
+            >
+              Admin
+            </Link>
           </div>
         </div>
 

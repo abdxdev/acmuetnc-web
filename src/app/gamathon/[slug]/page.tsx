@@ -11,10 +11,7 @@ import {
   MapPin,
   Users,
 } from "lucide-react";
-import {
-  GAMATHON_TOURNAMENTS,
-  getEventRegistrationHref,
-} from "@/data/events";
+import { getEventRegistrationHref } from "@/data/events";
 import { formatPkr } from "@/lib/utils";
 import { GamathonRegistrationForm } from "@/components/gamathon/gamathon-registration-form";
 import { CopyLinkButton } from "@/components/copy-link-button";
@@ -27,14 +24,23 @@ import {
   serializeJsonLd,
 } from "@/lib/seo";
 
-export function generateStaticParams() {
-  return GAMATHON_TOURNAMENTS.map((item) => ({ slug: item.slug }));
+const PLACEHOLDER_SLUG = "__placeholder__";
+
+export async function generateStaticParams() {
+  const { tournaments } = await getGamathonConfig();
+  if (tournaments.length === 0) {
+    return [{ slug: PLACEHOLDER_SLUG }];
+  }
+  return tournaments.map((item) => ({ slug: item.slug }));
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/gamathon/[slug]">): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === PLACEHOLDER_SLUG) {
+    return { title: "Tournament Not Found | ACM UET NC" };
+  }
   const { tournaments } = await getGamathonConfig();
   const game = tournaments.find((item) => item.slug === slug);
   if (!game) {
@@ -79,6 +85,7 @@ export default async function GamathonBracketPage({
   params,
 }: PageProps<"/gamathon/[slug]">) {
   const { slug } = await params;
+  if (slug === PLACEHOLDER_SLUG) notFound();
   const config = await getGamathonConfig();
   const { eventInfo, tournaments } = config;
   const game = tournaments.find((item) => item.slug === slug);
@@ -289,27 +296,13 @@ export default async function GamathonBracketPage({
                 Last date to register · {eventInfo.registrationDeadlineLabel}
               </span>
             </div>
-
-            <span
-              className={`inline-flex w-fit shrink-0 items-center gap-2 rounded-full border px-4 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider ${isTbd
-                  ? "border-white/15 bg-white/[0.04] text-white/45"
-                  : "border-[#FF2E88]/45 bg-[#1b0e2a] text-[#FFC2A9]"
-                }`}
-            >
-              <span
-                className={`h-2 w-2 rounded-full ${isTbd ? "bg-white/30" : "bg-[#34d399]"}`}
-                aria-hidden="true"
-              />
-              {isTbd
-                ? "Registration Opens Soon"
-                : `Registration Open · ${eventInfo.shortDeadlineLabel}`}
-            </span>
           </div>
 
           <GamathonRegistrationForm
             key={game.id}
             event={game}
             eventInfo={eventInfo}
+            payment={config.payment}
             showPassPreview
           />
         </div>

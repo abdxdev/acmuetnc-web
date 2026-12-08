@@ -1,5 +1,3 @@
-import { ALL_REGISTERABLE_EVENTS, GAMATHON_EVENT_INFO } from "@/data/events";
-
 /**
  * Event-wise structure for the admin console.
  *
@@ -39,7 +37,7 @@ const KNOWN_PROGRAMS: Record<string, Omit<ProgramMeta, "id">> = {
     subLabel: "Games",
     subSingular: "game",
     accent: "#FF2E88",
-    tagline: `${GAMATHON_EVENT_INFO.shortDateLabel} · ${GAMATHON_EVENT_INFO.shortVenue}`,
+    tagline: "",
     statusHref: (passCode) =>
       `/gamathon/status?code=${encodeURIComponent(passCode)}`,
   },
@@ -104,23 +102,12 @@ export interface BracketMeta {
   order: number;
 }
 
-export const CATALOG_BRACKETS: BracketMeta[] = ALL_REGISTERABLE_EVENTS.map(
-  (event, order) => ({
-    id: event.id,
-    programId: event.category,
-    name: event.shortName,
-    accent: event.accentHex,
-    detail: event.formatLabel,
-    order,
-  })
-);
+export const CATALOG_BRACKETS: BracketMeta[] = [];
 
-const BRACKET_BY_ID = new Map(CATALOG_BRACKETS.map((b) => [b.id, b]));
+const BRACKET_BY_ID = new Map<string, BracketMeta>();
 
 /** Program ids in catalog order, so empty-but-planned events still get a tab. */
-export const CATALOG_PROGRAM_IDS: string[] = Array.from(
-  new Set(CATALOG_BRACKETS.map((b) => b.programId))
-);
+export const CATALOG_PROGRAM_IDS: string[] = ["gamathon"];
 
 /**
  * Resolves display data for a registration's event. Falls back to what the
