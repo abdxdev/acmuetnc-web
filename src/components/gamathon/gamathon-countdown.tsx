@@ -2,9 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { Calendar, Clock, MapPin } from "lucide-react";
-import { GAMATHON_EVENT_INFO } from "@/data/events";
-
-const TARGET_MS = Date.parse(GAMATHON_EVENT_INFO.targetIso);
+import { GAMATHON_EVENT_INFO, type GamathonEventInfo } from "@/data/events";
 
 function subscribeToSecond(onStoreChange: () => void) {
   const id = window.setInterval(onStoreChange, 1000);
@@ -27,9 +25,12 @@ interface TimeLeft {
   isLive: boolean;
 }
 
-function computeTimeLeft(nowSec: number | null): TimeLeft | null {
-  if (nowSec === null) return null;
-  const diffSec = Math.floor(TARGET_MS / 1000) - nowSec;
+function computeTimeLeft(
+  nowSec: number | null,
+  targetMs: number
+): TimeLeft | null {
+  if (nowSec === null || !Number.isFinite(targetMs)) return null;
+  const diffSec = Math.floor(targetMs / 1000) - nowSec;
   if (diffSec <= 0) {
     return { days: 0, hours: 0, minutes: 0, seconds: 0, isLive: true };
   }
@@ -46,15 +47,17 @@ function pad2(n: number): string {
 
 export function GamathonCountdown({
   variant = "hero",
+  eventInfo = GAMATHON_EVENT_INFO,
 }: {
   variant?: "hero" | "compact" | "pill";
+  eventInfo?: GamathonEventInfo;
 }) {
   const nowSec = useSyncExternalStore(
     subscribeToSecond,
     getClientSecondSnapshot,
     getServerSecondSnapshot
   );
-  const left = computeTimeLeft(nowSec);
+  const left = computeTimeLeft(nowSec, Date.parse(eventInfo.targetIso));
 
   if (variant === "pill") {
     if (!left) return null;
@@ -77,7 +80,7 @@ export function GamathonCountdown({
       <div className="inline-flex flex-wrap items-center gap-2.5 rounded-full border border-[#FF2E88]/45 bg-[#120b38]/90 px-4 py-1.5 text-xs text-white">
         <span className="inline-flex items-center gap-1.5 font-semibold text-[#FFD6B8]">
           <Clock className="h-3.5 w-3.5 text-[#FF2E88]" aria-hidden="true" />
-          <span>{GAMATHON_EVENT_INFO.shortDateLabel}</span>
+          <span>{eventInfo.shortDateLabel}</span>
         </span>
         <span aria-hidden="true" className="text-white/30">
           |
@@ -113,11 +116,11 @@ export function GamathonCountdown({
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-b border-white/15 pb-3 text-xs">
           <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-[#FFD6B8]">
             <Calendar className="h-3.5 w-3.5 text-[#FF2E88]" aria-hidden="true" />
-            <span>{GAMATHON_EVENT_INFO.dateLabel}</span>
+            <span>{eventInfo.dateLabel}</span>
           </span>
           <span className="inline-flex items-center gap-1.5 font-semibold text-white/85">
             <MapPin className="h-3.5 w-3.5 text-[#FF8B9A]" aria-hidden="true" />
-            <span>{GAMATHON_EVENT_INFO.venue}</span>
+            <span>{eventInfo.venue}</span>
           </span>
         </div>
 
@@ -145,6 +148,16 @@ export function GamathonCountdown({
             ))}
           </div>
         )}
+
+        <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-white/12 pt-3">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest text-[#FFC2A9]">
+            <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+            Last date to register
+          </span>
+          <span className="rounded-full bg-[#FF2E88] px-3 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-white">
+            {eventInfo.registrationDeadlineLabel}
+          </span>
+        </div>
       </div>
     </div>
   );

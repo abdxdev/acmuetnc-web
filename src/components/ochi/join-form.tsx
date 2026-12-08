@@ -66,6 +66,7 @@ export function OchiJoinForm() {
   const [semester, setSemester] = useState("");
   const [portfolioUrl, setPortfolioUrl] = useState("");
   const [motivation, setMotivation] = useState("");
+  const [website, setWebsite] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -95,6 +96,7 @@ export function OchiJoinForm() {
           semester: semester.trim(),
           portfolioUrl: portfolioUrl.trim(),
           motivation: motivation.trim(),
+          website,
         }),
       });
       const data = await res.json();
@@ -132,6 +134,7 @@ export function OchiJoinForm() {
     setSemester("");
     setPortfolioUrl("");
     setMotivation("");
+    setWebsite("");
     setErrorMsg(null);
   };
 
@@ -234,6 +237,18 @@ export function OchiJoinForm() {
     <section className="w-full ochi-px py-8 md:py-14">
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] gap-10 items-start">
         <form onSubmit={handleSubmit} noValidate className="space-y-8">
+          <div className="sr-only" aria-hidden="true">
+            <label htmlFor="join-website">Website</label>
+            <input
+              id="join-website"
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+            />
+          </div>
           <fieldset>
             <legend className="text-xs font-medium uppercase tracking-widest text-[#A3A3A3] mb-3">
               Select Chapter Wing

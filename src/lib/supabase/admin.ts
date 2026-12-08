@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./types";
 
 export const PAYMENT_PROOFS_BUCKET = "payment-proofs";
+export const GAMATHON_ASSETS_BUCKET = "gamathon-assets";
 
 let cachedAdminClient: SupabaseClient<Database> | null = null;
 let cachedConfigSignature: string | null = null;

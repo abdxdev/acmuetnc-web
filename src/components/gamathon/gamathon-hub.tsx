@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
 import {
   ArrowUpRight,
+  Banknote,
   Calendar,
   FileText,
   Globe,
@@ -16,12 +17,13 @@ import {
   Search,
   Sparkles,
   Store,
-  Trophy,
 } from "lucide-react";
 import {
   GAMATHON_EVENT_INFO,
   GAMATHON_TOURNAMENTS,
   getEventRegistrationHref,
+  type ChapterEvent,
+  type GamathonEventInfo,
 } from "@/data/events";
 import { formatPkr } from "@/lib/utils";
 import { CHAPTER_CONTACT_EMAIL } from "@/data/contact";
@@ -30,22 +32,28 @@ import { CopyLinkButton } from "@/components/copy-link-button";
 import { InstagramIcon } from "@/components/instagram-icon";
 import { GamathonCountdown } from "./gamathon-countdown";
 
-function BracketsExplorer() {
+function BracketsExplorer({
+  eventInfo,
+  tournaments,
+}: {
+  eventInfo: GamathonEventInfo;
+  tournaments: ChapterEvent[];
+}) {
   const searchParams = useSearchParams();
   const urlQuery = searchParams.get("q") ?? "";
   const [localFilter, setLocalFilter] = useState("");
   const activeQuery = (localFilter || urlQuery).trim().toLowerCase();
 
   const visibleTournaments = useMemo(() => {
-    if (!activeQuery) return GAMATHON_TOURNAMENTS;
-    return GAMATHON_TOURNAMENTS.filter(
+    if (!activeQuery) return tournaments;
+    return tournaments.filter(
       (t) =>
         t.name.toLowerCase().includes(activeQuery) ||
         t.shortName.toLowerCase().includes(activeQuery) ||
         t.subtitle.toLowerCase().includes(activeQuery) ||
         t.formatLabel.toLowerCase().includes(activeQuery)
     );
-  }, [activeQuery]);
+  }, [activeQuery, tournaments]);
 
   return (
     <section
@@ -66,6 +74,10 @@ function BracketsExplorer() {
             registration link. Pick your title below to reserve your solo slot or
             squad roster.
           </p>
+          <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#FF2E88]/45 bg-[#FF2E88]/15 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#FFC2A9]">
+            <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+            Last date to register · {eventInfo.registrationDeadlineLabel}
+          </span>
         </div>
 
         <div className="flex items-center gap-2 rounded-full border border-white/25 bg-[#18104a] px-4 py-2 w-full md:w-72">
@@ -114,7 +126,7 @@ function BracketsExplorer() {
                   {feeBadge}
                 </span>
                 {game.sponsored && (
-                  <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-[#FDB913]/60 bg-[#18104a]/92 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#FDB913] shadow-sm">
+                  <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#FDB913] to-[#FF8B3D] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-[#18104a] shadow-[0_2px_12px_rgba(253,185,19,0.35)]">
                     <Sparkles className="h-3 w-3" aria-hidden="true" />
                     Sponsored
                   </span>
@@ -146,8 +158,8 @@ function BracketsExplorer() {
                     </p>
                     {game.prizePoolOrPerks && (
                       <p className="flex items-center gap-2">
-                        <Trophy className="h-3.5 w-3.5 text-[#FFD6B8]" aria-hidden="true" />
-                        <span className="font-semibold text-[#FFD6B8]">Prize: {game.prizePoolOrPerks}</span>
+                        <Banknote className="h-3.5 w-3.5 text-[#FFD6B8]" aria-hidden="true" />
+                        <span className="font-semibold text-[#FFD6B8]">Cash Prize: {game.prizePoolOrPerks}</span>
                       </p>
                     )}
                   </div>
@@ -171,10 +183,12 @@ function BracketsExplorer() {
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
                     )}
-                    {game.ruleBook && (
+                    {game.ruleBook?.pdfHref && (
                       <a
                         href={game.ruleBook.pdfHref}
                         download={game.ruleBook.pdfFilename}
+                        target={game.ruleBook.pdfHref.startsWith("http") ? "_blank" : undefined}
+                        rel={game.ruleBook.pdfHref.startsWith("http") ? "noopener noreferrer" : undefined}
                         title={`Download ${game.name} Official Rule Book (PDF)`}
                         className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/25 bg-[#24196b]/80 px-3.5 text-xs font-bold uppercase tracking-wider text-[#FFD6B8] hover:border-[#FFD6B8] hover:text-white transition-colors"
                       >
@@ -195,43 +209,44 @@ function BracketsExplorer() {
         })}
       </div>
 
-      {/* Stalls Welcome Banner */}
-      <div className="mt-12 rounded-2xl border border-[#FFC2A9]/35 bg-gradient-to-r from-[#18104a] via-[#2b1d7a] to-[#18104a] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="max-w-2xl">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFC2A9]/40 bg-[#FF2E88]/20 px-3.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#FFC2A9]">
-            <Store className="h-3.5 w-3.5 text-[#FF2E88]" aria-hidden="true" />
-            Food · Merch · Gaming &amp; Campus Stalls
-          </span>
-          <h3 className="mt-3 gamathon-climate text-2xl sm:text-3xl uppercase text-white leading-tight">
-            Stalls Are Welcome at Gamathon 4.0
-          </h3>
-          <p className="mt-2.5 text-xs sm:text-sm text-white/80 leading-relaxed">
-            Want to set up a food, snacks, gaming merch, art, or tech stall on{" "}
-            <strong className="text-white">22 December</strong> at{" "}
-            {GAMATHON_EVENT_INFO.venue}? Student businesses and external vendors
-            are welcome — reach out directly to reserve your stall space.
-          </p>
-        </div>
+      {/* Stalls Welcome Banner (toggled & configured from /admin) */}
+      {eventInfo.stallsAllowed && (
+        <div className="mt-12 rounded-2xl border border-[#FFC2A9]/35 bg-gradient-to-r from-[#18104a] via-[#2b1d7a] to-[#18104a] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFC2A9]/40 bg-[#FF2E88]/20 px-3.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#FFC2A9]">
+              <Store className="h-3.5 w-3.5 text-[#FF2E88]" aria-hidden="true" />
+              Food · Merch · Gaming &amp; Campus Stalls
+            </span>
+            <h3 className="mt-3 gamathon-climate text-2xl sm:text-3xl uppercase text-white leading-tight">
+              {eventInfo.stallsHeadline}
+            </h3>
+            <p className="mt-2.5 text-xs sm:text-sm text-white/80 leading-relaxed">
+              {eventInfo.stallsDescription}
+            </p>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <a
-            href={formatPhoneHref(GAMATHON_EVENT_INFO.stallsContactPhone)}
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-[#FF2E88] px-5 font-mono text-xs sm:text-sm font-bold tabular-data text-white shadow-[0_6px_20px_rgba(255,46,136,0.35)] transition-colors hover:bg-[#ff4997]"
-          >
-            <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{GAMATHON_EVENT_INFO.stallsContactPhone}</span>
-          </a>
-          <a
-            href={`https://wa.me/${GAMATHON_EVENT_INFO.stallsContactPhone.replace(/\D/g, "")}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-11 items-center gap-2 rounded-full border border-[#25D366]/55 bg-[#25D366]/15 px-5 text-xs font-bold uppercase tracking-wider text-[#86efac] transition-colors hover:bg-[#25D366] hover:text-[#07200f]"
-          >
-            <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>WhatsApp for Stalls</span>
-          </a>
+          {eventInfo.stallsContactPhone && (
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <a
+                href={formatPhoneHref(eventInfo.stallsContactPhone)}
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-[#FF2E88] px-5 font-mono text-xs sm:text-sm font-bold tabular-data text-white shadow-[0_6px_20px_rgba(255,46,136,0.35)] transition-colors hover:bg-[#ff4997]"
+              >
+                <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{eventInfo.stallsContactPhone}</span>
+              </a>
+              <a
+                href={`https://wa.me/${eventInfo.stallsContactPhone.replace(/\D/g, "")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-[#25D366]/55 bg-[#25D366]/15 px-5 text-xs font-bold uppercase tracking-wider text-[#86efac] transition-colors hover:bg-[#25D366] hover:text-[#07200f]"
+              >
+                <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>WhatsApp for Stalls</span>
+              </a>
+            </div>
+          )}
         </div>
-      </div>
+      )}
 
       {/* Secondary Hardware Banner featuring PSD Cutouts */}
       <div className="mt-6 rounded-2xl border border-white/20 bg-gradient-to-r from-[#312188] via-[#4633B0] to-[#24196b] p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
@@ -266,7 +281,13 @@ function BracketsExplorer() {
   );
 }
 
-export function GamathonHub() {
+export function GamathonHub({
+  eventInfo = GAMATHON_EVENT_INFO,
+  tournaments = GAMATHON_TOURNAMENTS,
+}: {
+  eventInfo?: GamathonEventInfo;
+  tournaments?: ChapterEvent[];
+}) {
   return (
     <>
       {/* Game Night / gamathon.psd Inspired Cosmic Indigo Hero */}
@@ -344,7 +365,7 @@ export function GamathonHub() {
             </div>
 
             {/* Live Gamathon 4.0 Countdown & Venue Card */}
-            <GamathonCountdown variant="hero" />
+            <GamathonCountdown variant="hero" eventInfo={eventInfo} />
 
             {/* Bottom Metadata Strip */}
             <div className="mt-6 flex flex-wrap items-center gap-4">
@@ -358,8 +379,8 @@ export function GamathonHub() {
               </div>
 
               <p className="text-xs sm:text-sm text-white/75 leading-relaxed max-w-md">
-                {GAMATHON_TOURNAMENTS.length} competitive gaming brackets hosted
-                at {GAMATHON_EVENT_INFO.venue}. Lock your slot now.
+                {tournaments.length} competitive gaming brackets hosted
+                at {eventInfo.venue}. Lock your slot now.
               </p>
             </div>
           </div>
@@ -409,7 +430,7 @@ export function GamathonHub() {
                 <Globe className="h-4 w-4" aria-hidden="true" />
               </Link>
               <span className="ml-2 text-xs font-bold uppercase tracking-wider text-[#24196b]/85 hidden md:inline">
-                {GAMATHON_EVENT_INFO.shortDateLabel} · {GAMATHON_EVENT_INFO.venue}
+                {eventInfo.shortDateLabel} · {eventInfo.shortDeadlineLabel} · {eventInfo.venue}
               </span>
             </div>
 
@@ -438,7 +459,7 @@ export function GamathonHub() {
           </div>
         }
       >
-        <BracketsExplorer />
+        <BracketsExplorer eventInfo={eventInfo} tournaments={tournaments} />
       </Suspense>
     </>
   );

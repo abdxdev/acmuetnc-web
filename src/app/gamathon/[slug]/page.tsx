@@ -4,27 +4,23 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
+  Banknote,
   BookOpen,
   Calendar,
-  Check,
-  ChevronDown,
   Download,
-  FileText,
   MapPin,
-  Trophy,
   Users,
 } from "lucide-react";
 import {
-  GAMATHON_GENERAL_RULES,
   GAMATHON_TOURNAMENTS,
   getEventRegistrationHref,
-  getGamathonBySlug,
 } from "@/data/events";
 import { formatPkr } from "@/lib/utils";
 import { GamathonRegistrationForm } from "@/components/gamathon/gamathon-registration-form";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { GamathonCountdown } from "@/components/gamathon/gamathon-countdown";
 import { GAMATHON_ORIGIN } from "@/lib/domains";
+import { getGamathonConfig } from "@/lib/gamathon-config";
 import {
   buildBreadcrumbJsonLd,
   buildTournamentEventJsonLd,
@@ -39,14 +35,17 @@ export async function generateMetadata({
   params,
 }: PageProps<"/gamathon/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const game = getGamathonBySlug(slug);
+  const { tournaments } = await getGamathonConfig();
+  const game = tournaments.find((item) => item.slug === slug);
   if (!game) {
     return { title: "Tournament Not Found | ACM UET NC" };
   }
   const canonical = `${GAMATHON_ORIGIN}/${game.slug}`;
   const title = `${game.name} Registration | Gamathon 4.0 — ACM UET NC`;
   const description = `${game.subtitle}. ${game.formatLabel}. ${game.feeNote} Official Gamathon 4.0 tournament registration at UET New Campus.`;
-  const imageUrl = `${GAMATHON_ORIGIN}${game.image}`;
+  const imageUrl = game.image.startsWith("http")
+    ? game.image
+    : `${GAMATHON_ORIGIN}${game.image}`;
   return {
     title,
     description,
@@ -80,7 +79,9 @@ export default async function GamathonBracketPage({
   params,
 }: PageProps<"/gamathon/[slug]">) {
   const { slug } = await params;
-  const game = getGamathonBySlug(slug);
+  const config = await getGamathonConfig();
+  const { eventInfo, tournaments } = config;
+  const game = tournaments.find((item) => item.slug === slug);
   if (!game) notFound();
 
   const currentHref = getEventRegistrationHref(game);
@@ -97,7 +98,7 @@ export default async function GamathonBracketPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: serializeJsonLd(buildTournamentEventJsonLd(game)),
+          __html: serializeJsonLd(buildTournamentEventJsonLd(game, eventInfo)),
         }}
       />
       <script
@@ -118,7 +119,7 @@ export default async function GamathonBracketPage({
           </Link>
 
           <div className="flex flex-wrap items-center gap-3">
-            <GamathonCountdown variant="compact" />
+            <GamathonCountdown variant="compact" eventInfo={eventInfo} />
             <CopyLinkButton
               path={currentHref}
               label="Copy Form Link"
@@ -132,7 +133,7 @@ export default async function GamathonBracketPage({
           aria-label="Gamathon tournament registration links"
           className="mt-5 flex items-center gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {GAMATHON_TOURNAMENTS.map((item) => {
+          {tournaments.map((item) => {
             const active = item.slug === game.slug;
             return (
               <Link
@@ -194,18 +195,18 @@ export default async function GamathonBracketPage({
                   {game.prizePoolOrPerks && (
                     <div>
                       <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/55">
-                        <Trophy className="h-3.5 w-3.5 text-[#FFD6B8]" aria-hidden="true" />
-                        Prize
+                        <Banknote className="h-3.5 w-3.5 text-[#FFD6B8]" aria-hidden="true" />
+                        Cash Prize
                       </span>
                       <p className="mt-1 text-xs font-bold text-white leading-snug">
-                        {game.prizePoolOrPerks.split(" + ")[0]}
+                        {game.prizePoolOrPerks}
                       </p>
                     </div>
                   )}
                   <div>
                     <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/55">
                       <Users className="h-3.5 w-3.5 text-[#FF2E88]" aria-hidden="true" />
-                      Format
+                      Players
                     </span>
                     <p className="mt-1 text-xs font-bold text-white leading-snug">
                       {game.formatLabel.split(" · ")[0]}
@@ -232,49 +233,30 @@ export default async function GamathonBracketPage({
                 </div>
               </div>
 
-              {/* Clean Collapsible Rules Toggle + Official Rule Book PDF */}
-              <div className="space-y-3">
-                <details className="group rounded-xl border border-white/14 bg-[#1b1252]/65 px-4 py-3">
-                  <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-bold uppercase tracking-wider text-[#FFD6B8] [&::-webkit-details-marker]:hidden">
-                    <span>Bracket Rules &amp; Check-In ({game.rules.length})</span>
-                    <ChevronDown
-                      className="h-4 w-4 text-white/70 transition-transform duration-200 group-open:rotate-180"
-                      aria-hidden="true"
-                    />
-                  </summary>
-                  <ul className="mt-3 space-y-2 border-t border-white/10 pt-3 text-xs text-white/80 leading-relaxed">
-                    {game.rules.map((rule) => (
-                      <li key={rule} className="flex items-start gap-2">
-                        <Check
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF2E88]"
-                          aria-hidden="true"
-                        />
-                        <span>{rule}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-
-                {game.ruleBook && (
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <a
-                      href={game.ruleBook.pdfHref}
-                      download={game.ruleBook.pdfFilename}
-                      className="inline-flex items-center gap-2 rounded-full bg-[#FF2E88] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#ff4997]"
-                    >
-                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Download Rule Book (PDF)</span>
-                    </a>
-                    <a
-                      href="#official-rules"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#1b1252]/80 px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#FFD6B8] transition-colors hover:border-[#FFD6B8] hover:text-white"
-                    >
-                      <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Read Full Rules</span>
-                    </a>
-                  </div>
-                )}
-              </div>
+              {/* Official Rule Book PDF actions */}
+              {game.ruleBook?.pdfHref && (
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <a
+                    href={game.ruleBook.pdfHref}
+                    download={game.ruleBook.pdfFilename}
+                    target={game.ruleBook.pdfHref.startsWith("http") ? "_blank" : undefined}
+                    rel={game.ruleBook.pdfHref.startsWith("http") ? "noopener noreferrer" : undefined}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#FF2E88] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#ff4997]"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Download Rule Book (PDF)</span>
+                  </a>
+                  <a
+                    href={game.ruleBook.pdfHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#1b1252]/80 px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#FFD6B8] transition-colors hover:border-[#FFD6B8] hover:text-white"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Open PDF</span>
+                  </a>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -302,6 +284,10 @@ export default async function GamathonBracketPage({
                 Fill the form like a quick chat — we&apos;ll issue your{" "}
                 {game.shortName} pass the moment you submit.
               </p>
+              <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#FF2E88]/45 bg-[#FF2E88]/15 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#FFC2A9]">
+                <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                Last date to register · {eventInfo.registrationDeadlineLabel}
+              </span>
             </div>
 
             <span
@@ -314,132 +300,19 @@ export default async function GamathonBracketPage({
                 className={`h-2 w-2 rounded-full ${isTbd ? "bg-white/30" : "bg-[#34d399]"}`}
                 aria-hidden="true"
               />
-              {isTbd ? "Registration Opens Soon" : "Registration Open"}
+              {isTbd
+                ? "Registration Opens Soon"
+                : `Registration Open · ${eventInfo.shortDeadlineLabel}`}
             </span>
           </div>
 
-          <GamathonRegistrationForm key={game.id} event={game} showPassPreview />
+          <GamathonRegistrationForm
+            key={game.id}
+            event={game}
+            eventInfo={eventInfo}
+            showPassPreview
+          />
         </div>
-
-        {/* Full Official Rule Book Section */}
-        {game.ruleBook && (
-          <section
-            id="official-rules"
-            aria-labelledby="official-rules-heading"
-            className="mt-8 scroll-mt-24 rounded-[22px] border border-white/18 bg-[#140d3b]/95 p-6 sm:p-8 lg:p-10 shadow-2xl"
-          >
-            <div className="flex flex-col justify-between gap-6 border-b border-white/15 pb-7 lg:flex-row lg:items-end">
-              <div className="max-w-2xl">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF2E88]/45 bg-[#FF2E88]/15 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#FFC2A9]">
-                  <FileText className="h-3.5 w-3.5 text-[#FF2E88]" aria-hidden="true" />
-                  Official Rule Book
-                </span>
-                <h2
-                  id="official-rules-heading"
-                  className="mt-3 gamathon-climate gamathon-sunset-text text-2xl sm:text-4xl uppercase leading-tight"
-                >
-                  {game.name} Rules &amp; Format
-                </h2>
-                <p className="mt-3 text-sm sm:text-base text-white/80 leading-relaxed">
-                  {game.ruleBook.summary}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <a
-                  href={game.ruleBook.pdfHref}
-                  download={game.ruleBook.pdfFilename}
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-[#FF2E88] px-5 text-xs font-bold uppercase tracking-wider text-white shadow-[0_6px_20px_rgba(255,46,136,0.35)] transition-colors hover:bg-[#ff4997]"
-                >
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                  <span>Download PDF Rule Book</span>
-                </a>
-                <a
-                  href={game.ruleBook.pdfHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-11 items-center gap-2 rounded-full border border-white/25 bg-[#1b1252]/80 px-5 text-xs font-bold uppercase tracking-wider text-white/90 transition-colors hover:border-[#FFD6B8] hover:text-[#FFD6B8]"
-                >
-                  <BookOpen className="h-4 w-4" aria-hidden="true" />
-                  <span>Open in Browser</span>
-                </a>
-              </div>
-            </div>
-
-            {/* Quick Facts Strip */}
-            {game.ruleBook.quickFacts && game.ruleBook.quickFacts.length > 0 && (
-              <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {game.ruleBook.quickFacts.map((fact) => (
-                  <div
-                    key={fact.label}
-                    className="rounded-xl border border-white/12 bg-[#1b1252]/75 px-4 py-3.5"
-                  >
-                    <dt className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#FFC2A9]">
-                      {fact.label}
-                    </dt>
-                    <dd className="mt-1.5 text-xs sm:text-sm font-bold text-white leading-snug">
-                      {fact.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-
-            {/* Game-Specific Rule Sections */}
-            <div className="mt-7 grid grid-cols-1 gap-5 lg:grid-cols-3">
-              {game.ruleBook.sections.map((section, idx) => (
-                <article
-                  key={section.title}
-                  className="rounded-2xl border border-white/14 bg-[#18104a]/80 p-5 sm:p-6"
-                >
-                  <div className="flex items-center gap-2.5 border-b border-white/12 pb-3">
-                    <span className="font-mono text-xs font-bold text-[#FF2E88] tabular-data">
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
-                    <h3 className="text-sm sm:text-base font-extrabold uppercase tracking-wide text-white">
-                      {section.title}
-                    </h3>
-                  </div>
-                  <ul className="mt-4 space-y-2.5 text-xs sm:text-sm text-white/80 leading-relaxed">
-                    {section.items.map((item) => (
-                      <li key={item} className="flex items-start gap-2.5">
-                        <Check
-                          className="mt-1 h-3.5 w-3.5 shrink-0 text-[#FF2E88]"
-                          aria-hidden="true"
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              ))}
-            </div>
-
-            {/* Collapsible General Gamathon 4.0 Rules */}
-            <details className="group mt-6 rounded-2xl border border-white/14 bg-[#1b1252]/60 px-5 py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#FFD6B8] [&::-webkit-details-marker]:hidden">
-                <span>
-                  General Gamathon 4.0 Rules — Applies to All Competitions (
-                  {GAMATHON_GENERAL_RULES.length})
-                </span>
-                <ChevronDown
-                  className="h-4 w-4 shrink-0 text-white/75 transition-transform duration-200 group-open:rotate-180"
-                  aria-hidden="true"
-                />
-              </summary>
-              <ol className="mt-4 grid grid-cols-1 gap-3 border-t border-white/10 pt-4 text-xs sm:text-sm text-white/80 leading-relaxed md:grid-cols-2">
-                {GAMATHON_GENERAL_RULES.map((rule, idx) => (
-                  <li key={rule} className="flex items-start gap-2.5">
-                    <span className="font-mono text-xs font-bold text-[#FF2E88] tabular-data shrink-0 pt-0.5">
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
-                    <span>{rule}</span>
-                  </li>
-                ))}
-              </ol>
-            </details>
-          </section>
-        )}
       </div>
     </main>
   );

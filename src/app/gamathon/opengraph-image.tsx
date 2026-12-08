@@ -115,7 +115,7 @@ export default async function GamathonOpenGraphImage() {
               lineHeight: 1.35,
             }}
           >
-            PUBG (Squad) · Tekken 7 · FIFA · BLUR · Table Tennis · Chess · Ludo
+            PUBG Mobile · Tekken 7 · FIFA · BLUR · Table Tennis · Chess · Ludo
             · Scavenger Hunt · Human Ludo · Dart
           </div>
         </div>

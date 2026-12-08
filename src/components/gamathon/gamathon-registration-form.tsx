@@ -26,6 +26,7 @@ import {
   PAYMENT_TREASURY,
   UET_NEW_CAMPUS_LABEL,
   type ChapterEvent,
+  type GamathonEventInfo,
 } from "@/data/events";
 import {
   useEventRegistration,
@@ -52,6 +53,12 @@ const UNDERLINE =
 const LEGEND =
   "text-xs font-medium uppercase tracking-widest text-[#d4cdf4]";
 
+function sanitizePubgUidInput(raw: string): string {
+  const match = raw.match(/\d{8,12}/);
+  if (match && /[^\d\s]/.test(raw)) return match[0];
+  return raw.replace(/\D/g, "").slice(0, 12);
+}
+
 function SentenceField({
   id,
   lead,
@@ -60,6 +67,7 @@ function SentenceField({
   onChange,
   placeholder,
   type = "text",
+  inputMode,
   required = false,
   mono = false,
   autoComplete,
@@ -72,6 +80,7 @@ function SentenceField({
   onChange: (value: string) => void;
   placeholder: string;
   type?: "text" | "email" | "tel";
+  inputMode?: "text" | "numeric" | "email" | "tel";
   required?: boolean;
   mono?: boolean;
   autoComplete?: string;
@@ -85,6 +94,7 @@ function SentenceField({
       <input
         id={id}
         type={type}
+        inputMode={inputMode}
         required={required}
         autoComplete={autoComplete}
         value={value}
@@ -126,12 +136,14 @@ function SectionHead({
 
 interface GamathonRegistrationFormProps {
   event: ChapterEvent;
+  eventInfo?: GamathonEventInfo;
   showPassPreview?: boolean;
   onSuccess?: (pass: IssuedPass) => void;
 }
 
 export function GamathonRegistrationForm({
   event,
+  eventInfo = GAMATHON_EVENT_INFO,
   showPassPreview = true,
   onSuccess,
 }: GamathonRegistrationFormProps) {
@@ -226,7 +238,7 @@ export function GamathonRegistrationForm({
               </p>
             </div>
             <a
-              href={GAMATHON_EVENT_INFO.whatsappGroupUrl}
+              href={eventInfo.whatsappGroupUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-[#081c10] transition-opacity hover:opacity-90"
@@ -376,6 +388,7 @@ export function GamathonRegistrationForm({
   // Plain constants (no render-time mutation) so numbering is stable under the
   // React Compiler: solo events are 01 + 02, team events are 01 + 02 + 03.
   const isTeamEvent = event.teamMode !== "solo";
+  const isPubg = event.slug.toLowerCase().includes("pubg");
   const playerStep = "01";
   const rosterStep = isTeamEvent ? "02" : null;
   const paymentStep = isTeamEvent ? "03" : "02";
@@ -536,10 +549,13 @@ export function GamathonRegistrationForm({
                 id={`${uid}-tag`}
                 lead={`My ${event.gameTagLabel || "in-game ID"} is`}
                 mono
+                inputMode={isPubg ? "numeric" : undefined}
                 placeholder={`${event.gameTagPlaceholder || "PlayerTag"}*`}
                 required
                 value={gameTag}
-                onChange={setGameTag}
+                onChange={(v) =>
+                  setGameTag(isPubg ? sanitizePubgUidInput(v) : v)
+                }
               />
             )}
           </div>
@@ -569,7 +585,9 @@ export function GamathonRegistrationForm({
               />
 
               <div>
-                <p className={`${LEGEND} mb-4`}>Teammates</p>
+                <p className={`${LEGEND} mb-4`}>
+                  {isPubg ? "Teammates (PUBG UIDs only)" : "Teammates"}
+                </p>
                 <div className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
                   {teammates.map((member, idx) => {
                     const isRequired = idx + 2 <= event.minTeamSize;
@@ -580,20 +598,32 @@ export function GamathonRegistrationForm({
                           className="shrink-0 pb-2.5 font-mono text-xs font-bold text-[#FF8B9A]"
                         >
                           P{idx + 2}
-                          <span className="sr-only"> name and in-game name</span>
+                          <span className="sr-only">
+                            {isPubg ? " PUBG Character UID" : " name and in-game name"}
+                          </span>
                         </label>
                         <input
                           id={`${uid}-m-${idx}`}
                           type="text"
+                          inputMode={isPubg ? "numeric" : undefined}
                           required={isRequired}
                           value={member}
-                          onChange={(e) => setTeammate(idx, e.target.value)}
-                          placeholder={
-                            isUetNewCampusOnly
-                              ? `Name · UET Reg. No · UID${isRequired ? "*" : " (optional)"}`
-                              : `Name · IGN / UID${isRequired ? "*" : " (optional)"}`
+                          onChange={(e) =>
+                            setTeammate(
+                              idx,
+                              isPubg
+                                ? sanitizePubgUidInput(e.target.value)
+                                : e.target.value
+                            )
                           }
-                          className={UNDERLINE}
+                          placeholder={
+                            isPubg
+                              ? `PUBG UID only (e.g. 5148293012)${isRequired ? "*" : " (optional)"}`
+                              : isUetNewCampusOnly
+                                ? `Name · UET Reg. No · UID${isRequired ? "*" : " (optional)"}`
+                                : `Name · IGN / UID${isRequired ? "*" : " (optional)"}`
+                          }
+                          className={`${UNDERLINE} ${isPubg ? "font-mono" : ""}`}
                         />
                       </div>
                     );
@@ -882,10 +912,10 @@ export function GamathonRegistrationForm({
 
           {/* Submit row */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/20 pt-6">
-            <p className="text-xs text-white/60">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-white/60">
               {registrationClosed
                 ? "Registration will open once bracket details are announced."
-                : "Instant Event Pass issued on submission."}
+                : `Instant Event Pass on submission · Last date to register: ${eventInfo.registrationDeadlineLabel}`}
             </p>
             <OchiButton
               type="submit"

@@ -74,7 +74,7 @@ const { MAIN_ORIGIN } = await import("../src/lib/domains.ts");
 const tekken = {
   passCode: "GM26-A1B2C3",
   submittedAt: "2026-12-06T12:14:00.000Z",
-  eventId: "gamathon-tekken7",
+  eventId: "gamathon-tekken-7",
   eventName: "Tekken 7",
   category: "gamathon",
   trackLabel: null,
@@ -96,8 +96,8 @@ const tekken = {
 const pubg = {
   ...tekken,
   passCode: "GM26-D4E5F6",
-  eventId: "gamathon-pubg",
-  eventName: "PUBG (Squad)",
+  eventId: "gamathon-pubg-mobile",
+  eventName: "PUBG Mobile",
   feePkr: 0,
   paymentStatus: "FREE_CONFIRMED",
   fullName: "Bilal Ahmed",

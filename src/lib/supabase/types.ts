@@ -210,6 +210,28 @@ export interface Database {
         };
         Relationships: [];
       };
+      site_configs: {
+        Row: {
+          key: string;
+          data: unknown;
+          updated_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          key: string;
+          data: unknown;
+          updated_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          data?: unknown;
+          updated_by?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;

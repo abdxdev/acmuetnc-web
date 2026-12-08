@@ -3,6 +3,7 @@ import {
   GAMATHON_EVENT_INFO,
   GAMATHON_TOURNAMENTS,
   type ChapterEvent,
+  type GamathonEventInfo,
 } from "@/data/events";
 import { hierarchyData } from "@/data/hierarchy";
 import { GAMATHON_ORIGIN, MAIN_ORIGIN } from "@/lib/domains";
@@ -89,14 +90,19 @@ export function buildWebsiteJsonLd() {
   };
 }
 
-export function buildGamathonEventJsonLd() {
+export function buildGamathonEventJsonLd(config?: {
+  eventInfo: GamathonEventInfo;
+  tournaments: ChapterEvent[];
+}) {
+  const eventInfo = config?.eventInfo ?? GAMATHON_EVENT_INFO;
+  const tournaments = config?.tournaments ?? GAMATHON_TOURNAMENTS;
+
   return {
     "@context": "https://schema.org",
     "@type": "Event",
     name: "Gamathon 4.0 — ACM Student Chapter UET New Campus",
-    description:
-      "Annual competitive gaming and esports festival hosted by ACM Student Chapter — UET New Campus featuring PUBG (Squad), Tekken 7, FIFA, BLUR, Table Tennis, Chess, Ludo, Scavenger Hunt, Human Ludo, and Dart.",
-    startDate: GAMATHON_EVENT_INFO.targetIso,
+    description: `Annual competitive gaming and esports festival hosted by ACM Student Chapter — UET New Campus featuring ${tournaments.map((t) => t.name).join(", ")}.`,
+    startDate: eventInfo.targetIso,
     endDate: "2026-12-22T18:00:00+05:00",
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
@@ -104,7 +110,7 @@ export function buildGamathonEventJsonLd() {
     image: [`${GAMATHON_ORIGIN}/gamathon/opengraph-image`],
     location: {
       "@type": "Place",
-      name: "Department of Computer Science, UET Lahore — New Campus (KSK)",
+      name: eventInfo.venue,
       address: {
         "@type": "PostalAddress",
         streetAddress: "UET Lahore New Campus, Kala Shah Kaku",
@@ -118,11 +124,11 @@ export function buildGamathonEventJsonLd() {
       name: SITE_NAME,
       url: MAIN_ORIGIN,
     },
-    subEvent: GAMATHON_TOURNAMENTS.map((game) => ({
+    subEvent: tournaments.map((game) => ({
       "@type": "Event",
       name: `${game.name} — Gamathon 4.0`,
       url: `${GAMATHON_ORIGIN}/${game.slug}`,
-      startDate: GAMATHON_EVENT_INFO.targetIso,
+      startDate: eventInfo.targetIso,
       offers: {
         "@type": "Offer",
         price: game.feePkr,
@@ -136,7 +142,10 @@ export function buildGamathonEventJsonLd() {
   };
 }
 
-export function buildTournamentEventJsonLd(game: ChapterEvent) {
+export function buildTournamentEventJsonLd(
+  game: ChapterEvent,
+  eventInfo: GamathonEventInfo = GAMATHON_EVENT_INFO
+) {
   const isGamathon = game.category === "gamathon";
   const url = isGamathon
     ? `${GAMATHON_ORIGIN}/${game.slug}`
@@ -150,7 +159,7 @@ export function buildTournamentEventJsonLd(game: ChapterEvent) {
     "@type": "Event",
     name: isGamathon ? `${game.name} — Gamathon 4.0` : game.name,
     description: `${game.subtitle}. ${game.formatLabel}. ${game.feeNote}`,
-    startDate: GAMATHON_EVENT_INFO.targetIso,
+    startDate: eventInfo.targetIso,
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     url,

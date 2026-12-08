@@ -1,0 +1,478 @@
+import {
+  GAMATHON_EVENT_INFO,
+  GAMATHON_TOURNAMENTS,
+  slugifyGameSlug,
+  type ChapterEvent,
+  type EventRuleBook,
+  type GamathonEventInfo,
+  type RegistrationMode,
+} from "@/data/events";
+
+export { slugifyGameSlug };
+
+export interface GamathonConfig {
+  eventInfo: GamathonEventInfo;
+  tournaments: ChapterEvent[];
+}
+
+const MONTHS_FULL = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+] as const;
+
+const MONTHS_SHORT = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+const GAME_ACCENT_PALETTE = [
+  "#FF2E88",
+  "#8B3DFF",
+  "#1452D6",
+  "#E11D48",
+  "#0EA5E9",
+  "#D97706",
+  "#10B981",
+  "#F59E0B",
+  "#8B5CF6",
+  "#EC4899",
+] as const;
+
+export function pickGameAccent(index: number): string {
+  return GAME_ACCENT_PALETTE[Math.abs(index) % GAME_ACCENT_PALETTE.length];
+}
+
+function formatTime12h(hour: number, minute: number): string {
+  const ampm = hour >= 12 ? "PM" : "AM";
+  const h12 = hour % 12 || 12;
+  return `${h12}:${String(minute).padStart(2, "0")} ${ampm}`;
+}
+
+/**
+ * Formats an ISO wall-clock timestamp like "2026-12-22T09:00:00+05:00" into
+ * all display labels without local-timezone drift.
+ */
+export function deriveEventDateLabels(targetIso: string): {
+  dateLabel: string;
+  shortDateLabel: string;
+  gameDateLabel: string;
+} | null {
+  const m = targetIso.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  const hour = Number(m[4]);
+  const minute = Number(m[5]);
+  if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59) {
+    return null;
+  }
+  const monthFull = MONTHS_FULL[month - 1];
+  const monthShort = MONTHS_SHORT[month - 1].toUpperCase();
+  const time = formatTime12h(hour, minute);
+  return {
+    dateLabel: `${day} ${monthFull} ${year} · ${time}`,
+    shortDateLabel: `${day} ${monthShort} · ${time}`,
+    gameDateLabel: `${day} ${monthFull} · ${time}`,
+  };
+}
+
+/** Parses legacy labels like "19 December 2026" or "19 Dec 2026" into "YYYY-MM-DD". */
+export function parseDeadlineLabelToIso(label: string): string | null {
+  const isoMatch = label.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+
+  const textMatch = label.trim().match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
+  if (!textMatch) return null;
+  const day = Number(textMatch[1]);
+  const rawMonth = textMatch[2].toLowerCase();
+  const year = Number(textMatch[3]);
+  const monthIdx = MONTHS_FULL.findIndex(
+    (name, i) =>
+      name.toLowerCase() === rawMonth ||
+      MONTHS_SHORT[i].toLowerCase() === rawMonth
+  );
+  if (monthIdx === -1 || day < 1 || day > 31) return null;
+  return `${year}-${String(monthIdx + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+export function deriveDeadlineLabels(deadlineIso: string): {
+  registrationDeadlineIso: string;
+  registrationDeadlineLabel: string;
+  shortDeadlineLabel: string;
+} | null {
+  const m = deadlineIso.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const monthFull = MONTHS_FULL[month - 1];
+  const monthShort = MONTHS_SHORT[month - 1];
+  return {
+    registrationDeadlineIso: `${m[1]}-${m[2]}-${m[3]}`,
+    registrationDeadlineLabel: `${day} ${monthFull} ${year}`,
+    shortDeadlineLabel: `Last Date: ${day} ${monthShort}`,
+  };
+}
+
+export function deriveShortVenue(venue: string): string {
+  const clean = venue.trim();
+  if (!clean) return "";
+  return clean
+    .replace(/Department of /gi, "Dept. of ")
+    .replace(/Computer Science/gi, "CS")
+    .replace(/UET New Campus(\s*\(KSK\))?/gi, "UET-NC");
+}
+
+export function deriveTeamMode(min: number, max: number): RegistrationMode {
+  if (max <= 1) return "solo";
+  if (min === 2 && max === 2) return "duo";
+  return "squad";
+}
+
+export function deriveFormatLabel(min: number, max: number): string {
+  const lo = Math.max(1, Math.round(min));
+  const hi = Math.max(lo, Math.round(max));
+  if (hi === 1) return "Solo (1 Player)";
+  if (lo === 2 && hi === 2) return "Duo (2 Players)";
+  if (lo === hi) return `${hi}-Player Squad`;
+  if (lo === 1) return `Team of up to ${hi}`;
+  return `${lo}–${hi} Player Squad`;
+}
+
+export function deriveEligibilityLabel(interUniversity: boolean): string {
+  return interUniversity
+    ? "UET-NC & Visiting Students"
+    : "UET-NC Active Students";
+}
+
+export function deriveFeeNote(opts: {
+  feeIsTbd?: boolean;
+  feePkr: number;
+  interUniversity: boolean;
+  teamMode: RegistrationMode;
+}): string {
+  if (opts.feeIsTbd) return "Registration opens soon — fee TBD";
+  if (opts.feePkr === 0) {
+    return opts.interUniversity
+      ? "Free — No payment required"
+      : "Free — Active UET New Campus (KSK) Students (No payment required)";
+  }
+  const unit =
+    opts.teamMode === "solo"
+      ? "player"
+      : opts.teamMode === "duo"
+        ? "duo"
+        : "team";
+  return `PKR ${opts.feePkr.toLocaleString("en-PK")} / ${unit} · NayaPay QR + screenshot proof`;
+}
+
+export function getDefaultGamathonConfig(): GamathonConfig {
+  const eventDates = deriveEventDateLabels(GAMATHON_EVENT_INFO.targetIso);
+  const gameDateLabel = eventDates?.gameDateLabel ?? GAMATHON_EVENT_INFO.dateLabel;
+  return {
+    eventInfo: { ...GAMATHON_EVENT_INFO },
+    tournaments: GAMATHON_TOURNAMENTS.map((game) => ({
+      ...game,
+      shortName: game.name,
+      dateLabel: gameDateLabel,
+      venue: GAMATHON_EVENT_INFO.venue,
+      formatLabel: deriveFormatLabel(game.minTeamSize, game.maxTeamSize),
+      eligibilityLabel: deriveEligibilityLabel(game.interUniversity),
+      feeNote: deriveFeeNote({
+        feeIsTbd: game.feeIsTbd,
+        feePkr: game.feePkr,
+        interUniversity: game.interUniversity,
+        teamMode: game.teamMode,
+      }),
+      highlights: [...game.highlights],
+      rules: [...game.rules],
+      ruleBook: game.ruleBook ? { ...game.ruleBook } : undefined,
+      tracks: game.tracks ? game.tracks.map((t) => ({ ...t })) : undefined,
+    })),
+  };
+}
+
+function asString(value: unknown, fallback = ""): string {
+  return typeof value === "string" ? value.trim() : fallback;
+}
+
+function asBoolean(value: unknown, fallback = false): boolean {
+  return typeof value === "boolean" ? value : fallback;
+}
+
+function asInt(value: unknown, fallback: number, min = 0): number {
+  const n = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.round(n));
+}
+
+function asStringArray(value: unknown, fallback: string[] = []): string[] {
+  if (!Array.isArray(value)) return fallback;
+  return value
+    .map((item) => (typeof item === "string" ? item.trim() : ""))
+    .filter(Boolean);
+}
+
+function sanitizeRuleBook(raw: unknown): EventRuleBook | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const obj = raw as Record<string, unknown>;
+  const pdfHref = asString(obj.pdfHref);
+  if (!pdfHref) return undefined;
+
+  const fallbackFilename =
+    pdfHref.split("/").pop()?.split("?")[0] || "rule-book.pdf";
+
+  return {
+    pdfHref,
+    pdfFilename: asString(obj.pdfFilename) || fallbackFilename,
+  };
+}
+
+function sanitizeEventInfo(
+  raw: unknown,
+  fallback: GamathonEventInfo
+): GamathonEventInfo {
+  if (!raw || typeof raw !== "object") return { ...fallback };
+  const obj = raw as Record<string, unknown>;
+
+  const targetIso =
+    asString(obj.targetIso, fallback.targetIso) || fallback.targetIso;
+  const derivedDates = deriveEventDateLabels(targetIso);
+
+  const rawDeadlineIso =
+    asString(obj.registrationDeadlineIso) ||
+    parseDeadlineLabelToIso(asString(obj.registrationDeadlineLabel)) ||
+    fallback.registrationDeadlineIso ||
+    "";
+  const derivedDeadline = rawDeadlineIso
+    ? deriveDeadlineLabels(rawDeadlineIso)
+    : null;
+
+  const venue = asString(obj.venue, fallback.venue) || fallback.venue;
+
+  return {
+    targetIso,
+    dateLabel:
+      derivedDates?.dateLabel ||
+      asString(obj.dateLabel, fallback.dateLabel) ||
+      fallback.dateLabel,
+    shortDateLabel:
+      derivedDates?.shortDateLabel ||
+      asString(obj.shortDateLabel, fallback.shortDateLabel) ||
+      fallback.shortDateLabel,
+    registrationDeadlineIso:
+      derivedDeadline?.registrationDeadlineIso ||
+      fallback.registrationDeadlineIso,
+    registrationDeadlineLabel:
+      derivedDeadline?.registrationDeadlineLabel ||
+      asString(
+        obj.registrationDeadlineLabel,
+        fallback.registrationDeadlineLabel
+      ) ||
+      fallback.registrationDeadlineLabel,
+    shortDeadlineLabel:
+      derivedDeadline?.shortDeadlineLabel ||
+      asString(obj.shortDeadlineLabel, fallback.shortDeadlineLabel) ||
+      fallback.shortDeadlineLabel,
+    venue,
+    shortVenue: deriveShortVenue(venue) || fallback.shortVenue,
+    whatsappGroupUrl: asString(obj.whatsappGroupUrl, fallback.whatsappGroupUrl),
+    stallsAllowed: asBoolean(obj.stallsAllowed, fallback.stallsAllowed),
+    stallsContactPhone: asString(
+      obj.stallsContactPhone,
+      fallback.stallsContactPhone
+    ),
+    stallsHeadline:
+      asString(obj.stallsHeadline, fallback.stallsHeadline) ||
+      fallback.stallsHeadline,
+    stallsDescription:
+      asString(obj.stallsDescription, fallback.stallsDescription) ||
+      fallback.stallsDescription,
+  };
+}
+
+function sanitizeTournament(
+  raw: unknown,
+  eventInfo: GamathonEventInfo,
+  index: number
+): ChapterEvent | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as Record<string, unknown>;
+
+  const name = asString(obj.name);
+  if (!name) return null;
+
+  const slug = slugifyGameSlug(name);
+  if (!slug) return null;
+
+  const id = asString(obj.id) || `gamathon-${slug}`;
+
+  const rawMode = asString(obj.teamMode);
+  const fallbackMin = rawMode === "duo" ? 2 : rawMode === "squad" ? 4 : 1;
+  const minTeamSize = Math.min(10, asInt(obj.minTeamSize, fallbackMin, 1));
+  const maxTeamSize = Math.min(
+    10,
+    Math.max(minTeamSize, asInt(obj.maxTeamSize, minTeamSize, 1))
+  );
+  const teamMode = deriveTeamMode(minTeamSize, maxTeamSize);
+
+  const feeIsTbd = asBoolean(obj.feeIsTbd, false);
+  const feePkr = feeIsTbd ? 0 : asInt(obj.feePkr, 0, 0);
+  const interUniversity = asBoolean(obj.interUniversity, true);
+  const sponsored = asBoolean(obj.sponsored, false);
+
+  const eligibilityLabel = deriveEligibilityLabel(interUniversity);
+  const feeNote = deriveFeeNote({
+    feeIsTbd,
+    feePkr,
+    interUniversity,
+    teamMode,
+  });
+  const image = asString(obj.image) || "/gamathon/covers/tekken-7.jpg";
+  const accentHex = /^#[0-9a-fA-F]{6}$/.test(asString(obj.accentHex))
+    ? asString(obj.accentHex)
+    : pickGameAccent(index);
+
+  const requiresGameTag = asBoolean(obj.requiresGameTag, false);
+  const ruleBook = sanitizeRuleBook(obj.ruleBook);
+  const gameDateLabel =
+    deriveEventDateLabels(eventInfo.targetIso)?.gameDateLabel ||
+    eventInfo.dateLabel;
+
+  return {
+    id,
+    slug,
+    category: "gamathon",
+    name,
+    shortName: name,
+    subtitle: asString(obj.subtitle) || `${name} · Gamathon 4.0 Tournament`,
+    dateLabel: gameDateLabel,
+    venue: eventInfo.venue,
+    formatLabel: deriveFormatLabel(minTeamSize, maxTeamSize),
+    teamMode,
+    minTeamSize,
+    maxTeamSize,
+    feePkr,
+    feeNote,
+    feeIsConfigurablePlaceholder: false,
+    feeIsTbd,
+    sponsored,
+    interUniversity,
+    eligibilityLabel,
+    prizePoolOrPerks: asString(obj.prizePoolOrPerks),
+    spotsLabel: "Open Bracket",
+    accentHex,
+    image,
+    highlights: asStringArray(obj.highlights),
+    rules: asStringArray(obj.rules),
+    ruleBook,
+    requiresGameTag,
+    gameTagLabel: requiresGameTag
+      ? asString(obj.gameTagLabel) || "In-Game Name / UID"
+      : undefined,
+    gameTagPlaceholder: requiresGameTag
+      ? asString(obj.gameTagPlaceholder) || "PlayerTag"
+      : undefined,
+  };
+}
+
+/**
+ * Validates and normalizes an arbitrary payload into a safe GamathonConfig,
+ * falling back to built-in defaults for any missing fields.
+ */
+export function normalizeGamathonConfig(raw: unknown): GamathonConfig {
+  const defaults = getDefaultGamathonConfig();
+  if (!raw || typeof raw !== "object") return defaults;
+  const obj = raw as Record<string, unknown>;
+
+  const eventInfo = sanitizeEventInfo(obj.eventInfo, defaults.eventInfo);
+
+  let tournaments: ChapterEvent[] = defaults.tournaments;
+  if (Array.isArray(obj.tournaments)) {
+    const seenIds = new Set<string>();
+    const seenSlugs = new Set<string>();
+    const parsed: ChapterEvent[] = [];
+
+    for (let i = 0; i < obj.tournaments.length; i++) {
+      const item = sanitizeTournament(obj.tournaments[i], eventInfo, i);
+      if (!item) continue;
+      if (seenSlugs.has(item.slug) || seenIds.has(item.id)) continue;
+      seenSlugs.add(item.slug);
+      seenIds.add(item.id);
+      parsed.push(item);
+    }
+
+    if (parsed.length > 0) {
+      tournaments = parsed;
+    }
+  }
+
+  return {
+    eventInfo,
+    tournaments,
+  };
+}
+
+export function createBlankGameTemplate(
+  eventInfo: GamathonEventInfo,
+  existingCount = 0
+): ChapterEvent {
+  const gameDateLabel =
+    deriveEventDateLabels(eventInfo.targetIso)?.gameDateLabel ||
+    eventInfo.dateLabel;
+  return {
+    id: `gamathon-new-${Date.now().toString(36)}`,
+    slug: "",
+    category: "gamathon",
+    name: "",
+    shortName: "",
+    subtitle: "",
+    dateLabel: gameDateLabel,
+    venue: eventInfo.venue,
+    formatLabel: deriveFormatLabel(1, 1),
+    teamMode: "solo",
+    minTeamSize: 1,
+    maxTeamSize: 1,
+    feePkr: 300,
+    feeNote: deriveFeeNote({
+      feeIsTbd: false,
+      feePkr: 300,
+      interUniversity: true,
+      teamMode: "solo",
+    }),
+    feeIsConfigurablePlaceholder: false,
+    feeIsTbd: false,
+    sponsored: false,
+    interUniversity: true,
+    eligibilityLabel: deriveEligibilityLabel(true),
+    prizePoolOrPerks: "",
+    spotsLabel: "Open Bracket",
+    accentHex: pickGameAccent(existingCount),
+    image: "",
+    highlights: [],
+    rules: [],
+    requiresGameTag: false,
+  };
+}

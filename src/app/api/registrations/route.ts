@@ -2,10 +2,8 @@ import { NextResponse } from "next/server";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
-import {
-  ALL_REGISTERABLE_EVENTS,
-  UET_NEW_CAMPUS_LABEL,
-} from "@/data/events";
+import { UET_NEW_CAMPUS_LABEL } from "@/data/events";
+import { findRegisterableEventById } from "@/lib/gamathon-config";
 import {
   getSupabaseAdmin,
   PAYMENT_PROOFS_BUCKET,
@@ -106,7 +104,7 @@ export async function POST(request: Request) {
           .filter(Boolean)
       : [];
 
-    const event = ALL_REGISTERABLE_EVENTS.find((item) => item.id === eventId);
+    const { event } = await findRegisterableEventById(eventId);
     if (!event) {
       return NextResponse.json(
         { error: "Selected event or tournament bracket was not found." },
@@ -179,6 +177,28 @@ export async function POST(request: Request) {
         { error: `Please enter a squad or team name for ${event.shortName}.` },
         { status: 400 }
       );
+    }
+
+    const isPubg = event.slug.toLowerCase().includes("pubg");
+    if (isPubg) {
+      if (!gameTag || !/^\d{8,12}$/.test(gameTag)) {
+        return NextResponse.json(
+          {
+            error:
+              "Please enter only your numeric PUBG Character UID (8–12 digits, no in-game name).",
+          },
+          { status: 400 }
+        );
+      }
+      if (teammates.some((uid) => !/^\d{8,12}$/.test(uid))) {
+        return NextResponse.json(
+          {
+            error:
+              "Each PUBG teammate entry must be a numeric Character UID only (8–12 digits, no names).",
+          },
+          { status: 400 }
+        );
+      }
     }
 
     const selectedTrack = event.tracks?.find((t) => t.id === trackId) ?? null;

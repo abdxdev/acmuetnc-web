@@ -156,6 +156,26 @@ export function useEventRegistration(
       return;
     }
 
+    const isPubg = event.slug.toLowerCase().includes("pubg");
+    if (isPubg) {
+      if (!/^\d{8,12}$/.test(gameTag.trim())) {
+        setErrorMsg(
+          "Please enter your numeric PUBG Character UID only (8–12 digits, no in-game name)."
+        );
+        return;
+      }
+      const invalidMate = teammates
+        .map((t) => t.trim())
+        .filter(Boolean)
+        .some((t) => !/^\d{8,12}$/.test(t));
+      if (invalidMate) {
+        setErrorMsg(
+          "Enter numeric PUBG Character UIDs only for teammates (8–12 digits, no names)."
+        );
+        return;
+      }
+    }
+
     if (requiresPayment && !proofFile) {
       setErrorMsg(
         "Please upload your NayaPay payment confirmation screenshot before submitting."

@@ -1,4 +1,74 @@
-import type { PaymentStatus } from "@/lib/supabase/types";
+import type {
+  InquiryStatus,
+  MembershipStatus,
+  PaymentStatus,
+} from "@/lib/supabase/types";
+
+export type AdminSection =
+  | "overview"
+  | "registrations"
+  | "gamathon"
+  | "inbox"
+  | "members";
+
+export const ADMIN_SECTIONS: AdminSection[] = [
+  "overview",
+  "registrations",
+  "gamathon",
+  "inbox",
+  "members",
+];
+
+export interface AdminInquiry {
+  id: string;
+  ticketCode: string;
+  submittedAt: string;
+  topic: string;
+  routedDesk: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  organization: string;
+  message: string;
+  status: InquiryStatus;
+}
+
+export interface AdminApplication {
+  id: string;
+  memberCode: string;
+  submittedAt: string;
+  wing: string;
+  wingLabel: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  rollNumber: string;
+  department: string;
+  semester: string;
+  portfolioUrl: string | null;
+  motivation: string;
+  status: MembershipStatus;
+}
+
+export const INQUIRY_META: Record<InquiryStatus, { label: string; color: string }> = {
+  OPEN: { label: "New", color: "#FF6B1A" },
+  IN_PROGRESS: { label: "In progress", color: "#6F8FFF" },
+  RESOLVED: { label: "Resolved", color: "#34d399" },
+  ARCHIVED: { label: "Archived", color: "#787878" },
+};
+
+export const MEMBERSHIP_META: Record<MembershipStatus, { label: string; color: string }> = {
+  PENDING: { label: "New", color: "#FF6B1A" },
+  SHORTLISTED: { label: "Shortlisted", color: "#C9A3FF" },
+  ACCEPTED: { label: "Accepted", color: "#34d399" },
+  REJECTED: { label: "Rejected", color: "#ef4444" },
+};
+
+export interface RegistrationNav {
+  program?: string;
+  status?: StatusFilter;
+  bracket?: string;
+}
 
 export interface AdminRegistration {
   passCode: string;
@@ -31,33 +101,37 @@ export type StorageBackend = "supabase" | "local";
 
 export const STATUS_META: Record<
   PaymentStatus,
-  { label: string; dot: string; badge: string }
+  { label: string; dot: string; badge: string; color: string }
 > = {
   PROOF_SUBMITTED_PENDING_VERIFY: {
-    label: "Pending review",
+    label: "To review",
+    color: "#FF6B1A",
     dot: "bg-[#FF6B1A]",
     badge: "border-[#FF6B1A]/50 bg-[#FF6B1A]/12 text-[#FF8A47]",
   },
   PAYMENT_VERIFIED: {
     label: "Verified",
+    color: "#34d399",
     dot: "bg-[#34d399]",
     badge: "border-[#34d399]/45 bg-[#10b981]/14 text-[#34d399]",
   },
   FREE_CONFIRMED: {
-    label: "Free · confirmed",
+    label: "Free",
+    color: "#C9A3FF",
     dot: "bg-[#9A46FF]",
     badge: "border-[#9A46FF]/50 bg-[#9A46FF]/14 text-[#C9A3FF]",
   },
   PAYMENT_REJECTED: {
     label: "Declined",
+    color: "#ef4444",
     dot: "bg-[#ef4444]",
     badge: "border-[#ef4444]/50 bg-[#ef4444]/14 text-[#fca5a5]",
   },
 };
 
 export const STATUS_FILTERS: [StatusFilter, string][] = [
+  ["PROOF_SUBMITTED_PENDING_VERIFY", "To review"],
   ["ALL", "All"],
-  ["PROOF_SUBMITTED_PENDING_VERIFY", "Pending"],
   ["PAYMENT_VERIFIED", "Verified"],
   ["FREE_CONFIRMED", "Free"],
   ["PAYMENT_REJECTED", "Declined"],

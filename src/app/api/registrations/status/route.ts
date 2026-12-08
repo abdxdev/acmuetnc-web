@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { ALL_REGISTERABLE_EVENTS, GAMATHON_EVENT_INFO } from "@/data/events";
+import { UPCOMING_CHAPTER_EVENTS } from "@/data/events";
+import { getGamathonConfigUncached } from "@/lib/gamathon-config";
 import { findRegistration } from "@/lib/registration-store";
 
 export async function GET(request: Request) {
@@ -23,8 +24,9 @@ export async function GET(request: Request) {
     );
   }
 
-  const eventMeta =
-    ALL_REGISTERABLE_EVENTS.find((ev) => ev.id === reg.eventId) ?? null;
+  const { config } = await getGamathonConfigUncached();
+  const allEvents = [...config.tournaments, ...UPCOMING_CHAPTER_EVENTS];
+  const eventMeta = allEvents.find((ev) => ev.id === reg.eventId) ?? null;
 
   const isVerified =
     reg.paymentStatus === "PAYMENT_VERIFIED" ||
@@ -54,8 +56,8 @@ export async function GET(request: Request) {
             ? reg.adminNotes ?? null
             : null,
         eventImage: eventMeta?.image ?? "/gamathon/hero-hardware.png",
-        eventDateLabel: eventMeta?.dateLabel ?? GAMATHON_EVENT_INFO.dateLabel,
-        eventVenue: eventMeta?.venue ?? GAMATHON_EVENT_INFO.venue,
+        eventDateLabel: eventMeta?.dateLabel ?? config.eventInfo.dateLabel,
+        eventVenue: eventMeta?.venue ?? config.eventInfo.venue,
         isTbd: Boolean(eventMeta?.feeIsTbd),
       },
     },

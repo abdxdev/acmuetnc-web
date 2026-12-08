@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Download, Loader2, Printer, X, XCircle } from "lucide-react";
-import { ALL_REGISTERABLE_EVENTS } from "@/data/events";
+import { ALL_REGISTERABLE_EVENTS, type ChapterEvent } from "@/data/events";
 import {
   downloadPassImage,
   printPassImage,
@@ -212,9 +212,11 @@ export function DeclineModal({
 
 export function TicketModal({
   reg,
+  catalogEvents = ALL_REGISTERABLE_EVENTS,
   onClose,
 }: {
   reg: AdminRegistration;
+  catalogEvents?: ChapterEvent[];
   onClose: () => void;
 }) {
   const [renderState, setRenderState] = useState<{
@@ -226,7 +228,7 @@ export function TicketModal({
   const renderKey = `${reg.passCode}:${reg.paymentStatus}`;
 
   const passImageOpts = useMemo<PassImageOptions>(() => {
-    const matched = ALL_REGISTERABLE_EVENTS.find((e) => e.id === reg.eventId);
+    const matched = catalogEvents.find((e) => e.id === reg.eventId);
     const isGamathon = reg.category === "gamathon";
     return {
       pass: {
@@ -248,7 +250,7 @@ export function TicketModal({
       theme: isGamathon ? "arena" : "ochi",
       isTbd: matched?.feeIsTbd,
     };
-  }, [reg]);
+  }, [reg, catalogEvents]);
 
   useEffect(() => {
     let cancelled = false;

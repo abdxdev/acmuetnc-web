@@ -1,1067 +1,628 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import type { Session } from "@supabase/supabase-js";
 import {
   AlertCircle,
   CheckCircle2,
-  ChevronDown,
-  Database,
+  Gamepad2,
+  Inbox,
+  LayoutGrid,
   Loader2,
   LogOut,
   RefreshCw,
-  Search,
+  Ticket,
+  Users,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import { AcmLogo } from "@/components/acm-logo";
-import { TextMask } from "@/components/ochi/animations";
-import { OchiFilterPill } from "@/components/ochi/rounded-button";
+import { UPCOMING_CHAPTER_EVENTS } from "@/data/events";
+import {
+  getDefaultGamathonConfig,
+  type GamathonConfig,
+} from "@/lib/gamathon-config-types";
+import type { InquiryStatus, MembershipStatus } from "@/lib/supabase/types";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { formatPkr } from "@/lib/utils";
 import { AdminLogin } from "./admin-login";
+import { GamathonManager } from "./gamathon-manager";
+import { type BracketMeta } from "./event-programs";
 import {
-  DeclineModal,
-  ProofModal,
-  TicketModal,
-  type DeclineModalState,
-  type ProofModalState,
-} from "./admin-modals";
-import { RegistrationRow } from "./registration-row";
-import {
-  CATALOG_BRACKETS,
-  CATALOG_PROGRAM_IDS,
-  getBracketMeta,
-  getProgramMeta,
-  type BracketMeta,
-} from "./event-programs";
-import {
-  HAIRLINE,
-  HAIRLINE_SOFT,
-  STATUS_FILTERS,
-  matchesQuery,
-  tally,
+  ADMIN_SECTIONS,
+  type AdminApplication,
+  type AdminInquiry,
   type AdminRegistration,
-  type StatusFilter,
-  type StorageBackend,
-  type Tally,
-  type ViewMode,
+  type AdminSection,
+  type RegistrationNav,
 } from "./admin-types";
+import { CountPill, Kbd, cx, isTypingTarget } from "./admin-ui";
+import { OverviewView } from "./views/overview-view";
+import { RegistrationsView } from "./views/registrations-view";
+import { InboxView } from "./views/inbox-view";
+import { MembersView } from "./views/members-view";
 
-const EYEBROW =
-  "font-mono text-[11px] uppercase tracking-[0.18em] text-[#A3A3A3]";
+const NAV: { id: AdminSection; label: string; short: string; icon: LucideIcon }[] = [
+  { id: "overview", label: "Overview", short: "Home", icon: LayoutGrid },
+  { id: "registrations", label: "Registrations", short: "Regs", icon: Ticket },
+  { id: "gamathon", label: "Gamathon", short: "Gamathon", icon: Gamepad2 },
+  { id: "inbox", label: "Inbox", short: "Inbox", icon: Inbox },
+  { id: "members", label: "Members", short: "Members", icon: Users },
+];
+
+type Toast = { tone: "ok" | "error"; text: string } | null;
+
+function readHash(): AdminSection {
+  if (typeof window === "undefined") return "overview";
+  const h = window.location.hash.replace("#", "") as AdminSection;
+  return ADMIN_SECTIONS.includes(h) ? h : "overview";
+}
 
 export function AdminDashboard() {
   const supabase = useMemo(() => getSupabaseBrowserClient(), []);
 
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [section, setSection] = useState<AdminSection>(readHash);
+  const [regNav, setRegNav] = useState<{ key: number; nav: RegistrationNav }>({ key: 0, nav: {} });
 
   const [registrations, setRegistrations] = useState<AdminRegistration[]>([]);
-  const [storageBackend, setStorageBackend] = useState<StorageBackend | null>(
-    null
-  );
-  const [loadingList, setLoadingList] = useState(false);
-  const [listError, setListError] = useState<string | null>(null);
-  const [banner, setBanner] = useState<{
-    tone: "ok" | "error";
-    text: string;
-  } | null>(null);
+  const [regLoading, setRegLoading] = useState(false);
+  const [regError, setRegError] = useState<string | null>(null);
 
-  // Event-wise selection: program (event) -> bracket, plus list layout.
-  // `programChoice === null` means "use the first event that has data".
-  const [programChoice, setProgramChoice] = useState<string | null>(null);
-  const [bracketFilter, setBracketFilter] = useState<string>("ALL");
-  const [viewMode, setViewMode] = useState<ViewMode>("grouped");
-  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
+  const [gamathonConfig, setGamathonConfig] = useState<GamathonConfig>(() => getDefaultGamathonConfig());
+  const [gamathonConfigVersion, setGamathonConfigVersion] = useState(0);
+  const [gamathonBackend, setGamathonBackend] = useState<string | null>(null);
+  const [configLoading, setConfigLoading] = useState(false);
+
+  const [inquiries, setInquiries] = useState<AdminInquiry[]>([]);
+  const [inboxError, setInboxError] = useState<string | null>(null);
+  const [applications, setApplications] = useState<AdminApplication[]>([]);
+  const [membersError, setMembersError] = useState<string | null>(null);
+  const [sideLoading, setSideLoading] = useState(false);
 
   const [busyPassCode, setBusyPassCode] = useState<string | null>(null);
-  const [proofModal, setProofModal] = useState<ProofModalState | null>(null);
-  const [ticketReg, setTicketReg] = useState<AdminRegistration | null>(null);
-  const [declineModal, setDeclineModal] = useState<DeclineModalState | null>(
-    null
-  );
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [toast, setToast] = useState<Toast>(null);
+  const lastFetch = useRef(0);
 
-  // --- Auth ----------------------------------------------------------------
+  const token = session?.access_token ?? null;
+  const notify = useCallback((tone: "ok" | "error", text: string) => setToast({ tone, text }), []);
+
+  /* ---------------------------------- Auth --------------------------------- */
   useEffect(() => {
     if (!supabase) {
       const raf = requestAnimationFrame(() => setAuthReady(true));
       return () => cancelAnimationFrame(raf);
     }
-
     let mounted = true;
     supabase.auth.getSession().then(({ data }) => {
       if (!mounted) return;
       setSession(data.session ?? null);
       setAuthReady(true);
     });
-
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
+    } = supabase.auth.onAuthStateChange((_event, next) => {
+      setSession(next);
       setAuthReady(true);
     });
-
     return () => {
       mounted = false;
       subscription.unsubscribe();
     };
   }, [supabase]);
 
-  // --- Data ----------------------------------------------------------------
-  const fetchRegistrations = useCallback(
-    async (accessToken: string) => {
-      setLoadingList(true);
-      setListError(null);
-      try {
-        const res = await fetch("/api/admin/registrations", {
-          headers: { Authorization: `Bearer ${accessToken}` },
-          cache: "no-store",
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          setListError(data.error || "Could not load registrations.");
-          if (res.status === 401 && supabase) {
-            await supabase.auth.signOut();
-          }
-          return;
-        }
-        setRegistrations(data.registrations ?? []);
-        setStorageBackend(data.storageBackend ?? null);
-      } catch {
-        setListError("Network error while loading registrations.");
-      } finally {
-        setLoadingList(false);
-      }
+  /* ------------------------------ Hash routing ----------------------------- */
+  useEffect(() => {
+    const sync = () => setSection(readHash());
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+
+  const go = useCallback((next: AdminSection, nav?: RegistrationNav) => {
+    if (nav) setRegNav((p) => ({ key: p.key + 1, nav }));
+    setSection(next);
+    if (window.location.hash !== `#${next}`) {
+      history.replaceState(null, "", `#${next}`);
+    }
+    window.scrollTo({ top: 0 });
+  }, []);
+
+  /* ---------------------------------- Data --------------------------------- */
+  const authed = useCallback(
+    async (url: string, init?: RequestInit) => {
+      const res = await fetch(url, {
+        ...init,
+        headers: { ...(init?.headers ?? {}), Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401 && supabase) await supabase.auth.signOut();
+      return { res, data };
     },
-    [supabase]
+    [token, supabase]
   );
 
+  const fetchRegistrations = useCallback(async () => {
+    setRegLoading(true);
+    try {
+      const { res, data } = await authed("/api/admin/registrations");
+      if (!res.ok) return setRegError(data.error || "Could not load registrations.");
+      setRegError(null);
+      setRegistrations(data.registrations ?? []);
+    } catch {
+      setRegError("Network error while loading registrations.");
+    } finally {
+      setRegLoading(false);
+    }
+  }, [authed]);
+
+  const fetchConfig = useCallback(async () => {
+    setConfigLoading(true);
+    try {
+      const { res, data } = await authed("/api/admin/gamathon");
+      if (res.ok && data.config) {
+        setGamathonConfig(data.config);
+        setGamathonConfigVersion((v) => v + 1);
+        setGamathonBackend(data.storageBackend ?? null);
+      }
+    } catch {
+      /* keep defaults offline */
+    } finally {
+      setConfigLoading(false);
+    }
+  }, [authed]);
+
+  const fetchSide = useCallback(async () => {
+    setSideLoading(true);
+    try {
+      const [inbox, members] = await Promise.all([
+        authed("/api/admin/inbox"),
+        authed("/api/admin/members"),
+      ]);
+      if (inbox.res.ok) {
+        setInquiries(inbox.data.inquiries ?? []);
+        setInboxError(null);
+      } else setInboxError(inbox.data.error || "Could not load inbox.");
+      if (members.res.ok) {
+        setApplications(members.data.applications ?? []);
+        setMembersError(null);
+      } else setMembersError(members.data.error || "Could not load applications.");
+    } catch {
+      setInboxError("Network error.");
+      setMembersError("Network error.");
+    } finally {
+      setSideLoading(false);
+    }
+  }, [authed]);
+
+  const refreshAll = useCallback(
+    (includeConfig: boolean) => {
+      lastFetch.current = Date.now();
+      void fetchRegistrations();
+      void fetchSide();
+      if (includeConfig) void fetchConfig();
+    },
+    [fetchRegistrations, fetchSide, fetchConfig]
+  );
+
+  // Load everything once per sign-in (silent token refreshes shouldn't refetch).
+  const refreshRef = useRef(refreshAll);
   useEffect(() => {
-    const token = session?.access_token;
-    if (!token) return;
-    const raf = requestAnimationFrame(() => {
-      void fetchRegistrations(token);
-    });
+    refreshRef.current = refreshAll;
+  }, [refreshAll]);
+  const signedIn = Boolean(token);
+  useEffect(() => {
+    if (!signedIn) return;
+    const raf = requestAnimationFrame(() => refreshRef.current(true));
     return () => cancelAnimationFrame(raf);
-  }, [session?.access_token, fetchRegistrations]);
+  }, [signedIn]);
+
+  // Coming back to the tab pulls in new sign-ups / messages (at most every 30s).
+  useEffect(() => {
+    if (!token) return;
+    const onFocus = () => {
+      if (document.visibilityState === "visible" && Date.now() - lastFetch.current > 30_000) {
+        refreshAll(false);
+      }
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
+    };
+  }, [token, refreshAll]);
 
   // Success toasts clear themselves; errors stay until dismissed.
   useEffect(() => {
-    if (!banner || banner.tone === "error") return;
-    const id = setTimeout(() => setBanner(null), 9000);
+    if (!toast || toast.tone === "error") return;
+    const id = setTimeout(() => setToast(null), 5000);
     return () => clearTimeout(id);
-  }, [banner]);
+  }, [toast]);
 
-  const signIn = async (
-    email: string,
-    password: string
-  ): Promise<string | null> => {
+  // 1–5 jump between sections.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (isTypingTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= NAV.length) go(NAV[n - 1].id);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [go]);
+
+  /* -------------------------------- Actions -------------------------------- */
+  const signIn = async (email: string, password: string): Promise<string | null> => {
     if (!supabase) return "Supabase is not configured.";
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
       return error ? error.message : null;
     } catch {
       return "Could not reach Supabase Auth. Please try again.";
     }
   };
 
-  const handleSignOut = async () => {
+  const signOut = async () => {
     if (!supabase) return;
     await supabase.auth.signOut();
     setRegistrations([]);
-    setStorageBackend(null);
-    setBanner(null);
+    setInquiries([]);
+    setApplications([]);
+    setToast(null);
   };
 
-  const handleViewProof = async (reg: AdminRegistration) => {
-    if (!session?.access_token) return;
-    setProofModal({
-      passCode: reg.passCode,
-      fullName: reg.fullName,
-      tid: reg.paymentTid,
-      url: null,
-      loading: true,
-      error: null,
-    });
-
-    try {
-      const res = await fetch(
-        `/api/admin/registrations/${encodeURIComponent(reg.passCode)}/proof`,
-        {
-          headers: { Authorization: `Bearer ${session.access_token}` },
-          cache: "no-store",
-        }
-      );
-      const data = await res.json();
-      if (!res.ok) {
-        setProofModal((prev) =>
-          prev
-            ? {
-                ...prev,
-                loading: false,
-                error: data.error || "Could not load receipt image.",
-              }
-            : null
-        );
-        return;
-      }
-      setProofModal((prev) =>
-        prev ? { ...prev, loading: false, url: data.signedUrl } : null
-      );
-    } catch {
-      setProofModal((prev) =>
-        prev
-          ? {
-              ...prev,
-              loading: false,
-              error: "Network error loading payment proof.",
-            }
-          : null
-      );
-    }
-  };
-
-  const submitDecision = async (
+  const review = async (
     reg: AdminRegistration,
     decision: "verify" | "decline",
     note?: string
-  ) => {
-    if (!session?.access_token) return;
+  ): Promise<boolean> => {
+    if (!token) return false;
     setBusyPassCode(reg.passCode);
-    setBanner(null);
-
     try {
-      const res = await fetch(
+      const { res, data } = await authed(
         `/api/admin/registrations/${encodeURIComponent(reg.passCode)}/review`,
         {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${session.access_token}`,
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ decision, note: note ?? "" }),
         }
       );
-      const data = await res.json();
       if (!res.ok) {
-        setBanner({
-          tone: "error",
-          text: data.error || "Could not update registration status.",
-        });
-        return;
+        notify("error", data.error || "Could not update registration.");
+        return false;
       }
-
-      const emailMsg = data.alreadyInTargetState
-        ? "Already in that state (no duplicate email sent)."
+      const nextStatus = decision === "verify" ? "PAYMENT_VERIFIED" : "PAYMENT_REJECTED";
+      setRegistrations((list) =>
+        list.map((r) =>
+          r.passCode === reg.passCode
+            ? {
+                ...r,
+                paymentStatus: nextStatus,
+                verifiedBy: session?.user.email ?? r.verifiedBy,
+                verifiedAt: new Date().toISOString(),
+                adminNotes: decision === "decline" ? note || r.adminNotes : r.adminNotes,
+              }
+            : r
+        )
+      );
+      const mail = data.alreadyInTargetState
+        ? "no email (already set)"
         : data.emailDelivery?.sent
-          ? `Confirmation email sent to ${reg.email}.`
-          : `Status saved, but email could not be sent to ${reg.email}.`;
-
-      setBanner({
-        tone: "ok",
-        text: `${reg.passCode} (${reg.fullName}) marked ${
-          decision === "verify" ? "VERIFIED" : "DECLINED"
-        }. ${emailMsg}`,
-      });
-
-      setDeclineModal(null);
-      await fetchRegistrations(session.access_token);
+          ? "email sent"
+          : "email failed";
+      notify(
+        data.emailDelivery?.sent || data.alreadyInTargetState ? "ok" : "error",
+        `${reg.fullName} ${decision === "verify" ? "verified" : "declined"} · ${mail}`
+      );
+      return true;
     } catch {
-      setBanner({
-        tone: "error",
-        text: "Network error submitting review decision.",
-      });
+      notify("error", "Network error — try again.");
+      return false;
     } finally {
       setBusyPassCode(null);
     }
   };
 
-  // --- Event-wise derived data ----------------------------------------------
-  // Programs = catalog events (so a planned event with 0 registrations still
-  // gets a tab) plus any category found only in the database.
-  const programs = useMemo(() => {
-    const ids = [...CATALOG_PROGRAM_IDS];
-    for (const r of registrations) {
-      if (!ids.includes(r.category)) ids.push(r.category);
+  const patchStatus = async <T extends { id: string; status: string }>(
+    url: string,
+    item: T,
+    status: string,
+    setList: Dispatch<SetStateAction<T[]>>
+  ): Promise<boolean> => {
+    setBusyId(item.id);
+    const prev = item.status;
+    setList((l) => l.map((x) => (x.id === item.id ? { ...x, status } : x)));
+    try {
+      const { res, data } = await authed(url, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: item.id, status }),
+      });
+      if (!res.ok) throw new Error(data.error || "Update failed.");
+      return true;
+    } catch (err) {
+      setList((l) => l.map((x) => (x.id === item.id ? { ...x, status: prev } : x)));
+      notify("error", err instanceof Error ? err.message : "Update failed.");
+      return false;
+    } finally {
+      setBusyId(null);
     }
-    return ids.map((id) => {
-      const t = tally(registrations.filter((r) => r.category === id));
-      return { meta: getProgramMeta(id), total: t.total, pending: t.pending };
-    });
-  }, [registrations]);
+  };
 
-  const defaultProgramId =
-    programs.find((p) => p.total > 0)?.meta.id ?? programs[0]?.meta.id ?? "ALL";
-  const activeProgramId = programChoice ?? defaultProgramId;
-  const activeProgram =
-    activeProgramId === "ALL" ? null : getProgramMeta(activeProgramId);
-
-  const programRegs = useMemo(
+  /* ------------------------------- Derived --------------------------------- */
+  const liveCatalogEvents = useMemo(
+    () => [...gamathonConfig.tournaments, ...UPCOMING_CHAPTER_EVENTS],
+    [gamathonConfig.tournaments]
+  );
+  const liveBrackets = useMemo<BracketMeta[]>(
     () =>
-      activeProgramId === "ALL"
-        ? registrations
-        : registrations.filter((r) => r.category === activeProgramId),
-    [registrations, activeProgramId]
+      liveCatalogEvents.map((event, order) => ({
+        id: event.id,
+        programId: event.category,
+        name: event.shortName,
+        accent: event.accentHex,
+        detail: event.formatLabel,
+        order,
+      })),
+    [liveCatalogEvents]
   );
 
-  const bracketItems = useMemo(() => {
-    const map = new Map<string, { meta: BracketMeta; regs: AdminRegistration[] }>();
-    for (const b of CATALOG_BRACKETS) {
-      if (activeProgramId === "ALL" || b.programId === activeProgramId) {
-        map.set(b.id, { meta: b, regs: [] });
-      }
-    }
-    for (const r of programRegs) {
-      const entry = map.get(r.eventId) ?? { meta: getBracketMeta(r), regs: [] };
-      entry.regs.push(r);
-      map.set(r.eventId, entry);
-    }
-    return Array.from(map.values())
-      .sort(
-        (a, b) =>
-          a.meta.order - b.meta.order || a.meta.name.localeCompare(b.meta.name)
-      )
-      .map((e) => ({ meta: e.meta, t: tally(e.regs) }));
-  }, [activeProgramId, programRegs]);
-
-  const activeBracketId = bracketItems.some((b) => b.meta.id === bracketFilter)
-    ? bracketFilter
-    : "ALL";
-  const activeBracket =
-    bracketItems.find((b) => b.meta.id === activeBracketId)?.meta ?? null;
-
-  const scopeRegs = useMemo(
-    () =>
-      activeBracketId === "ALL"
-        ? programRegs
-        : programRegs.filter((r) => r.eventId === activeBracketId),
-    [programRegs, activeBracketId]
-  );
-  const scopeStats = useMemo(() => tally(scopeRegs), [scopeRegs]);
-  const programStats = useMemo(() => tally(programRegs), [programRegs]);
-
-  const query = searchQuery.trim().toLowerCase();
-  const searchedRegs = useMemo(
-    () => scopeRegs.filter((r) => matchesQuery(r, query)),
-    [scopeRegs, query]
-  );
-  const statusCounts = useMemo(() => tally(searchedRegs), [searchedRegs]);
-  const visibleRegs = useMemo(
-    () =>
-      statusFilter === "ALL"
-        ? searchedRegs
-        : searchedRegs.filter((r) => r.paymentStatus === statusFilter),
-    [searchedRegs, statusFilter]
-  );
-
-  // "Separate list" view: one section per bracket, in catalog order.
-  const groups = useMemo(() => {
-    const map = new Map<string, AdminRegistration[]>();
-    for (const r of visibleRegs) {
-      const list = map.get(r.eventId);
-      if (list) list.push(r);
-      else map.set(r.eventId, [r]);
-    }
-    return Array.from(map.values())
-      .map((regs) => ({ bracket: getBracketMeta(regs[0]), regs, t: tally(regs) }))
-      .sort(
-        (a, b) =>
-          a.bracket.order - b.bracket.order ||
-          a.bracket.name.localeCompare(b.bracket.name)
-      );
-  }, [visibleRegs]);
-
-  const countFor = (value: StatusFilter): number => {
-    switch (value) {
-      case "ALL":
-        return statusCounts.total;
-      case "PROOF_SUBMITTED_PENDING_VERIFY":
-        return statusCounts.pending;
-      case "PAYMENT_VERIFIED":
-        return statusCounts.verified;
-      case "FREE_CONFIRMED":
-        return statusCounts.free;
-      case "PAYMENT_REJECTED":
-        return statusCounts.declined;
-    }
+  const badges: Record<AdminSection, number> = {
+    overview: 0,
+    registrations: registrations.filter((r) => r.paymentStatus === "PROOF_SUBMITTED_PENDING_VERIFY").length,
+    gamathon: 0,
+    inbox: inquiries.filter((i) => i.status === "OPEN").length,
+    members: applications.filter((a) => a.status === "PENDING").length,
   };
+  const syncing = regLoading || configLoading || sideLoading;
 
-  const filtersActive =
-    query !== "" || statusFilter !== "ALL" || activeBracketId !== "ALL";
-
-  const selectProgram = (id: string) => {
-    setProgramChoice(id);
-    setBracketFilter("ALL");
-    setCollapsed(new Set());
-  };
-
-  const toggleGroup = (id: string) =>
-    setCollapsed((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-
-  const clearFilters = () => {
-    setSearchQuery("");
-    setStatusFilter("ALL");
-    setBracketFilter("ALL");
-  };
-
-  const scopeTitle = activeBracket
-    ? activeProgram
-      ? `${activeProgram.label} · ${activeBracket.name}`
-      : activeBracket.name
-    : activeProgram
-      ? activeProgram.label
-      : "All events";
-  const hasMultipleSubcategories = bracketItems.length > 1;
-  const bracketHeading = activeProgram ? activeProgram.subLabel : "Games & categories";
-  const groupByLabel = activeProgram
-    ? `By ${activeProgram.subSingular}`
-    : "By category";
-  const effectiveViewMode: ViewMode = hasMultipleSubcategories ? viewMode : "flat";
-
-  const rowHandlers = {
-    onViewProof: (reg: AdminRegistration) => void handleViewProof(reg),
-    onViewTicket: (reg: AdminRegistration) => setTicketReg(reg),
-    onVerify: (reg: AdminRegistration) => void submitDecision(reg, "verify"),
-    onDecline: (reg: AdminRegistration) => setDeclineModal({ reg, note: "" }),
-  };
-
-  // --- Early views -----------------------------------------------------------
+  /* ------------------------------ Early views ------------------------------ */
   if (!authReady) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#111111] text-[#F1F1F1]">
-        <div className="flex items-center gap-3 text-sm text-[#A3A3A3]">
-          <Loader2 className="h-4 w-4 animate-spin text-[#FF6B1A]" aria-hidden="true" />
-          <span>Checking session...</span>
-        </div>
+      <div className="flex min-h-screen items-center justify-center bg-[#111111]">
+        <Loader2 className="h-5 w-5 animate-spin text-[#FF6B1A]" aria-label="Checking session" />
       </div>
     );
   }
+  if (!session) return <AdminLogin configured={Boolean(supabase)} onSignIn={signIn} />;
 
-  if (!session) {
-    return <AdminLogin configured={Boolean(supabase)} onSignIn={signIn} />;
-  }
-
-  // --- Authenticated console -------------------------------------------------
+  /* --------------------------------- Shell --------------------------------- */
   return (
     <div className="min-h-screen bg-[#111111] text-[#F1F1F1]">
-      {/* Header, mirrors the site navbar: mono logo, blurred ground, prism edge */}
-      <header
-        className="sticky top-0 z-40 border-b bg-[#111111]/70 backdrop-blur-[7px]"
-        style={{ borderColor: HAIRLINE_SOFT }}
-      >
-        <div className="acm-prism-strip h-[3px] w-full" aria-hidden="true" />
-        <div className="ochi-px flex h-[64px] items-center justify-between gap-4 lg:h-[70px]">
-          <div className="flex min-w-0 items-center gap-4">
-            <Link
-              href="/"
-              aria-label="ACM UET NC home"
-              className="inline-flex shrink-0 items-center"
-            >
-              <AcmLogo variant="mono-white" className="h-9 w-auto lg:h-10" />
-            </Link>
-            <span className="hidden h-5 w-px bg-white/20 sm:block" aria-hidden="true" />
-            <span className={`hidden sm:block ${EYEBROW}`}>Core console</span>
-          </div>
+      <div className="acm-prism-strip fixed inset-x-0 top-0 z-50 h-[3px]" aria-hidden="true" />
 
-          <div className="flex items-center gap-2.5">
-            <span className="hidden max-w-[220px] truncate font-mono text-xs text-[#A3A3A3] lg:block">
-              {session.user.email}
-            </span>
+      {/* Desktop sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r border-white/10 bg-[#111111] pt-[3px] lg:flex">
+        <div className="flex h-[74px] items-center px-6">
+          <Link href="/" aria-label="ACM UET NC home">
+            <AcmLogo variant="mono-white" className="h-10 w-auto" />
+          </Link>
+        </div>
 
+        <nav aria-label="Admin" className="flex-1 space-y-1 px-3 pt-4">
+          {NAV.map((item, i) => {
+            const active = section === item.id;
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => go(item.id)}
+                aria-current={active ? "page" : undefined}
+                className={cx(
+                  "group flex h-11 w-full cursor-pointer items-center gap-3 rounded-full px-4 text-left font-neue text-[15px] transition-colors duration-300",
+                  active ? "bg-[#F1F1F1] text-[#111111]" : "text-[#A3A3A3] hover:bg-white/[0.05] hover:text-[#F1F1F1]"
+                )}
+              >
+                <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+                <span className="flex-1">{item.label}</span>
+                {badges[item.id] > 0 ? (
+                  <CountPill value={badges[item.id]} />
+                ) : (
+                  <span className="opacity-0 transition-opacity group-hover:opacity-100">
+                    <Kbd>{i + 1}</Kbd>
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="m-3 rounded-[16px] bg-logo-ground p-4">
+          <p className="truncate font-mono text-[11px] text-white/60" title={session.user.email}>
+            {session.user.email}
+          </p>
+          <div className="mt-3 flex gap-2">
             <button
               type="button"
-              onClick={() =>
-                session.access_token &&
-                void fetchRegistrations(session.access_token)
-              }
-              disabled={loadingList}
-              aria-label="Refresh registrations"
-              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[rgba(241,241,241,0.38)] px-3.5 font-neue text-xs font-medium uppercase tracking-wider text-[#F1F1F1] transition-colors duration-300 hover:bg-[#F1F1F1] hover:text-[#111111] disabled:opacity-60"
+              onClick={() => refreshAll(true)}
+              disabled={syncing}
+              className="inline-flex h-8 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/25 font-neue text-[11px] font-medium uppercase tracking-wider text-white transition-colors hover:bg-white hover:text-[#111111] disabled:opacity-60"
             >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${loadingList ? "animate-spin" : ""}`}
-                aria-hidden="true"
-              />
-              <span className="hidden sm:inline">Refresh</span>
+              <RefreshCw className={cx("h-3 w-3", syncing && "animate-spin")} aria-hidden="true" />
+              Sync
             </button>
             <button
               type="button"
-              onClick={() => void handleSignOut()}
+              onClick={() => void signOut()}
               aria-label="Sign out"
-              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[#ef4444]/55 px-3.5 font-neue text-xs font-medium uppercase tracking-wider text-[#fca5a5] transition-colors duration-300 hover:border-[#ef4444] hover:bg-[#ef4444] hover:text-white"
+              title="Sign out"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/25 text-white/80 transition-colors hover:border-[#ef4444] hover:bg-[#ef4444] hover:text-white"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Sign out</span>
             </button>
           </div>
         </div>
+      </aside>
+
+      {/* Mobile top bar */}
+      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-white/10 bg-[#111111]/85 px-5 pt-[3px] backdrop-blur-[7px] lg:hidden">
+        <Link href="/" aria-label="ACM UET NC home">
+          <AcmLogo variant="mono-white" className="h-8 w-auto" />
+        </Link>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => refreshAll(true)}
+            aria-label="Sync"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white"
+          >
+            <RefreshCw className={cx("h-4 w-4", syncing && "animate-spin")} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            aria-label="Sign out"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white"
+          >
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
       </header>
 
-      <main>
-        {/* Title + event switcher */}
-        <section className="ochi-px pb-14 pt-10 md:pt-14">
-          <p className={`inline-flex items-center gap-2 ${EYEBROW}`}>
-            <span className="h-1.5 w-1.5 rounded-full bg-[#FF6B1A]" aria-hidden="true" />
-            Event registrations
-          </p>
-
-          <div className="mt-5 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-            <h1 className="font-founders text-[52px] font-semibold uppercase leading-[46px] tracking-[-0.02em] text-[#F1F1F1] sm:text-[88px] sm:leading-[74px] lg:text-[120px] lg:leading-[96px]">
-              <TextMask phrases={["Registrations"]} />
-            </h1>
-
-            <div className="flex flex-col gap-2 lg:max-w-[48%] lg:items-end">
-              <p className={EYEBROW}>
-                Events · {programs.length}
-              </p>
-              <div
-                role="tablist"
-                aria-label="Choose event"
-                className="flex flex-wrap gap-2 lg:justify-end"
-              >
-                {programs.length > 1 && (
-                  <OchiFilterPill
-                    role="tab"
-                    label="All events"
-                    count={registrations.length}
-                    active={activeProgramId === "ALL"}
-                    onClick={() => selectProgram("ALL")}
-                  />
-                )}
-                {programs.map((p) => (
-                  <OchiFilterPill
-                    key={p.meta.id}
-                    role="tab"
-                    label={p.meta.label}
-                    count={p.total}
-                    active={activeProgramId === p.meta.id}
-                    onClick={() => selectProgram(p.meta.id)}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {activeProgram?.tagline && (
-            <p className="mt-6 font-mono text-xs text-[#A3A3A3]">
-              {activeProgram.tagline}
-            </p>
-          )}
-        </section>
-
-        {/* Totals: plum band, layered like the site's marquee section */}
-        <section
-          aria-label="Registration totals"
-          className="relative z-10 -mt-4 rounded-t-[20px] bg-logo-ground ochi-px py-10 md:py-12"
-        >
-          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/60">
-              Totals · {scopeTitle}
-            </p>
-            {loadingList && (
-              <span className="inline-flex items-center gap-2 font-mono text-[11px] text-white/60">
-                <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-                Syncing
-              </span>
-            )}
-          </div>
-
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-white/20 bg-white/20 sm:grid-cols-3 lg:grid-cols-6">
-            <StatCell label="Total" value={scopeStats.total} />
-            <StatCell label="Pending" value={scopeStats.pending} dot="bg-[#FF6B1A]" />
-            <StatCell label="Verified" value={scopeStats.verified} dot="bg-[#34d399]" />
-            <StatCell label="Free" value={scopeStats.free} dot="bg-[#9A46FF]" />
-            <StatCell label="Declined" value={scopeStats.declined} dot="bg-[#ef4444]" />
-            <StatCell
-              label="Verified fees"
-              value={formatPkr(scopeStats.revenuePkr)}
-              compact
+      {/* Content */}
+      <main className="px-5 md:px-8 lg:ml-[248px] lg:px-10 lg:pt-[3px]">
+        <div className="mx-auto max-w-[1480px]">
+          {section === "overview" && (
+            <OverviewView
+              registrations={registrations}
+              inquiries={inquiries}
+              applications={applications}
+              gamathonConfig={gamathonConfig}
+              onNavigate={go}
             />
-          </dl>
-        </section>
-
-        {/* Workspace */}
-        <section className="relative z-20 -mt-5 rounded-t-[20px] bg-[#111111] ochi-px pb-24 pt-10 md:pt-14">
-          <div
-            className={
-              hasMultipleSubcategories
-                ? "grid grid-cols-1 gap-8 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[330px_minmax(0,1fr)]"
-                : "grid grid-cols-1"
-            }
-          >
-            {hasMultipleSubcategories && (
-              <BracketRail
-                heading={bracketHeading}
-                accent={activeProgram?.accent ?? "#FF6B1A"}
-                allLabel={
-                  activeProgram
-                    ? `All ${activeProgram.subLabel.toLowerCase()}`
-                    : "All categories"
-                }
-                allStats={programStats}
-                items={bracketItems}
-                activeId={activeBracketId}
-                onSelect={setBracketFilter}
-              />
-            )}
-
-            <div className="min-w-0">
-              {/* Toolbar */}
-              <div
-                className="flex flex-col gap-4 border-b pb-5"
-                style={{ borderColor: HAIRLINE }}
-              >
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <div className="relative min-w-0 flex-1">
-                    <Search
-                      className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#787878]"
-                      aria-hidden="true"
-                    />
-                    <input
-                      type="search"
-                      aria-label="Search registrations"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search pass code, name, email, phone, TID, team, university..."
-                      className="w-full rounded-full border border-[rgba(241,241,241,0.28)] bg-transparent py-2.5 pl-11 pr-4 font-neue text-sm text-[#F1F1F1] outline-none transition-colors placeholder:text-[#787878] focus:border-[#FF6B1A]"
-                    />
-                  </div>
-
-                  {hasMultipleSubcategories && (
-                    <div
-                      role="tablist"
-                      aria-label="List layout"
-                      className="flex shrink-0 gap-2"
-                    >
-                      <OchiFilterPill
-                        role="tab"
-                        size="xs"
-                        label={groupByLabel}
-                        active={effectiveViewMode === "grouped"}
-                        onClick={() => setViewMode("grouped")}
-                      />
-                      <OchiFilterPill
-                        role="tab"
-                        size="xs"
-                        label="Flat list"
-                        active={effectiveViewMode === "flat"}
-                        onClick={() => setViewMode("flat")}
-                      />
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  {STATUS_FILTERS.map(([value, label]) => (
-                    <OchiFilterPill
-                      key={value}
-                      size="xs"
-                      label={label}
-                      count={countFor(value)}
-                      active={statusFilter === value}
-                      onClick={() => setStatusFilter(value)}
-                    />
-                  ))}
-
-                  <span className="ml-auto inline-flex items-center gap-4 font-mono text-[11px] text-[#A3A3A3] tabular-data">
-                    {effectiveViewMode === "grouped" && groups.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setCollapsed(
-                            collapsed.size >= groups.length
-                              ? new Set()
-                              : new Set(groups.map((g) => g.bracket.id))
-                          )
-                        }
-                        className="cursor-pointer uppercase tracking-[0.12em] text-[#F1F1F1] underline decoration-[#FF6B1A] underline-offset-4 transition-colors hover:text-[#FF6B1A]"
-                      >
-                        {collapsed.size >= groups.length ? "Expand all" : "Collapse all"}
-                      </button>
-                    )}
-                    <span>
-                      {visibleRegs.length} of {scopeRegs.length} shown
-                    </span>
-                  </span>
-                </div>
-              </div>
-
-              {listError && (
-                <div
-                  role="alert"
-                  className="mt-6 flex items-start gap-2.5 rounded-[14px] border border-[#ef4444]/45 bg-[#ef4444]/12 p-4 text-sm text-[#fca5a5]"
-                >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{listError}</span>
-                </div>
-              )}
-
-              {/* List */}
-              {loadingList && registrations.length === 0 ? (
-                <div className="flex items-center justify-center gap-3 py-24 text-sm text-[#A3A3A3]">
-                  <Loader2 className="h-4 w-4 animate-spin text-[#FF6B1A]" aria-hidden="true" />
-                  <span>Loading registrations...</span>
-                </div>
-              ) : visibleRegs.length === 0 ? (
-                <div className="py-20 text-center sm:py-24">
-                  <p className="font-founders text-[48px] font-semibold uppercase leading-none text-[#F1F1F1] sm:text-[64px]">
-                    {scopeRegs.length === 0 ? "No registrations yet" : "Nothing matches"}
-                  </p>
-                  <p className="mx-auto mt-4 max-w-sm text-sm text-[#A3A3A3]">
-                    {scopeRegs.length === 0
-                      ? `${scopeTitle} has no registrations so far. New sign-ups appear here after you refresh.`
-                      : "Try a different search or status filter."}
-                  </p>
-                  {filtersActive && (
-                    <button
-                      type="button"
-                      onClick={clearFilters}
-                      className="mt-7 cursor-pointer rounded-full border border-[rgba(241,241,241,0.38)] px-5 py-2 font-neue text-xs font-medium uppercase tracking-wider text-[#F1F1F1] transition-colors duration-300 hover:bg-[#F1F1F1] hover:text-[#111111]"
-                    >
-                      Clear filters
-                    </button>
-                  )}
-                </div>
-              ) : effectiveViewMode === "flat" ? (
-                <div className="mt-1">
-                  {visibleRegs.map((reg) => (
-                    <RegistrationRow
-                      key={reg.passCode}
-                      reg={reg}
-                      showBracket={hasMultipleSubcategories}
-                      busy={busyPassCode === reg.passCode}
-                      {...rowHandlers}
-                    />
-                  ))}
-                </div>
-              ) : (
-                groups.map((g) => {
-                  const isCollapsed = collapsed.has(g.bracket.id);
-                  return (
-                    <section
-                      key={g.bracket.id}
-                      aria-label={g.bracket.name}
-                      className="mt-8 first:mt-4"
-                    >
-                      <header
-                        className="sticky top-[67px] z-10 flex items-center justify-between gap-4 border-b bg-[#111111]/90 py-4 backdrop-blur-[7px] lg:top-[73px]"
-                        style={{ borderColor: HAIRLINE }}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => toggleGroup(g.bracket.id)}
-                          aria-expanded={!isCollapsed}
-                          className="group flex min-w-0 cursor-pointer items-center gap-3 text-left"
-                        >
-                          <span
-                            className="h-3 w-3 shrink-0 rounded-full"
-                            style={{ backgroundColor: g.bracket.accent }}
-                            aria-hidden="true"
-                          />
-                          <span className="min-w-0">
-                            {activeProgramId === "ALL" && (
-                              <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#787878]">
-                                {getProgramMeta(g.bracket.programId).shortLabel}
-                              </span>
-                            )}
-                            <span className="block truncate font-founders text-[38px] font-semibold uppercase leading-[0.9] tracking-[-0.01em] text-[#F1F1F1] sm:text-[52px]">
-                              {g.bracket.name}
-                            </span>
-                          </span>
-                          <ChevronDown
-                            className={`h-5 w-5 shrink-0 text-[#A3A3A3] transition-transform duration-300 group-hover:text-[#F1F1F1] ${
-                              isCollapsed ? "-rotate-90" : ""
-                            }`}
-                            aria-hidden="true"
-                          />
-                        </button>
-
-                        <p className="flex shrink-0 flex-wrap items-center justify-end gap-x-4 gap-y-1 font-mono text-[11px] text-[#A3A3A3] tabular-data">
-                          {g.t.pending > 0 && (
-                            <span className="rounded-full bg-[#FF6B1A] px-2.5 py-0.5 font-bold text-[#111111]">
-                              {g.t.pending} pending
-                            </span>
-                          )}
-                          <span className="hidden sm:inline">
-                            {g.regs.length} {g.regs.length === 1 ? "registration" : "registrations"}
-                          </span>
-                          {g.t.revenuePkr > 0 && (
-                            <span className="hidden md:inline">
-                              {formatPkr(g.t.revenuePkr)} verified
-                            </span>
-                          )}
-                        </p>
-                      </header>
-
-                      {!isCollapsed &&
-                        g.regs.map((reg) => (
-                          <RegistrationRow
-                            key={reg.passCode}
-                            reg={reg}
-                            showBracket={false}
-                            busy={busyPassCode === reg.passCode}
-                            {...rowHandlers}
-                          />
-                        ))}
-                    </section>
-                  );
-                })
-              )}
-            </div>
-          </div>
-        </section>
+          )}
+          {section === "registrations" && (
+            <RegistrationsView
+              key={regNav.key}
+              registrations={registrations}
+              loading={regLoading}
+              error={regError}
+              catalogBrackets={liveBrackets}
+              catalogEvents={liveCatalogEvents}
+              initial={regNav.nav}
+              accessToken={session.access_token}
+              busyPassCode={busyPassCode}
+              onReview={review}
+            />
+          )}
+          {section === "gamathon" && (
+            <GamathonManager
+              key={gamathonConfigVersion}
+              config={gamathonConfig}
+              storageBackend={gamathonBackend}
+              accessToken={session.access_token}
+              registrations={registrations}
+              onConfigSaved={(next, backend) => {
+                setGamathonConfig(next);
+                setGamathonBackend(backend);
+              }}
+              onNotify={notify}
+              onOpenRegistrations={(gameId) =>
+                go("registrations", { program: "gamathon", bracket: gameId, status: "ALL" })
+              }
+            />
+          )}
+          {section === "inbox" && (
+            <InboxView
+              inquiries={inquiries}
+              loading={sideLoading}
+              error={inboxError}
+              busyId={busyId}
+              onStatus={(item, status: InquiryStatus) =>
+                patchStatus("/api/admin/inbox", item, status, setInquiries)
+              }
+            />
+          )}
+          {section === "members" && (
+            <MembersView
+              applications={applications}
+              loading={sideLoading}
+              error={membersError}
+              busyId={busyId}
+              onStatus={(item, status: MembershipStatus) =>
+                patchStatus("/api/admin/members", item, status, setApplications)
+              }
+            />
+          )}
+        </div>
       </main>
 
-      <footer
-        className="ochi-px flex flex-col gap-4 border-t py-8 sm:flex-row sm:items-center sm:justify-between"
-        style={{ borderColor: HAIRLINE_SOFT }}
+      {/* Mobile tab bar */}
+      <nav
+        aria-label="Admin"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-white/10 bg-[#111111]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-[7px] lg:hidden"
       >
-        <AcmLogo variant="color-light-text" className="h-10 w-auto" />
-        <p className="text-sm text-[#A3A3A3]">
-          ACM Student Chapter, UET New Campus · Core team console
-        </p>
-      </footer>
+        {NAV.map((item) => {
+          const active = section === item.id;
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => go(item.id)}
+              aria-current={active ? "page" : undefined}
+              className={cx(
+                "relative flex h-16 cursor-pointer flex-col items-center justify-center gap-1 font-neue text-[10.5px] transition-colors",
+                active ? "text-[#F1F1F1]" : "text-[#787878]"
+              )}
+            >
+              {active && <span className="absolute inset-x-5 top-0 h-[2px] rounded-full bg-[#FF6B1A]" aria-hidden="true" />}
+              <span className="relative">
+                <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                {badges[item.id] > 0 && (
+                  <span className="absolute -right-2.5 -top-1.5">
+                    <CountPill value={badges[item.id]} />
+                  </span>
+                )}
+              </span>
+              {item.short}
+            </button>
+          );
+        })}
+      </nav>
 
-      {/* Toast: stays visible however far down the list you are */}
-      {banner && (
+      {/* Toast */}
+      {toast && (
         <div
           role="status"
-          className="fixed bottom-5 left-1/2 z-50 w-[calc(100%_-_2.5rem)] max-w-xl -translate-x-1/2"
+          className="fixed bottom-[84px] left-1/2 z-[70] w-[calc(100%-2.5rem)] max-w-md -translate-x-1/2 lg:bottom-6 lg:left-[calc(50%+124px)]"
         >
           <div
-            className={`flex items-start gap-3 rounded-[14px] border px-4 py-3 text-sm shadow-2xl backdrop-blur-[7px] ${
-              banner.tone === "ok"
-                ? "border-[#34d399]/45 bg-[#0f2a22]/95 text-[#a7f3d0]"
-                : "border-[#ef4444]/50 bg-[#2a1214]/95 text-[#fca5a5]"
-            }`}
+            className={cx(
+              "flex items-start gap-3 rounded-[16px] border px-4 py-3 text-sm shadow-2xl backdrop-blur-[7px]",
+              toast.tone === "ok"
+                ? "border-[#34d399]/40 bg-[#0f2a22]/95 text-[#a7f3d0]"
+                : "border-[#ef4444]/45 bg-[#2a1214]/95 text-[#fca5a5]"
+            )}
           >
-            {banner.tone === "ok" ? (
+            {toast.tone === "ok" ? (
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             ) : (
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             )}
-            <span className="min-w-0 flex-1">{banner.text}</span>
+            <span className="min-w-0 flex-1">{toast.text}</span>
             <button
               type="button"
-              onClick={() => setBanner(null)}
-              aria-label="Dismiss notice"
-              className="cursor-pointer opacity-70 transition-opacity hover:opacity-100"
+              onClick={() => setToast(null)}
+              aria-label="Dismiss"
+              className="cursor-pointer opacity-70 hover:opacity-100"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
       )}
-
-      {proofModal && (
-        <ProofModal state={proofModal} onClose={() => setProofModal(null)} />
-      )}
-
-      {ticketReg && (
-        <TicketModal reg={ticketReg} onClose={() => setTicketReg(null)} />
-      )}
-
-      {declineModal && (
-        <DeclineModal
-          state={declineModal}
-          busy={busyPassCode === declineModal.reg.passCode}
-          onChangeNote={(note) =>
-            setDeclineModal((prev) => (prev ? { ...prev, note } : null))
-          }
-          onCancel={() => setDeclineModal(null)}
-          onConfirm={() =>
-            void submitDecision(declineModal.reg, "decline", declineModal.note)
-          }
-        />
-      )}
     </div>
-  );
-}
-
-function StatCell({
-  label,
-  value,
-  dot,
-  compact = false,
-}: {
-  label: string;
-  value: number | string;
-  dot?: string;
-  /** Smaller numerals for currency strings. */
-  compact?: boolean;
-}) {
-  return (
-    <div className="bg-logo-ground p-4 sm:p-5">
-      <dt className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-white/60">
-        {dot && <span className={`h-1.5 w-1.5 rounded-full ${dot}`} aria-hidden="true" />}
-        {label}
-      </dt>
-      <dd
-        className={`mt-3 font-founders font-semibold leading-[0.85] text-white tabular-data ${
-          compact ? "text-[32px] sm:text-[38px]" : "text-[56px] sm:text-[64px]"
-        }`}
-      >
-        {value}
-      </dd>
-    </div>
-  );
-}
-
-function BracketRail({
-  heading,
-  accent,
-  allLabel,
-  allStats,
-  items,
-  activeId,
-  onSelect,
-}: {
-  heading: string;
-  accent: string;
-  allLabel: string;
-  allStats: Tally;
-  items: { meta: BracketMeta; t: Tally }[];
-  activeId: string;
-  onSelect: (id: string) => void;
-}) {
-  return (
-    <aside aria-label={heading}>
-      {/* Mobile: swipeable pills */}
-      <div
-        role="tablist"
-        aria-label={heading}
-        className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2 md:-mx-8 md:px-8 lg:hidden"
-      >
-        <div className="shrink-0">
-          <OchiFilterPill
-            role="tab"
-            size="xs"
-            label="All"
-            count={allStats.total}
-            active={activeId === "ALL"}
-            onClick={() => onSelect("ALL")}
-          />
-        </div>
-        {items.map((item) => (
-          <div key={item.meta.id} className="shrink-0">
-            <OchiFilterPill
-              role="tab"
-              size="xs"
-              label={item.meta.name}
-              count={item.t.total}
-              active={activeId === item.meta.id}
-              onClick={() => onSelect(item.meta.id)}
-            />
-          </div>
-        ))}
-      </div>
-
-      {/* Desktop: sticky hairline list */}
-      <div
-        data-lenis-prevent
-        className="hidden lg:sticky lg:top-[96px] lg:block lg:max-h-[calc(100vh_-_120px)] lg:overflow-y-auto"
-      >
-        <p className={`pb-3 ${EYEBROW}`}>
-          {heading} · {items.length}
-        </p>
-        <ul className="border-t" style={{ borderColor: HAIRLINE }}>
-          <li>
-            <RailRow
-              active={activeId === "ALL"}
-              accent={accent}
-              name={allLabel}
-              total={allStats.total}
-              pending={allStats.pending}
-              revenue={allStats.revenuePkr}
-              onClick={() => onSelect("ALL")}
-            />
-          </li>
-          {items.map((item) => (
-            <li key={item.meta.id}>
-              <RailRow
-                active={activeId === item.meta.id}
-                accent={item.meta.accent}
-                name={item.meta.name}
-                total={item.t.total}
-                pending={item.t.pending}
-                revenue={item.t.revenuePkr}
-                onClick={() => onSelect(item.meta.id)}
-              />
-            </li>
-          ))}
-        </ul>
-      </div>
-    </aside>
-  );
-}
-
-function RailRow({
-  active,
-  accent,
-  name,
-  total,
-  pending,
-  revenue,
-  onClick,
-}: {
-  active: boolean;
-  accent: string;
-  name: string;
-  total: number;
-  pending: number;
-  revenue: number;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={`group relative flex w-full cursor-pointer items-center justify-between gap-3 border-b py-4 pl-5 pr-3 text-left transition-colors duration-300 ${
-        active ? "bg-[#181818]" : "hover:bg-[#181818]/70"
-      }`}
-      style={{ borderColor: HAIRLINE_SOFT }}
-    >
-      <span
-        aria-hidden="true"
-        className={`absolute inset-y-0 left-0 w-[3px] transition-opacity duration-300 ${
-          active ? "opacity-100" : "opacity-0 group-hover:opacity-50"
-        }`}
-        style={{ backgroundColor: accent }}
-      />
-      <span className="min-w-0">
-        <span
-          className={`block truncate font-founders text-[30px] font-semibold uppercase leading-[0.95] tracking-[-0.01em] transition-colors duration-300 ${
-            active ? "text-white" : "text-[#F1F1F1]/80 group-hover:text-white"
-          }`}
-        >
-          {name}
-        </span>
-        <span className="mt-1.5 block font-mono text-[11px] text-[#A3A3A3] tabular-data">
-          {total} {total === 1 ? "reg" : "regs"}
-          {revenue > 0 ? ` · ${formatPkr(revenue)}` : ""}
-        </span>
-      </span>
-      {pending > 0 && (
-        <span
-          title={`${pending} pending review`}
-          className="shrink-0 rounded-full bg-[#FF6B1A] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#111111] tabular-data"
-        >
-          {pending}
-        </span>
-      )}
-    </button>
   );
 }

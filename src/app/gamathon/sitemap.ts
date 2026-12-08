@@ -1,12 +1,17 @@
 import type { MetadataRoute } from "next";
-import { cacheLife } from "next/cache";
-import { GAMATHON_TOURNAMENTS } from "@/data/events";
+import { cacheLife, cacheTag } from "next/cache";
 import { GAMATHON_ORIGIN } from "@/lib/domains";
+import {
+  GAMATHON_CONFIG_TAG,
+  getGamathonConfig,
+} from "@/lib/gamathon-config";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
-  cacheLife("max");
+  cacheTag(GAMATHON_CONFIG_TAG);
+  cacheLife("minutes");
 
+  const { tournaments } = await getGamathonConfig();
   const lastModified = new Date();
 
   const hubRoutes: MetadataRoute.Sitemap = [
@@ -24,15 +29,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  const tournamentRoutes: MetadataRoute.Sitemap = GAMATHON_TOURNAMENTS.map(
-    (game) => ({
-      url: `${GAMATHON_ORIGIN}/${game.slug}`,
-      lastModified,
-      changeFrequency: "daily",
-      priority: 0.9,
-      images: game.image ? [`${GAMATHON_ORIGIN}${game.image}`] : undefined,
-    })
-  );
+  const tournamentRoutes: MetadataRoute.Sitemap = tournaments.map((game) => ({
+    url: `${GAMATHON_ORIGIN}/${game.slug}`,
+    lastModified,
+    changeFrequency: "daily",
+    priority: 0.9,
+    images: game.image
+      ? [
+          game.image.startsWith("http")
+            ? game.image
+            : `${GAMATHON_ORIGIN}${game.image}`,
+        ]
+      : undefined,
+  }));
 
   return [...hubRoutes, ...tournamentRoutes];
 }

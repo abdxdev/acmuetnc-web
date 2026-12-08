@@ -3,10 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Calendar, Gamepad2, MapPin, Trophy } from "lucide-react";
 import {
-  GAMATHON_EVENT_INFO,
   GAMATHON_TOURNAMENTS,
   getEventRegistrationHref,
 } from "@/data/events";
+import { getGamathonConfig } from "@/lib/gamathon-config";
 import { PAST_EVENTS } from "@/data/past-events";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { GamathonCountdown } from "@/components/gamathon/gamathon-countdown";
@@ -31,12 +31,10 @@ export const metadata: Metadata = {
   },
 };
 
-const FEATURED_BRACKETS = GAMATHON_TOURNAMENTS.filter((g) =>
-  ["pubg-mobile", "tekken-7", "fifa", "chess"].includes(g.slug)
-);
-
-export default function EventsDirectoryPage() {
-  const remainingCount = GAMATHON_TOURNAMENTS.length - FEATURED_BRACKETS.length;
+export default async function EventsDirectoryPage() {
+  const { eventInfo, tournaments } = await getGamathonConfig();
+  const tiles = tournaments.slice(0, 4);
+  const remainingCount = Math.max(0, tournaments.length - tiles.length);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#111111] text-[#F1F1F1]">
@@ -100,9 +98,9 @@ export default function EventsDirectoryPage() {
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FF2E88] px-3.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-white">
                     <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Registration Open
+                    Registration Open · {eventInfo.shortDeadlineLabel}
                   </span>
-                  <GamathonCountdown variant="compact" />
+                  <GamathonCountdown variant="compact" eventInfo={eventInfo} />
                 </div>
 
                 <div>
@@ -111,7 +109,7 @@ export default function EventsDirectoryPage() {
                   </h2>
                   <p className="mt-4 max-w-xl text-sm sm:text-base text-white/80 leading-relaxed">
                     ACM UET NC&apos;s flagship inter-university gaming arena —{" "}
-                    {GAMATHON_TOURNAMENTS.length} tournaments across mobile,
+                    {tournaments.length} tournaments across mobile,
                     console, racing, and campus games.
                   </p>
                 </div>
@@ -120,21 +118,21 @@ export default function EventsDirectoryPage() {
                 <div className="flex flex-wrap gap-x-6 gap-y-2.5 text-xs sm:text-sm text-white/85">
                   <span className="inline-flex items-center gap-1.5">
                     <Calendar className="h-4 w-4 text-[#FFC2A9]" aria-hidden="true" />
-                    {GAMATHON_EVENT_INFO.dateLabel}
+                    {eventInfo.dateLabel}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <MapPin className="h-4 w-4 text-[#FF8B9A]" aria-hidden="true" />
-                    {GAMATHON_EVENT_INFO.shortVenue}
+                    {eventInfo.shortVenue}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <Trophy className="h-4 w-4 text-[#FF2E88]" aria-hidden="true" />
-                    PUBG Mobile Free · {GAMATHON_TOURNAMENTS.length} Brackets
+                    {tournaments.length} Competitive Brackets
                   </span>
                 </div>
 
                 {/* Quick Game Cover Preview Strip */}
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-                  {FEATURED_BRACKETS.map((game) => (
+                  {tiles.map((game) => (
                     <Link
                       key={game.id}
                       href={getEventRegistrationHref(game)}
@@ -152,7 +150,7 @@ export default function EventsDirectoryPage() {
                         className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent"
                       />
                       {game.sponsored && (
-                        <span className="absolute top-1.5 right-1.5 rounded-full border border-[#FDB913]/60 bg-[#18104a]/92 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#FDB913]">
+                        <span className="absolute top-1.5 right-1.5 rounded-full bg-gradient-to-r from-[#FDB913] to-[#FF8B3D] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-widest text-[#18104a]">
                           Sponsored
                         </span>
                       )}
