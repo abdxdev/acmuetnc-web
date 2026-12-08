@@ -11,6 +11,7 @@ import {
   FileImage,
   Gamepad2,
   Loader2,
+  Lock,
   MessageCircle,
   Printer,
   QrCode,
@@ -23,6 +24,7 @@ import { OchiButton } from "@/components/ochi/rounded-button";
 import {
   GAMATHON_EVENT_INFO,
   PAYMENT_TREASURY,
+  UET_NEW_CAMPUS_LABEL,
   type ChapterEvent,
 } from "@/data/events";
 import {
@@ -166,6 +168,9 @@ export function GamathonRegistrationForm({
     handleDrop,
     copiedNumber,
     copyPaymentNumber,
+    isUetNewCampusOnly,
+    campusEligibilityConfirmed,
+    setCampusEligibilityConfirmed,
     activeTrack,
     effectiveFeePkr,
     isTbd,
@@ -441,11 +446,11 @@ export function GamathonRegistrationForm({
                 event.teamMode === "solo" ? "Player Details" : "Captain / IGL Details"
               }
               aside={
-                event.interUniversity ? (
-                  <span className="hidden font-mono text-[11px] uppercase tracking-wider text-[#FFD6B8] sm:inline">
-                    All Universities Open
-                  </span>
-                ) : null
+                <span className="hidden font-mono text-[11px] uppercase tracking-wider text-[#FFD6B8] sm:inline">
+                  {event.interUniversity
+                    ? "All Universities Open"
+                    : "UET New Campus Only"}
+                </span>
               }
             />
 
@@ -460,16 +465,32 @@ export function GamathonRegistrationForm({
                 value={fullName}
                 onChange={setFullName}
               />
-              <SentenceField
-                className="md:w-1/2"
-                id={`${uid}-uni`}
-                lead="from"
-                placeholder="University / campus*"
-                autoComplete="organization"
-                required
-                value={university}
-                onChange={setUniversity}
-              />
+              {isUetNewCampusOnly ? (
+                <div className="flex flex-wrap items-end gap-x-3 gap-y-1 md:w-1/2">
+                  <span className={SENTENCE}>from</span>
+                  <div
+                    className="flex flex-1 basis-[200px] items-center justify-between gap-2 border-b border-[#FF2E88]/60 py-2 text-base font-semibold text-[#FFD6B8] sm:text-lg"
+                    title={UET_NEW_CAMPUS_LABEL}
+                  >
+                    <span className="truncate">UET New Campus (KSK)</span>
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/20 bg-white/[0.06] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white/75">
+                      <Lock className="h-2.5 w-2.5" aria-hidden="true" />
+                      Only
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <SentenceField
+                  className="md:w-1/2"
+                  id={`${uid}-uni`}
+                  lead="from"
+                  placeholder="University / campus*"
+                  autoComplete="organization"
+                  required
+                  value={university}
+                  onChange={setUniversity}
+                />
+              )}
             </div>
 
             <SentenceField
@@ -498,9 +519,14 @@ export function GamathonRegistrationForm({
 
             <SentenceField
               id={`${uid}-roll`}
-              lead="My roll number is"
+              lead={isUetNewCampusOnly ? "My UET reg. number is" : "My roll number is"}
               mono
-              placeholder="2024-CS-412 (optional)"
+              required={isUetNewCampusOnly}
+              placeholder={
+                isUetNewCampusOnly
+                  ? "2024-CS-412*"
+                  : "2024-CS-412 (optional)"
+              }
               value={rollNumber}
               onChange={setRollNumber}
             />
@@ -562,7 +588,11 @@ export function GamathonRegistrationForm({
                           required={isRequired}
                           value={member}
                           onChange={(e) => setTeammate(idx, e.target.value)}
-                          placeholder={`Name · IGN / UID${isRequired ? "*" : " (optional)"}`}
+                          placeholder={
+                            isUetNewCampusOnly
+                              ? `Name · UET Reg. No · UID${isRequired ? "*" : " (optional)"}`
+                              : `Name · IGN / UID${isRequired ? "*" : " (optional)"}`
+                          }
                           className={UNDERLINE}
                         />
                       </div>
@@ -809,6 +839,32 @@ export function GamathonRegistrationForm({
                 </div>
               )}
             </div>
+          )}
+
+          {isUetNewCampusOnly && (
+            <label
+              htmlFor={`${uid}-campus-confirm`}
+              className="flex cursor-pointer items-start gap-3.5 rounded-2xl border border-white/18 bg-[#18104a]/75 p-4 transition-colors hover:border-[#FF2E88]/60 has-[:checked]:border-[#34d399]/50 has-[:checked]:bg-[#0f2928]/45"
+            >
+              <input
+                id={`${uid}-campus-confirm`}
+                type="checkbox"
+                required
+                checked={campusEligibilityConfirmed}
+                onChange={(e) => setCampusEligibilityConfirmed(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#FF2E88]"
+              />
+              <span className="text-xs leading-relaxed text-white/85 sm:text-sm">
+                I confirm that{" "}
+                {event.teamMode === "solo"
+                  ? "I am a currently enrolled, active student"
+                  : "I and all squadmates are currently enrolled, active students"}{" "}
+                of{" "}
+                <strong className="text-white">{UET_NEW_CAMPUS_LABEL}</strong>{" "}
+                (alumni and external students are not eligible for{" "}
+                {event.shortName}).
+              </span>
+            </label>
           )}
 
           {errorMsg && (

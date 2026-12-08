@@ -2,7 +2,10 @@ import { NextResponse } from "next/server";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
-import { ALL_REGISTERABLE_EVENTS } from "@/data/events";
+import {
+  ALL_REGISTERABLE_EVENTS,
+  UET_NEW_CAMPUS_LABEL,
+} from "@/data/events";
 import {
   getSupabaseAdmin,
   PAYMENT_PROOFS_BUCKET,
@@ -111,6 +114,11 @@ export async function POST(request: Request) {
       );
     }
 
+    const isUetNewCampusOnly = !event.interUniversity;
+    const resolvedUniversity = isUetNewCampusOnly
+      ? UET_NEW_CAMPUS_LABEL
+      : university;
+
     if (!fullName || fullName.length < 2) {
       return NextResponse.json(
         { error: "Please enter the participant or team captain's full name." },
@@ -135,11 +143,35 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!university || university.length < 2) {
+    if (!resolvedUniversity || resolvedUniversity.length < 2) {
       return NextResponse.json(
         { error: "Please specify your university or campus name." },
         { status: 400 }
       );
+    }
+
+    if (isUetNewCampusOnly) {
+      if (!rollNumber || rollNumber.length < 3) {
+        return NextResponse.json(
+          {
+            error:
+              "Please enter a valid UET New Campus registration / roll number (e.g. 2024-CS-412).",
+          },
+          { status: 400 }
+        );
+      }
+
+      const campusConfirmed =
+        String(formData.get("campusEligibilityConfirmed") ?? "").trim() ===
+        "true";
+      if (!campusConfirmed) {
+        return NextResponse.json(
+          {
+            error: `Please confirm that you are an active student of ${UET_NEW_CAMPUS_LABEL}.`,
+          },
+          { status: 400 }
+        );
+      }
     }
 
     if (event.teamMode === "squad" && (!teamName || teamName.length < 2)) {
@@ -229,7 +261,7 @@ export async function POST(request: Request) {
       fullName,
       email,
       phone,
-      university,
+      university: resolvedUniversity,
       rollNumber,
       teamName,
       teammates,
@@ -351,7 +383,7 @@ export async function POST(request: Request) {
           full_name: fullName,
           email,
           phone,
-          university,
+          university: resolvedUniversity,
           roll_number: rollNumber,
           team_name: teamName,
           teammates,
@@ -396,7 +428,7 @@ export async function POST(request: Request) {
             feePkr: effectiveFeePkr,
             paymentStatus,
             fullName,
-            university,
+            university: resolvedUniversity,
             teamName,
             gameTag,
             paymentTid: requiresPayment ? paymentTid : null,
@@ -429,7 +461,7 @@ export async function POST(request: Request) {
       fullName,
       email,
       phone,
-      university,
+      university: resolvedUniversity,
       rollNumber,
       teamName,
       teammates,

@@ -6,7 +6,11 @@ import {
   type DragEvent,
   type FormEvent,
 } from "react";
-import { PAYMENT_TREASURY, type ChapterEvent } from "@/data/events";
+import {
+  PAYMENT_TREASURY,
+  UET_NEW_CAMPUS_LABEL,
+  type ChapterEvent,
+} from "@/data/events";
 import type { PaymentStatus } from "@/lib/supabase/types";
 
 export interface IssuedPass {
@@ -48,10 +52,14 @@ export function useEventRegistration(
   const [selectedTrackId, setSelectedTrackId] = useState<string>(
     event.tracks?.[0]?.id ?? ""
   );
+  const isUetNewCampusOnly = !event.interUniversity;
+
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [university, setUniversity] = useState("");
+  const [university, setUniversity] = useState(
+    isUetNewCampusOnly ? UET_NEW_CAMPUS_LABEL : ""
+  );
   const [rollNumber, setRollNumber] = useState("");
   const [teamName, setTeamName] = useState("");
   const [teammates, setTeammates] = useState<string[]>(() =>
@@ -60,6 +68,8 @@ export function useEventRegistration(
   const [gameTag, setGameTag] = useState("");
   const [paymentTid, setPaymentTid] = useState("");
   const [paymentSender, setPaymentSender] = useState("");
+  const [campusEligibilityConfirmed, setCampusEligibilityConfirmed] =
+    useState(false);
 
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [proofPreviewUrl, setProofPreviewUrl] = useState<string | null>(null);
@@ -132,6 +142,20 @@ export function useEventRegistration(
     e.preventDefault();
     setErrorMsg(null);
 
+    if (isUetNewCampusOnly && rollNumber.trim().length < 3) {
+      setErrorMsg(
+        "Please enter your UET New Campus registration / roll number (e.g. 2024-CS-412)."
+      );
+      return;
+    }
+
+    if (isUetNewCampusOnly && !campusEligibilityConfirmed) {
+      setErrorMsg(
+        `Please confirm that ${event.teamMode === "solo" ? "you are an active student" : "you and your squad are active students"} of ${UET_NEW_CAMPUS_LABEL}.`
+      );
+      return;
+    }
+
     if (requiresPayment && !proofFile) {
       setErrorMsg(
         "Please upload your NayaPay payment confirmation screenshot before submitting."
@@ -147,8 +171,14 @@ export function useEventRegistration(
       payload.set("fullName", fullName.trim());
       payload.set("email", email.trim());
       payload.set("phone", phone.trim());
-      payload.set("university", university.trim());
+      payload.set(
+        "university",
+        isUetNewCampusOnly ? UET_NEW_CAMPUS_LABEL : university.trim()
+      );
       payload.set("rollNumber", rollNumber.trim());
+      if (isUetNewCampusOnly) {
+        payload.set("campusEligibilityConfirmed", "true");
+      }
       if (event.teamMode !== "solo") {
         payload.set("teamName", teamName.trim());
         payload.set(
@@ -199,11 +229,13 @@ export function useEventRegistration(
     setFullName("");
     setEmail("");
     setPhone("");
+    setUniversity(isUetNewCampusOnly ? UET_NEW_CAMPUS_LABEL : "");
     setRollNumber("");
     setTeamName("");
     setGameTag("");
     setPaymentTid("");
     setPaymentSender("");
+    setCampusEligibilityConfirmed(false);
     setTeammates(
       Array.from({ length: Math.max(0, event.maxTeamSize - 1) }, () => "")
     );
@@ -245,6 +277,10 @@ export function useEventRegistration(
     handleDrop,
     copiedNumber,
     copyPaymentNumber,
+    // UET New Campus eligibility
+    isUetNewCampusOnly,
+    campusEligibilityConfirmed,
+    setCampusEligibilityConfirmed,
     // derived pricing
     activeTrack,
     effectiveFeePkr,

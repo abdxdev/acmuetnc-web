@@ -70,6 +70,9 @@ export interface ChapterEvent {
   gameTagPlaceholder?: string;
 }
 
+export const UET_NEW_CAMPUS_LABEL =
+  "University of Engineering and Technology, New Campus (KSK)";
+
 export const GAMATHON_EVENT_INFO = {
   targetIso: "2026-12-22T09:00:00+05:00",
   dateLabel: "22 December 2026 · 9:00 AM",
