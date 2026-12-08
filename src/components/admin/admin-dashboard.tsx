@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -8,6 +9,7 @@ import {
   useRef,
   useState,
   type Dispatch,
+  type MouseEvent,
   type SetStateAction,
 } from "react";
 import type { Session } from "@supabase/supabase-js";
@@ -59,18 +61,25 @@ const NAV: { id: AdminSection; label: string; short: string; icon: LucideIcon }[
 
 type Toast = { tone: "ok" | "error"; text: string } | null;
 
-function readHash(): AdminSection {
-  if (typeof window === "undefined") return "overview";
-  const h = window.location.hash.replace("#", "") as AdminSection;
-  return ADMIN_SECTIONS.includes(h) ? h : "overview";
+function sectionFromPathname(pathname: string | null): AdminSection | null {
+  if (!pathname) return null;
+  if (pathname === "/admin") return "overview";
+  if (!pathname.startsWith("/admin/")) return null;
+  const seg = pathname.slice("/admin/".length).split("/")[0] as AdminSection;
+  return ADMIN_SECTIONS.includes(seg) ? seg : "overview";
 }
 
 export function AdminDashboard() {
   const supabase = useMemo(() => getSupabaseBrowserClient(), []);
+  const pathname = usePathname();
+  const router = useRouter();
 
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [section, setSection] = useState<AdminSection>(readHash);
+  const [fallbackSection, setFallbackSection] = useState<AdminSection>("overview");
+  const routeSection = sectionFromPathname(pathname);
+  const isAdminRoute = routeSection !== null;
+  const section: AdminSection = routeSection ?? fallbackSection;
   const [regNav, setRegNav] = useState<{ key: number; nav: RegistrationNav }>({ key: 0, nav: {} });
 
   const [registrations, setRegistrations] = useState<AdminRegistration[]>([]);
@@ -120,21 +129,53 @@ export function AdminDashboard() {
     };
   }, [supabase]);
 
-  /* ------------------------------ Hash routing ----------------------------- */
+  /* ------------------------------ Path routing ----------------------------- */
+  // Seamlessly migrate legacy /admin#<section> bookmarks to /admin/<section>.
   useEffect(() => {
-    const sync = () => setSection(readHash());
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
-  }, []);
+    if (!isAdminRoute) return;
+    const hash = window.location.hash.replace("#", "") as AdminSection;
+    if (!hash || !ADMIN_SECTIONS.includes(hash)) return;
+    router.replace(`/admin/${hash}`);
+  }, [isAdminRoute, router]);
 
-  const go = useCallback((next: AdminSection, nav?: RegistrationNav) => {
-    if (nav) setRegNav((p) => ({ key: p.key + 1, nav }));
-    setSection(next);
-    if (window.location.hash !== `#${next}`) {
-      history.replaceState(null, "", `#${next}`);
-    }
-    window.scrollTo({ top: 0 });
-  }, []);
+  const go = useCallback(
+    (next: AdminSection, nav?: RegistrationNav) => {
+      if (nav) {
+        setRegNav((p) => ({ key: p.key + 1, nav }));
+      } else if (next === "registrations" && section !== "registrations") {
+        setRegNav((p) => ({ key: p.key + 1, nav: {} }));
+      }
+
+      if (isAdminRoute) {
+        const target = `/admin/${next}`;
+        if (pathname !== target) {
+          router.push(target);
+        }
+      } else {
+        setFallbackSection(next);
+      }
+      window.scrollTo({ top: 0 });
+    },
+    [isAdminRoute, pathname, router, section]
+  );
+
+  const handleNavClick = useCallback(
+    (e: MouseEvent<HTMLAnchorElement>, target: AdminSection) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+        return;
+      }
+      if (!isAdminRoute) {
+        e.preventDefault();
+        go(target);
+        return;
+      }
+      if (target === "registrations" && section !== "registrations") {
+        setRegNav((p) => ({ key: p.key + 1, nav: {} }));
+      }
+      window.scrollTo({ top: 0 });
+    },
+    [go, isAdminRoute, section]
+  );
 
   /* ---------------------------------- Data --------------------------------- */
   const authed = useCallback(
@@ -410,10 +451,10 @@ export function AdminDashboard() {
             const active = section === item.id;
             const Icon = item.icon;
             return (
-              <button
+              <Link
                 key={item.id}
-                type="button"
-                onClick={() => go(item.id)}
+                href={`/admin/${item.id}`}
+                onClick={(e) => handleNavClick(e, item.id)}
                 aria-current={active ? "page" : undefined}
                 className={cx(
                   "group flex h-11 w-full cursor-pointer items-center gap-3 rounded-full px-4 text-left font-neue text-[15px] transition-colors duration-300",
@@ -429,7 +470,7 @@ export function AdminDashboard() {
                     <Kbd>{i + 1}</Kbd>
                   </span>
                 )}
-              </button>
+              </Link>
             );
           })}
         </nav>
@@ -563,10 +604,10 @@ export function AdminDashboard() {
           const active = section === item.id;
           const Icon = item.icon;
           return (
-            <button
+            <Link
               key={item.id}
-              type="button"
-              onClick={() => go(item.id)}
+              href={`/admin/${item.id}`}
+              onClick={(e) => handleNavClick(e, item.id)}
               aria-current={active ? "page" : undefined}
               className={cx(
                 "relative flex h-16 cursor-pointer flex-col items-center justify-center gap-1 font-neue text-[10.5px] transition-colors",
@@ -583,7 +624,7 @@ export function AdminDashboard() {
                 )}
               </span>
               {item.short}
-            </button>
+            </Link>
           );
         })}
       </nav>

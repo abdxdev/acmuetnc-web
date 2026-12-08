@@ -41,6 +41,9 @@ function formatSlug(slug: string): string {
     .join(" ");
 }
 
+const isAdminPath = (pathname: string) =>
+  pathname === "/admin" || pathname.startsWith("/admin/");
+
 function getRouteLabel(pathname: string): string {
   const onGamathonSubdomain =
     typeof window !== "undefined" && isGamathonHost(window.location.host);
@@ -55,6 +58,8 @@ function getRouteLabel(pathname: string): string {
     const slug = pathname.replace(/^\/gamathon\//, "/").slice(1).split("/")[0];
     return formatSlug(slug);
   }
+
+  if (isAdminPath(pathname)) return "Admin";
 
   if (ROUTE_LABELS[pathname]) return ROUTE_LABELS[pathname];
 
@@ -157,6 +162,10 @@ export function OchiPageTransition() {
 
       if (url.origin !== window.location.origin) return;
       if (url.pathname === window.location.pathname) return;
+      // Switching sections inside /admin/* should happen immediately without the page curtain
+      if (isAdminPath(window.location.pathname) && isAdminPath(url.pathname)) {
+        return;
+      }
 
       e.preventDefault();
       if (phaseRef.current === "cover") return;
@@ -177,7 +186,8 @@ export function OchiPageTransition() {
 
   // Reveal the new page once pathname updates (works for link clicks + browser back/forward)
   useEffect(() => {
-    if (prevPathnameRef.current === pathname) return;
+    const prevPath = prevPathnameRef.current;
+    if (prevPath === pathname) return;
     prevPathnameRef.current = pathname;
     pendingHrefRef.current = null;
 
@@ -187,6 +197,7 @@ export function OchiPageTransition() {
     }
 
     if (prefersReducedMotion) return;
+    if (isAdminPath(prevPath) && isAdminPath(pathname)) return;
 
     const raf = requestAnimationFrame(() => {
       setTransition((prev) => ({
