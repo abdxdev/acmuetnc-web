@@ -383,6 +383,8 @@ function sanitizeTournament(
     : pickGameAccent(index);
 
   const requiresGameTag = asBoolean(obj.requiresGameTag, false);
+  const gameTagNumericOnly =
+    requiresGameTag && asBoolean(obj.gameTagNumericOnly, false);
   const ruleBook = sanitizeRuleBook(obj.ruleBook);
   const gameDateLabel =
     deriveEventDateLabels(eventInfo.targetIso)?.gameDateLabel ||
@@ -422,6 +424,7 @@ function sanitizeTournament(
     gameTagPlaceholder: requiresGameTag
       ? asString(obj.gameTagPlaceholder) || "PlayerTag"
       : undefined,
+    gameTagNumericOnly: gameTagNumericOnly || undefined,
   };
 }
 

@@ -57,7 +57,7 @@ const UNDERLINE =
 const LEGEND =
   "text-xs font-medium uppercase tracking-widest text-[#d4cdf4]";
 
-function sanitizePubgUidInput(raw: string): string {
+function sanitizeNumericUidInput(raw: string): string {
   const match = raw.match(/\d{8,12}/);
   if (match && /[^\d\s]/.test(raw)) return match[0];
   return raw.replace(/\D/g, "").slice(0, 12);
@@ -397,7 +397,10 @@ export function GamathonRegistrationForm({
   // Plain constants (no render-time mutation) so numbering is stable under the
   // React Compiler: solo events are 01 + 02, team events are 01 + 02 + 03.
   const isTeamEvent = event.teamMode !== "solo";
-  const isPubg = event.slug.toLowerCase().includes("pubg");
+  const numericUidOnly = Boolean(
+    event.requiresGameTag && event.gameTagNumericOnly
+  );
+  const tagLabel = event.gameTagLabel || "In-Game ID";
   const playerStep = "01";
   const rosterStep = isTeamEvent ? "02" : null;
   const paymentStep = isTeamEvent ? "03" : "02";
@@ -556,14 +559,14 @@ export function GamathonRegistrationForm({
             {event.requiresGameTag && (
               <SentenceField
                 id={`${uid}-tag`}
-                lead={`My ${event.gameTagLabel || "in-game ID"} is`}
+                lead={`My ${tagLabel} is`}
                 mono
-                inputMode={isPubg ? "numeric" : undefined}
-                placeholder={`${event.gameTagPlaceholder || "PlayerTag"}*`}
+                inputMode={numericUidOnly ? "numeric" : undefined}
+                placeholder={`${event.gameTagPlaceholder || (numericUidOnly ? "Numeric UID (8–12 digits)" : "PlayerTag")}*`}
                 required
                 value={gameTag}
                 onChange={(v) =>
-                  setGameTag(isPubg ? sanitizePubgUidInput(v) : v)
+                  setGameTag(numericUidOnly ? sanitizeNumericUidInput(v) : v)
                 }
               />
             )}
@@ -595,7 +598,7 @@ export function GamathonRegistrationForm({
 
               <div>
                 <p className={`${LEGEND} mb-4`}>
-                  {isPubg ? "Teammates (PUBG UIDs only)" : "Teammates"}
+                  {numericUidOnly ? `Teammates (${tagLabel}s only)` : "Teammates"}
                 </p>
                 <div className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
                   {teammates.map((member, idx) => {
@@ -608,31 +611,31 @@ export function GamathonRegistrationForm({
                         >
                           P{idx + 2}
                           <span className="sr-only">
-                            {isPubg ? " PUBG Character UID" : " name and in-game name"}
+                            {numericUidOnly ? ` ${tagLabel}` : " teammate details"}
                           </span>
                         </label>
                         <input
                           id={`${uid}-m-${idx}`}
                           type="text"
-                          inputMode={isPubg ? "numeric" : undefined}
+                          inputMode={numericUidOnly ? "numeric" : undefined}
                           required={isRequired}
                           value={member}
                           onChange={(e) =>
                             setTeammate(
                               idx,
-                              isPubg
-                                ? sanitizePubgUidInput(e.target.value)
+                              numericUidOnly
+                                ? sanitizeNumericUidInput(e.target.value)
                                 : e.target.value
                             )
                           }
                           placeholder={
-                            isPubg
-                              ? `PUBG UID only (e.g. 5148293012)${isRequired ? "*" : " (optional)"}`
+                            numericUidOnly
+                              ? `${tagLabel} (digits only)${isRequired ? "*" : " (optional)"}`
                               : isUetNewCampusOnly
-                                ? `Name · UET Reg. No · UID${isRequired ? "*" : " (optional)"}`
-                                : `Name · IGN / UID${isRequired ? "*" : " (optional)"}`
+                                ? `Name · Reg. No${event.requiresGameTag ? ` · ${tagLabel}` : ""}${isRequired ? "*" : " (optional)"}`
+                                : `Name${event.requiresGameTag ? ` · ${tagLabel}` : ""}${isRequired ? "*" : " (optional)"}`
                           }
-                          className={`${UNDERLINE} ${isPubg ? "font-mono" : ""}`}
+                          className={`${UNDERLINE} ${numericUidOnly ? "font-mono" : ""}`}
                         />
                       </div>
                     );

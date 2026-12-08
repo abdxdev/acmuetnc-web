@@ -156,21 +156,50 @@ export function useEventRegistration(
       return;
     }
 
-    const isPubg = event.slug.toLowerCase().includes("pubg");
-    if (isPubg) {
-      if (!/^\d{8,12}$/.test(gameTag.trim())) {
+    const numericUidOnly = Boolean(
+      event.requiresGameTag && event.gameTagNumericOnly
+    );
+    const tagLabel = event.gameTagLabel || "In-Game ID";
+
+    if (event.requiresGameTag && !gameTag.trim()) {
+      setErrorMsg(`Please enter your ${tagLabel}.`);
+      return;
+    }
+
+    if (event.teamMode === "squad" && teamName.trim().length < 2) {
+      setErrorMsg(`Please enter a squad or team name for ${event.shortName}.`);
+      return;
+    }
+
+    const requiredTeammates = Math.max(0, event.minTeamSize - 1);
+    const filledTeammates = teammates.map((t) => t.trim()).filter(Boolean);
+    if (event.teamMode !== "solo" && filledTeammates.length < requiredTeammates) {
+      setErrorMsg(
+        numericUidOnly
+          ? `${event.shortName} requires at least ${event.minTeamSize} players. Please enter ${requiredTeammates} teammate ${tagLabel}${requiredTeammates === 1 ? "" : "s"} (P2${requiredTeammates > 1 ? `–P${event.minTeamSize}` : ""}).`
+          : `${event.shortName} requires at least ${event.minTeamSize} players. Please fill in ${requiredTeammates} teammate${requiredTeammates === 1 ? "" : "s"}.`
+      );
+      return;
+    }
+
+    if (numericUidOnly) {
+      const captainUid = gameTag.trim();
+      if (!/^\d{8,12}$/.test(captainUid)) {
         setErrorMsg(
-          "Please enter your numeric PUBG Character UID only (8–12 digits, no in-game name)."
+          `Please enter a numeric ${tagLabel} only (8–12 digits, no in-game name).`
         );
         return;
       }
-      const invalidMate = teammates
-        .map((t) => t.trim())
-        .filter(Boolean)
-        .some((t) => !/^\d{8,12}$/.test(t));
-      if (invalidMate) {
+      if (filledTeammates.some((t) => !/^\d{8,12}$/.test(t))) {
         setErrorMsg(
-          "Enter numeric PUBG Character UIDs only for teammates (8–12 digits, no names)."
+          `Enter numeric ${tagLabel}s only for teammates (8–12 digits, no names).`
+        );
+        return;
+      }
+      const allUids = [captainUid, ...filledTeammates];
+      if (new Set(allUids).size !== allUids.length) {
+        setErrorMsg(
+          `Each player in your team must have a unique ${tagLabel}.`
         );
         return;
       }

@@ -85,7 +85,11 @@ function BracketsExplorer({
             type="search"
             value={localFilter}
             onChange={(e) => setLocalFilter(e.target.value)}
-            placeholder="Filter games (PUBG, Tekken 7, FIFA...)"
+            placeholder={
+              tournaments.length > 0
+                ? `Filter games (${tournaments.slice(0, 3).map((t) => t.shortName).join(", ")}...)`
+                : "Filter games..."
+            }
             aria-label="Filter tournament brackets"
             className="w-full bg-transparent text-xs sm:text-sm text-white placeholder:text-white/50 focus:outline-none"
           />

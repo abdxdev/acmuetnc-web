@@ -179,13 +179,46 @@ export async function POST(request: Request) {
       );
     }
 
-    const isPubg = event.slug.toLowerCase().includes("pubg");
-    if (isPubg) {
+    const numericUidOnly = Boolean(
+      event.requiresGameTag && event.gameTagNumericOnly
+    );
+    const tagLabel = event.gameTagLabel || "In-Game ID";
+    const requiredTeammates = Math.max(0, event.minTeamSize - 1);
+    const maxTeammates = Math.max(0, event.maxTeamSize - 1);
+
+    if (event.requiresGameTag && !gameTag) {
+      return NextResponse.json(
+        { error: `Please enter your ${tagLabel}.` },
+        { status: 400 }
+      );
+    }
+
+    if (event.teamMode !== "solo") {
+      if (teammates.length < requiredTeammates) {
+        return NextResponse.json(
+          {
+            error: numericUidOnly
+              ? `${event.shortName} requires at least ${event.minTeamSize} players. Please enter ${requiredTeammates} teammate ${tagLabel}${requiredTeammates === 1 ? "" : "s"}.`
+              : `${event.shortName} requires at least ${event.minTeamSize} players (${requiredTeammates} teammate${requiredTeammates === 1 ? "" : "s"} plus captain).`,
+          },
+          { status: 400 }
+        );
+      }
+      if (teammates.length > maxTeammates) {
+        return NextResponse.json(
+          {
+            error: `${event.shortName} allows at most ${event.maxTeamSize} players per entry.`,
+          },
+          { status: 400 }
+        );
+      }
+    }
+
+    if (numericUidOnly) {
       if (!gameTag || !/^\d{8,12}$/.test(gameTag)) {
         return NextResponse.json(
           {
-            error:
-              "Please enter only your numeric PUBG Character UID (8–12 digits, no in-game name).",
+            error: `Please enter only a numeric ${tagLabel} (8–12 digits, no in-game name).`,
           },
           { status: 400 }
         );
@@ -193,8 +226,16 @@ export async function POST(request: Request) {
       if (teammates.some((uid) => !/^\d{8,12}$/.test(uid))) {
         return NextResponse.json(
           {
-            error:
-              "Each PUBG teammate entry must be a numeric Character UID only (8–12 digits, no names).",
+            error: `Each teammate entry must be a numeric ${tagLabel} only (8–12 digits, no names).`,
+          },
+          { status: 400 }
+        );
+      }
+      const allUids = [gameTag, ...teammates];
+      if (new Set(allUids).size !== allUids.length) {
+        return NextResponse.json(
+          {
+            error: `Each player in your team must have a unique ${tagLabel}.`,
           },
           { status: 400 }
         );

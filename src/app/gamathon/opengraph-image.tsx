@@ -1,9 +1,9 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { getGamathonConfig } from "@/lib/gamathon-config";
 
-export const alt =
-  "Gamathon 4.0 — ACM Student Chapter UET New Campus · 22 December 2026";
+export const alt = "Gamathon 4.0 — ACM Student Chapter UET New Campus";
 export const size = {
   width: 1200,
   height: 630,
@@ -11,10 +11,20 @@ export const size = {
 export const contentType = "image/png";
 
 export default async function GamathonOpenGraphImage() {
-  const logoBuf = await readFile(
-    path.join(process.cwd(), "public/brand/acm-logo-trimmed.png")
-  );
+  const [logoBuf, config] = await Promise.all([
+    readFile(path.join(process.cwd(), "public/brand/acm-logo-trimmed.png")),
+    getGamathonConfig(),
+  ]);
   const logoSrc = `data:image/png;base64,${logoBuf.toString("base64")}`;
+  const gameLineup = config.tournaments
+    .map((t) => t.shortName)
+    .filter(Boolean)
+    .join(" · ");
+  const dateBadge = (
+    config.eventInfo.dateLabel || config.eventInfo.shortDateLabel || "GAMATHON 4.0"
+  ).toUpperCase();
+  const venueLabel =
+    config.eventInfo.venue || "Dept. of Computer Science · UET New Campus";
 
   return new ImageResponse(
     (
@@ -77,7 +87,7 @@ export default async function GamathonOpenGraphImage() {
               color: "#FFFFFF",
             }}
           >
-            22 DECEMBER 2026 · 9:00 AM
+            {dateBadge}
           </div>
         </div>
 
@@ -115,8 +125,7 @@ export default async function GamathonOpenGraphImage() {
               lineHeight: 1.35,
             }}
           >
-            PUBG Mobile · Tekken 7 · FIFA · BLUR · Table Tennis · Chess · Ludo
-            · Scavenger Hunt · Human Ludo · Dart
+            {gameLineup || "Campus-Wide Esports & Gaming Championship"}
           </div>
         </div>
 
@@ -135,7 +144,7 @@ export default async function GamathonOpenGraphImage() {
           <span style={{ fontWeight: 800, color: "#FFFFFF" }}>
             gamathon.acmuetnc.tech
           </span>
-          <span>Dept. of Computer Science · UET New Campus</span>
+          <span>{venueLabel}</span>
         </div>
       </div>
     ),

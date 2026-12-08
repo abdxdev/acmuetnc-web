@@ -657,15 +657,28 @@ export function GamathonGameEditor({
             </span>
           </label>
           {game.requiresGameTag && (
-            <div className="mt-3.5">
-              <label className={LABEL}>Prompt label</label>
-              <input
-                type="text"
-                value={game.gameTagLabel ?? ""}
-                onChange={(e) => update("gameTagLabel", e.target.value)}
-                placeholder="e.g. IGL In-Game Name & Character UID"
-                className={INPUT}
-              />
+            <div className="mt-3.5 space-y-3">
+              <div>
+                <label className={LABEL}>Prompt label</label>
+                <input
+                  type="text"
+                  value={game.gameTagLabel ?? ""}
+                  onChange={(e) => update("gameTagLabel", e.target.value)}
+                  placeholder="e.g. Character UID or In-Game Tag"
+                  className={INPUT}
+                />
+              </div>
+              <label className="flex cursor-pointer items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={Boolean(game.gameTagNumericOnly)}
+                  onChange={(e) => update("gameTagNumericOnly", e.target.checked)}
+                  className="h-4 w-4 accent-[#FF6B1A]"
+                />
+                <span className="text-xs text-[#D4D4D4]">
+                  Numeric UID only (8–12 digits, enforced for captain &amp; teammates)
+                </span>
+              </label>
             </div>
           )}
         </div>

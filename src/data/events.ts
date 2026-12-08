@@ -58,6 +58,8 @@ export interface ChapterEvent {
   requiresGameTag?: boolean;
   gameTagLabel?: string;
   gameTagPlaceholder?: string;
+  /** When true (with requiresGameTag), captain & teammate tags are restricted to numeric UIDs (8–12 digits). */
+  gameTagNumericOnly?: boolean;
 }
 
 export interface GamathonEventInfo {
